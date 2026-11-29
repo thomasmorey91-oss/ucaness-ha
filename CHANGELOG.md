@@ -2,6 +2,11 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `activation-libelles`)
+
+### Cartes 0.17.1
+- Fenêtre « Activer » : libellés, titres, descriptions et choix du questionnaire traduits (lecture avec la fonction de traduction renvoyée par `loadBackendTranslation` ; constaté sur le Green : les noms techniques des champs s'affichaient).
+
 ## 29/11/2026 (branche `carte-activation`)
 
 ### Cartes 0.17.0 : activer une fonction sans quitter le tableau de bord

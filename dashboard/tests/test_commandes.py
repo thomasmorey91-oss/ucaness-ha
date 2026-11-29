@@ -152,7 +152,10 @@ def test_fenetre_activation_deroule_le_questionnaire(pg):
         };
         let etape = 'start';
         const hass = { states: { 'sensor.t': { entity_id: 'sensor.t', state: '50', attributes: { device_class: 'temperature', friendly_name: 'Ballon' } } },
-          language: 'fr', locale: { language: 'fr' }, localize: (k) => k === 'component.ucaness.selector.technologie_ballon.options.thermodynamique' ? 'Thermodynamique' : '',
+          language: 'fr', locale: { language: 'fr' }, localize: (k) => k,
+          loadBackendTranslation: async () => (k) => ({ 'component.ucaness.selector.technologie_ballon.options.thermodynamique': 'Thermodynamique',
+                                                       'component.ucaness.options.step.routage_ballon.data.sonde': 'Sonde du ballon',
+                                                       'component.ucaness.options.step.routage_ballon.title': 'Votre ballon' }[k] || k),
           callWS: async () => [{ entry_id: 'e1', state: 'loaded' }],
           callApi: async (meth, chemin, data) => { appels.push([meth, chemin, data]); if (meth === 'DELETE') return {}; const r = reponses[etape]; etape = r.step_id || 'fin'; return r; } };
         const el = m.ucActiver(hass, { cle: 'chauffe_eau', titre: 'Chauffe-eau sur surplus', manque: ['un relais sur le chauffe-eau'], manquants: ['relais_chauffe_eau'] });
@@ -161,6 +164,8 @@ def test_fenetre_activation_deroule_le_questionnaire(pg):
         r.querySelector('[data-a="go"]').click();
         for (let i = 0; i < 20 && !r.querySelector('input[name="technologie"]'); i++) await new Promise((ok) => setTimeout(ok, 20));
         const libelles = [...r.querySelectorAll('.ra label')].map((x) => x.textContent.trim());
+        const titreEtape = r.querySelector('h2').textContent;
+        const lbSonde = r.querySelector('label[for="c_sonde"]').textContent;
         const sondes = [...r.querySelectorAll('select[name="sonde"] option')].map((x) => x.textContent);
         r.querySelector('input[name="technologie"][value="thermodynamique"]').checked = true;
         r.querySelector('input[name="puissance_w"]').value = '700';
@@ -169,11 +174,12 @@ def test_fenetre_activation_deroule_le_questionnaire(pg):
         for (let i = 0; i < 20 && !r.querySelector('.ok'); i++) await new Promise((ok) => setTimeout(ok, 20));
         const fini = r.querySelector('.ok').textContent;
         el.remove();
-        return { intro, libelles, sondes, fini, appels };
+        return { intro, libelles, sondes, fini, appels, titreEtape, lbSonde };
     }""")
     assert got["intro"]["titre"] == "Chauffe-eau sur surplus" and "un relais sur le chauffe-eau" in got["intro"]["mq"]
     assert got["libelles"] == ["resistif", "Thermodynamique", "inconnu"] and got["sondes"] == ["", "Ballon"]
     assert "7 jours" in got["fini"]
+    assert got["titreEtape"] == "Votre ballon" and got["lbSonde"] == "Sonde du ballon"
     appels = got["appels"]
     assert appels[0] == ["POST", "config/config_entries/options/flow", {"handler": "e1", "show_advanced_options": False}]
     # écran technique : valeurs actuelles, seule la case du routage cochée, secret non envoyé (vide = gardé)

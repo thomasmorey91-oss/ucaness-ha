@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.17.0';
+const UC_VERSION = '0.17.1';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -6746,10 +6746,15 @@ const UC_ACT_CSS = `
   @media (max-width: 600px) { .fe { width: 100vw; height: 100%; max-height: 100%; border-radius: 0; } }
 `;
 
-function ucActNom(hass, cle, nom, suffixe) {
-  const k = `component.ucaness.options.${cle}.${nom}${suffixe ? `.${suffixe}` : ''}`;
-  const v = hass && hass.localize ? hass.localize(k) : '';
-  return v && v !== k ? v : '';
+/* Texte traduit de l'intégration ; '' s'il manque. `loc` : fonction de traduction renvoyée par
+ * hass.loadBackendTranslation (celle de l'objet hass reçu plus tôt ne connaît pas encore ces textes). */
+function ucActTexte(loc, cle, params) {
+  const v = loc ? loc(cle, params || {}) : '';
+  return v && v !== cle ? v : '';
+}
+
+function ucActNom(loc, cle, nom, suffixe) {
+  return ucActTexte(loc, `component.ucaness.options.${cle}.${nom}${suffixe ? `.${suffixe}` : ''}`);
 }
 
 /* Valeurs d'un formulaire de flux : par défaut, la valeur actuelle, puis la valeur suggérée. */
@@ -6827,9 +6832,10 @@ class UcanessActivation extends HTMLElement {
     const h = this._hass;
     this._cadre(this._f.titre, `<p class="tx">${esc(ucT(h, 'act_chargement'))}</p>`, '');
     try {
+      this._loc = h.localize;
       if (h.loadBackendTranslation) {
         await h.loadBackendTranslation('options', 'ucaness');
-        await h.loadBackendTranslation('selector', 'ucaness');
+        this._loc = (await h.loadBackendTranslation('selector', 'ucaness')) || h.localize;
       }
       const entrees = await h.callWS({ type: 'config_entries/get', domain: 'ucaness' });
       const entree = entrees.find((e) => e.state === 'loaded') || entrees[0];
@@ -6878,7 +6884,8 @@ class UcanessActivation extends HTMLElement {
   _champ(etape, ch, valeur) {
     const h = this._hass;
     const id = `c_${ch.name}`;
-    const nom = ucActNom(h, `step.${etape}.data`, ch.name) || ch.name;
+    const loc = this._loc;
+    const nom = ucActNom(loc, `step.${etape}.data`, ch.name) || ch.name;
     const ob = ch.required ? ' <span class="ob" aria-hidden="true">*</span>' : '';
     const sel = ch.selector || {};
     const lab = `<label for="${id}">${esc(nom)}${ob}</label>`;
@@ -6886,9 +6893,8 @@ class UcanessActivation extends HTMLElement {
       const cle = sel.select.translation_key;
       const opts = (sel.select.options || []).map((o) => (typeof o === 'string' ? { value: o, label: o } : o))
         .map((o) => {
-          const k = `component.ucaness.selector.${cle}.options.${o.value}`;
-          const t = cle && h.localize ? h.localize(k) : '';
-          return { value: o.value, label: t && t !== k ? t : o.label };
+          const t = cle ? ucActTexte(loc, `component.ucaness.selector.${cle}.options.${o.value}`) : '';
+          return { value: o.value, label: t || o.label };
         });
       if (sel.select.mode === 'list' && opts.length <= 6) {
         return `<div class="ch" role="radiogroup" aria-labelledby="${id}"><span class="lb" id="${id}">${esc(nom)}${ob}</span><div class="ra">${opts.map((o) =>
@@ -6928,13 +6934,13 @@ class UcanessActivation extends HTMLElement {
     const h = this._hass;
     this._etape = r;
     const etape = r.step_id;
-    const titre = ucActNom(h, `step.${etape}`, 'title') || this._f.titre;
-    const k = `component.ucaness.options.step.${etape}.description`;
-    const desc = h.localize ? h.localize(k, r.description_placeholders || {}) : '';
+    const loc = this._loc;
+    const titre = ucActNom(loc, `step.${etape}`, 'title') || this._f.titre;
+    const desc = ucActTexte(loc, `component.ucaness.options.step.${etape}.description`, r.description_placeholders);
     const defauts = ucActDefauts(r.data_schema);
     const erreurs = Object.entries(r.errors || {}).map(([champ, cle]) =>
-      `<p class="er" role="alert">${esc(ucActNom(h, 'error', cle) || cle)}${champ !== 'base' ? ` (${esc(ucActNom(h, `step.${etape}.data`, champ) || champ)})` : ''}</p>`).join('');
-    this._cadre(titre, `${desc && desc !== k ? `<div class="tx">${ucMiniMarkdown(desc)}</div>` : ''}${erreurs}
+      `<p class="er" role="alert">${esc(ucActNom(loc, 'error', cle) || cle)}${champ !== 'base' ? ` (${esc(ucActNom(loc, `step.${etape}.data`, champ) || champ)})` : ''}</p>`).join('');
+    this._cadre(titre, `${desc ? `<div class="tx">${ucMiniMarkdown(desc)}</div>` : ''}${erreurs}
         <form novalidate>${(r.data_schema || []).map((ch) => this._champ(etape, ch, defauts[ch.name])).join('')}</form>`,
       `<button type="button" data-a="non">${esc(ucT(h, 'act_annuler'))}</button>
        <button type="button" class="pr" data-a="ok">${esc(ucT(h, 'act_valider'))}</button>`);
