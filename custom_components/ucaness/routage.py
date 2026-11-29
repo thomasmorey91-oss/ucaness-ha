@@ -32,6 +32,7 @@ PROGRAMME = "programme"
 MODES = (ARRET, MANUEL, SURPLUS, PROGRAMME)
 
 DEROGATIONS_H = (2, 4, 10)
+LENTE_S = 600
 
 # Contraintes qui ont fixé la décision (journal et explication à l'utilisateur).
 C_MATERIEL = "materiel"
@@ -67,6 +68,12 @@ class Charge:
     marche_min_s: float = 300
     arret_min_s: float = 300
     bascules_max_h: int = 6
+
+    @property
+    def lente(self) -> bool:
+        """Charge lente (marche et arrêt minimaux d'au moins 10 min) : la pince de l'UHome lue par le
+        cloud lui suffit (mesure.Mesure.pilotable_lent)."""
+        return self.marche_min_s >= LENTE_S and self.arret_min_s >= LENTE_S
 
 
 @dataclass
@@ -148,19 +155,25 @@ def _contraintes_materiel(charge: Charge, etat: EtatCharge, voulu: bool, mainten
 
 def decider(charges: Iterable[Charge], etats: dict[str, EtatCharge], reseau_w: float | None,
             pilotable: bool, maintenant: float, local: datetime, hysteresis_w: float = 300.0,
-            appliquer: bool = True) -> list[Decision]:
+            appliquer: bool = True, pilotable_lent: bool | None = None) -> list[Decision]:
     """Une décision par charge.
 
     `reseau_w` : puissance mesurée au point de raccordement (soutirage positif, injection négative),
     charges en marche comprises. Le budget réparti est l'injection mesurée (−reseau_w, négative en
     cas de soutirage) PLUS la puissance des charges déjà en marche sur le surplus. appliquer=True met à jour les états
     (l'appelant fait de même en simulation : l'état simulé est celui qu'on aurait obtenu).
+    pilotable_lent : mesure suffisante pour les charges lentes seulement (pince de l'UHome) ; par
+    défaut, celle des autres charges.
     """
     charges = sorted(charges, key=lambda c: (c.priorite, c.id))
     for c in charges:
         etats.setdefault(c.id, EtatCharge(depuis=maintenant - max(c.marche_min_s, c.arret_min_s)))
-    mesure_ok = pilotable and reseau_w is not None
-    souhaits = {c.id: _souhait(c, etats[c.id], maintenant, local, mesure_ok) for c in charges}
+    lent_ok = pilotable if pilotable_lent is None else pilotable_lent
+    souhaits = {
+        c.id: _souhait(c, etats[c.id], maintenant, local,
+                       reseau_w is not None and (pilotable or (c.lente and lent_ok)))
+        for c in charges
+    }
 
     budget = -(reseau_w or 0.0) + sum(
         c.puissance_w for c in charges if etats[c.id].allumee and souhaits[c.id][0] is None)

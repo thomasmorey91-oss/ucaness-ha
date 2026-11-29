@@ -77,8 +77,16 @@ class FakeClient:
     async def list_devices_v1(self):
         return [{"device_id": "MA_testcode01", "inverter_model": "mr", "sn": "REWTEST0001"}]
 
+    pince_w = 420              # puissance réseau mesurée par la pince de l'UHome (API tierce)
+
+    @property
+    def has_app_key(self):
+        return bool(self.app_key)
+
     async def get_status_v1(self, device_id):
-        return {"work_state": 2, "grid_power": 420, "device_id": device_id}
+        import time as _t
+        return {"work_state": 2, "is_online": True, "timestamp": int(_t.time()), "grid_power": self.pince_w,
+                "device_id": device_id}
 
     async def get_config_v1(self, code):
         # Comme le vrai cloud : les valeurs nulles sont omises.
@@ -562,6 +570,9 @@ class FakeCloud:
             return {**ok, "data": fx("events")}
         if path == "/api/v1/device/list":
             return {**ok, "list": [{"device_id": "MA_testcode01", "inverter_model": "mr"}]}
+        if path == "/api/v1/device/status":
+            # Pince de l'UHome (lue toutes les 15 s, choix B) : lecture seule.
+            return {**ok, "data": {"work_state": 2, "is_online": True, "timestamp": 0, "grid_power": 420}}
         if path == "/api/v1/device/config":
             pcs = {k: v for k, v in self.settings.items() if v != 0}
             return {**ok, "data": {"inverter_model": "mr", "pcs": {"mr": pcs}}}
@@ -1191,7 +1202,7 @@ async def test_mesure_locale_triphasee_et_surplus(hass, fake_client):
 async def test_sans_compteur_repli_sur_l_uhome_sans_pilotage(hass, fake_client):
     await _entry_with_options(hass, scan_interval=60)
     reseau = hass.states.get("sensor.ucaness_reseau_mesure")
-    assert reseau.attributes["source"] in ("cloud", None)
+    assert reseau.attributes["source"] in ("cloud", "cloud_mesure", None)
     assert reseau.attributes["pilotable"] is False
     issues = [i for (d, i) in ir.async_get(hass).issues if d == DOMAIN and i.startswith("mesure_")]
     assert issues == []                                  # pas de compteur choisi : rien à signaler
@@ -1294,3 +1305,34 @@ async def test_routage_simule_suit_le_soleil_dans_le_temps(hass, fake_client, fr
     etat = hass.states.get("sensor.ucaness_routage")
     assert etat.state == "0" and etat.attributes["journal"][-1]["etat"] == "off"
     assert hass.states.get("switch.chauffe_eau").state == "off"
+
+
+
+async def test_pince_uhome_suffit_aux_charges_lentes_seulement(hass, fake_client):
+    """Choix B du 29/11/2026 : sans compteur local, la pince de l'UHome (API, 15 s) pilote les
+    charges lentes (chauffe-eau thermodynamique) et pas les autres. Simulation : rien n'est commandé."""
+    FakeClient.pince_w = -2600
+    try:
+        hass.states.async_set("switch.cet", "off")
+        hass.states.async_set("switch.ce", "off")
+        options = {"charges": [
+            {"id": "switch.cet", "nom": "Magna Aqua", "type": "pac", "priorite": 1, "puissance_w": 700,
+             "mode": "surplus", "part_solaire": 1.0, "plage": None},
+            {"id": "switch.ce", "nom": "Résistance", "type": "resistif", "priorite": 2, "puissance_w": 1500,
+             "mode": "surplus", "part_solaire": 1.0, "plage": None},
+        ]}
+        await _entry_with_options(hass, app_key="k", app_secret="s", routage=options)
+        await hass.async_block_till_done()
+        hass.data  # noqa: B018
+        entry = hass.config_entries.async_entries(DOMAIN)[0]
+        entry.runtime_data.routage.decider("essai")
+        await hass.async_block_till_done()
+        reseau = hass.states.get("sensor.ucaness_reseau_mesure")
+        assert reseau.attributes["source"] == "cloud_mesure" and float(reseau.state) == -2600
+        assert reseau.attributes["pilotable"] is False and reseau.attributes["pilotable_charges_lentes"] is True
+        charges = {c["id"]: c for c in hass.states.get("sensor.ucaness_routage").attributes["charges"]}
+        assert charges["switch.cet"]["en_marche_simule"] is True
+        assert charges["switch.ce"]["en_marche_simule"] is False and charges["switch.ce"]["contrainte"] == "mesure"
+        assert hass.states.get("switch.cet").state == "off"           # simulation : rien n'est commandé
+    finally:
+        FakeClient.pince_w = 420

@@ -139,3 +139,11 @@ def test_soleil_qui_couvre_exactement_la_charge_la_garde_en_marche():
     etats = {}
     _decider([CE], etats, 2200, T0)
     assert _decider([CE], etats, 0, T0 + 600)[CE.id].allumer
+
+
+def test_charge_lente_pilotee_par_la_pince_uhome_les_autres_non():
+    cet = R.Charge("switch.cet", "CET", 1, 700, marche_min_s=600, arret_min_s=600)
+    assert cet.lente and not CE.lente
+    local = datetime.fromtimestamp(T0, PARIS)
+    d = {x.charge: x for x in R.decider([cet, CE], {}, -3000, False, T0, local, pilotable_lent=True)}
+    assert d[cet.id].allumer and not d[CE.id].allumer and d[CE.id].contrainte == R.C_MESURE
