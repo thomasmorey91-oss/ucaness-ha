@@ -14,6 +14,8 @@ Branche `lot-0bis-mise-en-service-qr`, partie de `main` au commit `cc477f6` (man
 | Matrice des capacités (UHome 6K `mr`, puis `uhome`) | `custom_components/ucaness/donnees/matrice_capacites.json` | Valeurs inconnues marquées `a_qualifier` |
 | Démonstration cliquable sur données fictives | `docs/demo/mise-en-service.html` | 5 scénarios de la recette |
 
+**Cible de 3 gestes : gestes faits dans Ucan seul** (décision du 29/11/2026). Le parcours standard en demande 1 (« Mettre en service »), 2 avec « Voir le site ». Les gestes de l'application UCANESS ne sont pas comptés.
+
 Aucune écriture de réglage n'est ajoutée. Les règles du dépôt sont inchangées.
 
 ## Tests
@@ -27,7 +29,6 @@ Aucune écriture de réglage n'est ajoutée. Les règles du dépôt sont inchang
 | Visibilité des UHome d'un chantier dans `device/list` depuis un compte installateur, délai après le scan | Réponse UCanPower (question 2 du 29/11) |
 | Nom du champ du numéro de série dans `device/list` de l'API tierce, champ d'horodatage de `device/status` | Essai sur un dongle réel (parcours UCANESS observé le 29/11, voir `docs/api-ucanpower.md`) |
 | Encodage de `work_state` dans l'API tierce : le portail renvoie 2 pour un fonctionnement normal, la documentation 2 pour un défaut | Lecture de `/api/v1/device/status` sur l'UHome de Thomas |
-| Décompte des 3 gestes : Ucan en demande 1 (« Mettre en service »), 2 avec « Voir le site » ; l'application UCANESS en demande environ 4 (« + », « Ajouter un appareil », scan, « Suivant »), plus « Configuration réseau » sur un dongle neuf | Décision de Thomas : périmètre de la cible |
 | Délai jusqu'à la première mesure : mesuré depuis l'apparition dans le compte, le scan UCANESS n'étant pas observable par Ucan | Chronométrage manuel du scan lors de l'essai terrain |
 | Où vit l'app installateur : application autonome, espace dans l'app Ucan, ou intégration au parc UCanPower | Décision de Thomas et point d'intégration avec UCanPower (question 3) |
 | Branchement dans Home Assistant (service, capteur d'état, stockage) et écran d'options des critères | Décision ci-dessus |

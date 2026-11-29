@@ -86,7 +86,7 @@ WORK_NORMAL, WORK_ALARME, WORK_DEFAUT, WORK_PERTE_COM = 0, 1, 2, 3
 FRAICHEUR_MAX_S = 300           # première mesure : données de moins de 5 min
 DELAI_HORS_LIGNE_S = 300        # au-delà, l'action « hors ligne » est affichée
 FENETRE_DETECTION_S = 1800      # un appareil apparu jusqu'à 30 min avant « Mettre en service » compte
-CIBLE_GESTES = 3
+CIBLE_GESTES = 3                # gestes faits dans Ucan seul (décision du 29/11/2026)
 CIBLE_PREMIERE_MESURE_S = 300
 
 # `sn` : le portail range dans device_info.sn le numéro de série (forme « REW… ») que l'application

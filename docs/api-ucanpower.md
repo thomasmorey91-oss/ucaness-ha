@@ -107,7 +107,7 @@ Captures de Thomas, compte propriétaire (pas installateur).
 Conséquences pour le code :
 
 - le QR code porte le **numéro de série** ; le portail le range dans `device_info.sn` (forme `REW…`, à côté de `dev_sn` et du `code` EMS). `sn` est désormais le premier champ cherché dans `device/list` ; le nom du champ dans l'API tierce reste à confirmer ;
-- le parcours UCanPower compte lui-même le scan (ou la saisie) et, si besoin, la configuration réseau : Ucan ne fait pas scanner une seconde fois (décision du 29/11/2026) ;
+- le parcours UCanPower compte lui-même le scan (ou la saisie) et, si besoin, la configuration réseau : Ucan ne fait pas scanner une seconde fois (décision du 29/11/2026). La cible de 3 gestes porte sur Ucan seul ;
 - **encodage de `work_state`** : le portail renvoie `work_state = 2` avec « PV on grid » (fonctionnement normal), alors que la documentation de l'API tierce donne 2 = défaut. À vérifier sur `/api/v1/device/status` avant l'essai terrain, sinon une UHome normale serait signalée en défaut.
 
 ## Lectures en attente d'extension de la clé « HA use »

@@ -42,7 +42,7 @@ CRITERES: tuple[Critere, ...] = (
     Critere("depassement_plafond_pct", 5, 0, 20, "%", "Dépassement toléré du plafond de soutirage"),
     Critere("depassement_plafond_s", 30, 5, 300, "s", "Durée maximale du dépassement"),
     Critere("alerte_objectif_s", 7200, 900, 21600, "s", "Alerte avant un objectif irréalisable"),
-    Critere("qr_gestes_max", 3, 1, 10, "", "Mise en service : gestes au plus"),
+    Critere("qr_gestes_max", 3, 1, 10, "", "Mise en service : gestes dans Ucan au plus"),
     Critere("qr_premiere_mesure_s", 300, 60, 1800, "s", "Mise en service : première mesure en moins de"),
     Critere("qr_hors_ligne_s", 300, 60, 3600, "s", "Mise en service : action « hors ligne » après"),
     Critere("ecart_parc_pct", 1, 0, 10, "%", "Écart toléré entre total du parc et bilans par site"),
