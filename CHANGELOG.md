@@ -4,8 +4,8 @@ Versions de l'intégration (`custom_components/ucaness`) et des cartes du tablea
 
 ## 29/11/2026 (branche `lot-0bis-mise-en-service-qr`, non publiée)
 
-### Lot 0 bis : mise en service par QR code (Python pur, pas encore branché dans Home Assistant)
-- `mise_en_service.py` : quatre étapes confirmées (dongle reconnu, associé, en ligne, premières mesures), rattachement unique par dongle (double scan, relance, reprise), choix du chantier seulement s'il est ambigu, droits vérifiés à chaque geste, dongle déjà associé sans rien dévoiler d'un site non attribué, rapport de base avec identifiants masqués. Aucune écriture de réglage.
+### Lot 0 bis : mise en service (Python pur, pas encore branché dans Home Assistant)
+- `mise_en_service.py` : Ucan repère seul l'UHome ajoutée dans l'application UCANESS (aucun scan dans Ucan) et la rattache au chantier ; choix seulement si plusieurs appareils ou chantiers sont possibles. Quatre étapes confirmées (détectée, rattachée, en ligne, premières mesures), rattachement unique (double appui, relance, reprise), droits vérifiés à chaque geste, appareil déjà rattaché sans rien dévoiler d'un site non attribué, rapport de base avec identifiants masqués. Aucune écriture de réglage.
 - Client API : `get_status_v1` (lecture signée de `device/status`) ; `report/usage2`, `report/event` et `pcs/detail` prévus en lecture et désactivés jusqu'à l'extension de la clé.
 
 ### Lot 0 : socle commun

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ucan installateur · mise en service par QR code (démo, données fictives)</title>
+<title>Ucan installateur · mise en service (démo, données fictives)</title>
 <style>
   :root { --vert:#1f4d3a; --vert-clair:#e6efe9; --fond:#f7f4ee; --carte:#fff; --ambre:#c98a1b; --texte:#1d2420; --gris:#6b736e; --rouge:#a23b2a; --bord:#e3ded4; }
   * { box-sizing:border-box; }
@@ -46,29 +46,29 @@
 </div>
 <aside>
   <h2>Scénario de la démo</h2>
-  <p class="petit">Données et QR codes fictifs. Les états suivent la machine d'états de <code>mise_en_service.py</code> ; les délais sont accélérés.</p>
+  <p class="petit">Données fictives. Le scan du numéro de série se fait dans l'application UCANESS ; Ucan repère seul l'UHome. Les états suivent la machine d'états de <code>mise_en_service.py</code> ; les délais sont accélérés.</p>
   <div id="scenarios"></div>
   <h2 style="margin-top:16px">Mesures de la recette</h2>
   <div class="ligne"><span>Gestes</span><b class="compteur" id="m-gestes">0</b></div>
   <div class="ligne"><span>Délai jusqu'à la première mesure</span><b class="compteur" id="m-delai">–</b></div>
   <div class="ligne"><span>Réglages saisis</span><b class="compteur">0</b></div>
-  <p class="petit">Cibles : 3 gestes au plus, première mesure en moins de 5 min.</p>
+  <p class="petit">Gestes comptés dans Ucan ; ceux de l'application UCANESS sont comptés à part. Cibles : 3 gestes au plus, première mesure en moins de 5 min.</p>
 </aside>
 <script>
 const SITES = { a:{ nom:"Chantier Dupont", ville:"Rambouillet" }, b:{ nom:"Chantier Martin", ville:"Dourdan" } };
-const ETAPES = [["scan_reconnu","Dongle reconnu"],["associe","Associé au compte"],["en_ligne","UHome en ligne"],["premieres_mesures","Premières mesures reçues"]];
+const ETAPES = [["detecte","Appareil détecté"],["rattache","Rattaché au chantier"],["en_ligne","UHome en ligne"],["premieres_mesures","Premières mesures reçues"]];
+const UCANESS = "Ajoutez l'UHome dans l'application UCANESS : « + », puis « Ajouter un appareil ». Ucan la repère seul ensuite.";
 const SCENARIOS = {
-  standard:{ titre:"Parcours standard (depuis la fiche site)", depuis:"site", fin:3, delais:[0,1600,1300,1500], sim:"02:40" },
-  accueil:{ titre:"Depuis l'accueil, deux chantiers possibles", depuis:"accueil", fin:3, delais:[0,1500,1300,1500], sim:"03:10" },
-  illisible:{ titre:"QR code illisible", depuis:"site", illisible:true },
-  deja:{ titre:"Dongle déjà rattaché à un autre chantier", depuis:"site", deja:true },
-  hors:{ titre:"Dongle reconnu, UHome hors ligne", depuis:"site", fin:1, delais:[0,1600], hors:true },
-  ucan:{ titre:"Association UCanPower pas encore terminée", depuis:"site", fin:0, delais:[0], attente:true },
+  standard:{ titre:"Parcours standard : Ucan repère seul l'UHome", fin:3, delais:[2200,300,1300,1500], sim:"02:10" },
+  deux:{ titre:"Deux nouveaux appareils : choix demandé", deux:true, fin:3, delais:[2200,0,1300,1500], sim:"02:30" },
+  deja:{ titre:"Appareil déjà rattaché à un autre chantier", deja:true },
+  hors:{ titre:"UHome rattachée mais hors ligne", fin:1, delais:[2200,300], hors:true },
+  attente:{ titre:"Ajout dans UCANESS pas encore fait", fin:-1, delais:[] },
 };
 let sc = "standard", etat = {}, minuteurs = [];
 const $ = id => document.getElementById(id);
 
-function reinit(cle){ sc = cle; minuteurs.forEach(clearTimeout); minuteurs = []; etat = { gestes:0, etape:-1, site:null }; majMesures(); dessinerScenarios(); SCENARIOS[cle].depuis === "site" ? ficheSite("a") : accueil(); }
+function reinit(cle){ sc = cle; minuteurs.forEach(clearTimeout); minuteurs = []; etat = { gestes:0, etape:-1, site:null }; majMesures(); dessinerScenarios(); ficheSite("a"); }
 function geste(){ etat.gestes++; majMesures(); }
 function majMesures(){ $("m-gestes").textContent = etat.gestes; $("m-delai").textContent = etat.delai || "–"; }
 function dessinerScenarios(){ $("scenarios").innerHTML = Object.entries(SCENARIOS).map(([k,s]) => `<button class="${k===sc?"actif":""}" onclick="reinit('${k}')">${s.titre}</button>`).join(""); }
@@ -76,73 +76,74 @@ function vue(titre, html, retour){ $("titre").textContent = titre; $("ecran").in
 
 function accueil(){
   vue("Ucan installateur", `
-    <button class="bouton" onclick="geste();scanner(null)">Scanner un dongle</button>
     <div class="carte"><b>Chantiers à reprendre</b>
-      <div class="ligne"><span>Chantier Leroy<br><span class="petit">Connexion en attente depuis hier</span></span><span class="etiquette ambre">À reprendre</span></div></div>
+      <div class="ligne"><span>Chantier Leroy<br><span class="petit">En attente de l'UHome depuis hier</span></span><span class="etiquette ambre">À reprendre</span></div></div>
     <div class="carte"><b>Mon parc</b>
-      ${Object.entries(SITES).map(([k,s]) => `<div class="ligne" style="cursor:pointer" onclick="geste();ficheSite('${k}')"><span>${s.nom}<br><span class="petit">${s.ville}</span></span><span class="petit">›</span></div>`).join("")}</div>`);
+      ${Object.entries(SITES).map(([k,s]) => `<div class="ligne" style="cursor:pointer" onclick="ficheSite('${k}')"><span>${s.nom}<br><span class="petit">${s.ville}</span></span><span class="petit">›</span></div>`).join("")}</div>`);
 }
 
 function ficheSite(k){
   etat.site = k; const s = SITES[k];
   const fait = etat.etape >= 3;
+  if (etat.etape >= 0 && !fait && k === etat.chantier) { dessinerSuivi(); return; }
   vue(s.nom, `
     <div class="carte"><span class="petit">${s.ville} · UHome 6K</span>
       <div class="ligne"><span>Mise en service</span><span class="etiquette ${fait?"":"ambre"}">${fait?"Terminée":"À faire"}</span></div></div>
-    ${fait ? rapportHtml() : `<button class="bouton" onclick="geste();scanner('${k}')">Scanner un dongle</button>`}
+    ${fait ? rapportHtml() : `<button class="bouton" onclick="geste();demarrer('${k}')">Mettre en service</button>`}
     <button class="bouton second">Ajouter un équipement</button>`, () => accueil());
 }
 
-function scanner(k){
-  vue("Scanner un dongle", `
-    <div class="viseur" onclick="lire(${k?`'${k}'`:"null"})">Scannez le QR code du dongle UHome.<br><span class="petit" style="color:#9aa39e;margin-top:220px;display:block">Touchez pour simuler le scan</span></div>
-    <p class="petit" style="text-align:center">${k ? "Chantier : <b>"+SITES[k].nom+"</b>" : "Le chantier sera proposé après le scan."}</p>`, () => k ? ficheSite(k) : accueil());
+function demarrer(k){
+  const s = SCENARIOS[sc]; etat.chantier = k; etat.etape = -1; dessinerSuivi();
+  if (s.deja){ minuteurs.push(setTimeout(() => { etat.deja = true; dessinerSuivi(); }, 2200)); return; }
+  if (s.deux){ minuteurs.push(setTimeout(() => { etat.choix = true; dessinerSuivi(); }, s.delais[0])); return; }
+  avancer(0);
 }
 
-function lire(k){
-  const s = SCENARIOS[sc];
-  if (s.illisible){ vue("Scanner un dongle", `<div class="action bloque">QR code illisible. Réessayez, ou saisissez le numéro de série imprimé sous le QR code.</div>
-      <button class="bouton" onclick="SCENARIOS.illisible.illisible=false;lire('${k}')">Réessayer</button><button class="bouton second">Saisir le numéro de série</button>`, () => ficheSite(k)); return; }
-  if (s.deja){ vue("Dongle déjà rattaché", `<div class="action bloque">Ce dongle ••••7F31 est déjà rattaché à un autre chantier.</div>
-      <button class="bouton" onclick="geste();ficheSite('b')">Ouvrir le Chantier Martin</button>
-      <p class="petit">Si le dongle doit changer de chantier, la demande suit le parcours de transfert. Un chantier qui ne vous est pas attribué n'est jamais nommé.</p>`, () => ficheSite(k)); return; }
-  if (!k){ vue("Choisir le chantier", `<p>Dongle ••••0001 reconnu. À quel chantier le rattacher ?</p>
-      ${Object.entries(SITES).map(([c,x]) => `<button class="bouton second" onclick="geste();suivi('${c}')">${x.nom}</button>`).join("")}`, () => accueil()); return; }
-  suivi(k);
-}
-
-function suivi(k){
-  etat.site = k; etat.etape = 0; const s = SCENARIOS[sc];
-  dessinerSuivi();
-  let t = 0;
-  for (let i = 1; i <= s.fin; i++){ t += s.delais[i]; minuteurs.push(setTimeout(() => { etat.etape = i; if (i === 3) etat.delai = s.sim; majMesures(); dessinerSuivi(); }, t)); }
+function avancer(depuis){
+  const s = SCENARIOS[sc]; let t = 0;
+  for (let i = depuis; i <= s.fin; i++){ t += s.delais[i]; minuteurs.push(setTimeout(() => { etat.etape = i; if (i === 3) etat.delai = s.sim; majMesures(); dessinerSuivi(); }, t)); }
   if (s.hors) minuteurs.push(setTimeout(() => { etat.hors = true; dessinerSuivi(); }, t + 1500));
 }
 
+function choisir(){ geste(); etat.choix = false; etat.etape = 1; dessinerSuivi(); avancer(2); }
+
 function dessinerSuivi(){
-  const s = SCENARIOS[sc], k = etat.site;
+  const s = SCENARIOS[sc], k = etat.chantier;
   if (etat.etape >= 3){
     vue(SITES[k].nom, `<div class="succes"><div class="rond">✓</div><h2 style="margin:0">UHome en ligne</h2>
       <p>Premières mesures reçues. Rapport disponible sur la fiche du chantier.</p></div>
-      <button class="bouton" onclick="geste();ficheSite('${k}')">Voir le site</button><button class="bouton second">Ajouter un équipement</button>`, () => ficheSite(k));
+      <button class="bouton" onclick="geste();etat.chantier=null;ficheSite('${k}')">Voir le site</button><button class="bouton second">Ajouter un équipement</button>`, () => ficheSite(k));
     return;
   }
-  let action = "";
-  if (s.attente) action = `<div class="action">Terminez l'ajout dans l'application UCANESS : « + », puis « Ajouter un appareil ». Le chantier se met à jour seul ensuite.</div>`;
+  if (etat.deja){
+    vue(SITES[k].nom, `<div class="action bloque">L'UHome ••••7F31 ajoutée au compte est déjà rattachée à un autre chantier.</div>
+      <button class="bouton" onclick="geste();etat.chantier=null;ficheSite('b')">Ouvrir le Chantier Martin</button>
+      <p class="petit">Un changement de chantier suit le parcours de transfert. Un chantier qui ne vous est pas attribué n'est jamais nommé.</p>`, () => accueil());
+    return;
+  }
+  if (etat.choix){
+    vue(SITES[k].nom, `<div class="action">Plusieurs nouveaux appareils sont apparus. Choisissez celui de ce chantier (numéro de série sur l'étiquette).</div>
+      <button class="bouton second" onclick="choisir()">UHome ••••0001 · ajoutée à 10:12</button>
+      <button class="bouton second" onclick="choisir()">UHome ••••0002 · ajoutée à 10:13</button>`, () => accueil());
+    return;
+  }
+  let action = "", titre = etat.etape < 0 ? "En attente de l'UHome" : "UHome repérée. Connexion en cours.";
+  if (etat.etape < 0) action = `<div class="action">${UCANESS}</div>`;
   if (etat.hors) action = `<div class="action bloque">L'UHome ne communique pas encore. Vérifiez qu'elle est sous tension et que le dongle capte le Wi-Fi.</div>`;
-  vue(SITES[k].nom, `<div class="carte"><b>Dongle reconnu. Connexion en cours.</b>
+  vue(SITES[k].nom, `<div class="carte"><b>${titre}</b>
       <p class="petit">Vous pouvez fermer cet écran : l'état reste sur la fiche du chantier.</p>
-      ${ETAPES.map(([c,l],i) => `<div class="etape ${i<=etat.etape?"ok":(i===etat.etape+1&&!etat.hors&&!s.attente?"encours":"")}"><span class="pastille">${i<=etat.etape?"✓":""}</span>${l}</div>`).join("")}</div>
-      ${action}<button class="bouton second" onclick="ficheSite('${k}')">Fermer</button>`, () => ficheSite(k));
+      ${ETAPES.map(([c,l],i) => `<div class="etape ${i<=etat.etape?"ok":(i===etat.etape+1&&!etat.hors?"encours":"")}"><span class="pastille">${i<=etat.etape?"✓":""}</span>${l}</div>`).join("")}</div>
+      ${action}<button class="bouton second" onclick="accueil()">Fermer</button>`, () => accueil());
 }
 
 function rapportHtml(){
   return `<div class="carte"><b>Rapport de mise en service</b> <span class="etiquette">Finalisé</span>
-    <div class="ligne"><span>Scan</span><span class="petit">29/11/2026 10:12</span></div>
-    <div class="ligne"><span>Dongle</span><span class="petit">••••0001</span></div>
-    <div class="ligne"><span>Rattachement</span><span class="petit">${SITES[etat.site].nom}</span></div>
+    <div class="ligne"><span>Détectée</span><span class="petit">29/11/2026 10:12</span></div>
+    <div class="ligne"><span>Numéro de série</span><span class="petit">••••0001</span></div>
+    <div class="ligne"><span>Rattachement</span><span class="petit">${SITES[etat.site].nom} · ${sc==="deux"?"choisi":"automatique"}</span></div>
     <div class="ligne"><span>Connexion</span><span class="petit">En ligne · 10:13</span></div>
-    <div class="ligne"><span>Première mesure</span><span class="petit">10:14 · ${etat.delai} après le scan</span></div>
+    <div class="ligne"><span>Première mesure</span><span class="petit">10:14 · ${etat.delai} après la détection</span></div>
     <div class="ligne"><span>Mesures disponibles</span><span class="petit">Réseau, batterie</span></div>
     <div class="ligne"><span>Réglages</span><span class="petit">Usine conservés · 0 saisi</span></div>
     <div class="ligne"><span>Actions restantes</span><span class="petit">Aucune</span></div></div>`;

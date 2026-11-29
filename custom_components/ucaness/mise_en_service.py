@@ -1,26 +1,29 @@
-"""Mise en service installateur par QR code (lot 0 bis) : machine d'états, rattachement, rapport.
+"""Mise en service installateur (lot 0 bis) : détection, rattachement, première remontée, rapport.
 
-Python pur, sans Home Assistant ni réseau : le module reçoit ce que l'app a lu (QR code scanné,
-réponses de /api/v1/device/list et /api/v1/device/status) et rend l'état du chantier. Il est
-appelé par l'app installateur ou par l'intégration, qui se chargent des appels et de la
-persistance (`Registre.vers_dict()` / `Registre.depuis_dict()`).
+Python pur, sans Home Assistant ni réseau : le module reçoit les réponses de
+/api/v1/device/list et /api/v1/device/status lues par l'app, et rend l'état des chantiers.
+L'app (ou l'intégration) fait les appels et la persistance (`vers_dict()` / `depuis_dict()`).
+
+Parcours retenu par Thomas le 29/11/2026 : **Ucan repère seul l'appareil**. L'installateur scanne
+le numéro de série dans l'application UCANESS (seul scan du parcours) ; dans Ucan, il ouvre le
+chantier et touche « Mettre en service ». Dès qu'un nouvel appareil apparaît dans device/list,
+Ucan le rattache au chantier s'il n'y a pas d'ambiguïté, sinon il propose les candidats.
 
 Ce que le module NE fait PAS :
-- il n'associe rien : l'association du dongle Wi-Fi à l'UHome et au compte est faite par le
-  parcours de mise en service UCanPower ; Ucan constate son résultat dans device/list ;
+- il n'associe rien au compte : c'est le parcours UCANESS ; Ucan constate son résultat ;
 - il n'écrit aucun réglage : l'UHome garde ses paramètres d'usine.
 
 Quatre étapes confirmées l'une après l'autre (un statut chacune) :
-    SCAN_RECONNU      le QR code est lu et le chantier connu
-    ASSOCIE           l'appareil apparaît dans device/list du compte installateur
-    EN_LIGNE          device/status répond et work_state n'indique pas une perte de communication
-    PREMIERES_MESURES work_state = 0 et mesures de moins de 5 min : mise en service de base close
+    DETECTE           l'appareil est apparu dans device/list du compte installateur
+    RATTACHE          il est rattaché au chantier
+    EN_LIGNE          device/status répond sans perte de communication
+    PREMIERES_MESURES work_state normal et mesures de moins de 5 min : mise en service de base close
 
-Hypothèses à qualifier sur dongle réel (docs/api-ucanpower.md § Mise en service par QR code) :
-- contenu du QR code : CONFIRMÉ le 29/11/2026, le numéro de série seul (forme « REW… ») ;
-  lire_qr accepte aussi une URL ou des paires clé:valeur, par tolérance ;
-- champ de device/list qui porte l'identifiant du dongle (CHAMPS_IDENTIFIANT) ;
-- champ de device/status qui porte l'horodatage des mesures (CHAMPS_HORODATAGE).
+Hypothèses à qualifier sur l'appareil (docs/api-ucanpower.md § Mise en service) :
+- numéro de série : CONFIRMÉ le 29/11/2026, le QR porte le numéro seul (forme « REW… ») ;
+- champ de device/list qui porte ce numéro (CHAMPS_IDENTIFIANT) ;
+- champ de device/status qui porte l'heure des mesures (CHAMPS_HORODATAGE) ;
+- encodage de work_state dans l'API tierce (voir WORK_*).
 """
 from __future__ import annotations
 
@@ -30,44 +33,44 @@ from datetime import datetime, timezone
 from typing import Any, Iterable
 from urllib.parse import parse_qs, urlparse
 
-VERSION_STOCKAGE = 1
+VERSION_STOCKAGE = 2
 
 # ------------------------------------------------------------------------ étapes et blocages
-SCAN_RECONNU = "scan_reconnu"
-ASSOCIE = "associe"
+DETECTE = "detecte"
+RATTACHE = "rattache"
 EN_LIGNE = "en_ligne"
 PREMIERES_MESURES = "premieres_mesures"
-ETAPES = (SCAN_RECONNU, ASSOCIE, EN_LIGNE, PREMIERES_MESURES)
+ETAPES = (DETECTE, RATTACHE, EN_LIGNE, PREMIERES_MESURES)
 
 TITRES = {
-    SCAN_RECONNU: "Dongle reconnu",
-    ASSOCIE: "Associé au compte",
+    DETECTE: "Appareil détecté",
+    RATTACHE: "Rattaché au chantier",
     EN_LIGNE: "UHome en ligne",
     PREMIERES_MESURES: "Premières mesures reçues",
 }
 
 # Blocages : la mise en service attend une action. Aucun ne crée de rattachement en double.
-QR_ILLISIBLE = "qr_illisible"
+ATTENTE_APPAREIL = "attente_appareil"         # aucun nouvel appareil dans le compte pour l'instant
+APPAREIL_A_CHOISIR = "appareil_a_choisir"     # plusieurs nouveaux appareils : choix demandé
+NUMERO_INVALIDE = "numero_invalide"           # numéro saisi illisible ou absent du compte
 DROITS_INSUFFISANTS = "droits_insuffisants"
-SITE_A_CHOISIR = "site_a_choisir"
 DEJA_ASSOCIE = "deja_associe"
-ATTENTE_ASSOCIATION = "attente_association"   # parcours UCanPower pas encore observable
-HORS_LIGNE = "hors_ligne"                     # associé, toujours sans communication
-ALARME = "alarme"                             # en ligne, work_state 1 (alarme) ou 2 (défaut)
+HORS_LIGNE = "hors_ligne"                     # rattaché, toujours sans communication
+ALARME = "alarme"                             # en ligne, alarme ou défaut signalé
 FRAICHEUR_INCONNUE = "fraicheur_inconnue"     # en ligne, horodatage des mesures absent
 MESURES_ANCIENNES = "mesures_anciennes"       # en ligne, mesures de plus de 5 min
 
 # Textes destinés à l'installateur : une action, pas de jargon d'API.
 ACTIONS = {
-    QR_ILLISIBLE: "QR code illisible. Réessayez, ou saisissez le numéro de série imprimé sous le QR code.",
-    DROITS_INSUFFISANTS: "Ce chantier ne vous est pas attribué. Demandez l'accès au responsable du parc.",
-    SITE_A_CHOISIR: "Choisissez le chantier auquel rattacher ce dongle.",
-    DEJA_ASSOCIE: "Ce dongle est déjà rattaché à un autre chantier.",
-    ATTENTE_ASSOCIATION: (
-        "Terminez l'ajout dans l'application UCANESS : « + », puis « Ajouter un appareil » "
+    ATTENTE_APPAREIL: (
+        "Ajoutez l'UHome dans l'application UCANESS : « + », puis « Ajouter un appareil » "
         "(« Configuration réseau » d'abord si le dongle n'est pas encore sur le Wi-Fi). "
-        "Le chantier se met à jour seul ensuite."
+        "Ucan la repère seul ensuite."
     ),
+    APPAREIL_A_CHOISIR: "Plusieurs nouveaux appareils sont apparus. Choisissez celui de ce chantier (numéro de série sur l'étiquette).",
+    NUMERO_INVALIDE: "Numéro de série introuvable dans votre compte. Vérifiez-le, ou terminez d'abord l'ajout dans l'application UCANESS.",
+    DROITS_INSUFFISANTS: "Ce chantier ne vous est pas attribué. Demandez l'accès au responsable du parc.",
+    DEJA_ASSOCIE: "Cet appareil est déjà rattaché à un autre chantier.",
     HORS_LIGNE: "L'UHome ne communique pas encore. Vérifiez qu'elle est sous tension et que le dongle capte le Wi-Fi.",
     ALARME: "L'UHome remonte une alarme ou un défaut. Consultez son écran avant de clore le chantier.",
     FRAICHEUR_INCONNUE: "Mesures reçues sans heure de relevé. Confirmation au prochain relevé.",
@@ -82,13 +85,12 @@ WORK_NORMAL, WORK_ALARME, WORK_DEFAUT, WORK_PERTE_COM = 0, 1, 2, 3
 # Seuils par défaut (critères chiffrés du plan d'intégration ; réglables, voir criteres.py).
 FRAICHEUR_MAX_S = 300           # première mesure : données de moins de 5 min
 DELAI_HORS_LIGNE_S = 300        # au-delà, l'action « hors ligne » est affichée
+FENETRE_DETECTION_S = 1800      # un appareil apparu jusqu'à 30 min avant « Mettre en service » compte
 CIBLE_GESTES = 3
 CIBLE_PREMIERE_MESURE_S = 300
 
-# Hypothèses (à qualifier) : champs de device/list pouvant porter l'identifiant du dongle, et de
-# device/status pouvant porter l'heure des mesures. Le premier champ présent est retenu.
 # `sn` : le portail range dans device_info.sn le numéro de série (forme « REW… ») que l'application
-# UCANESS affiche dans sa liste et demande à l'ajout d'un appareil (constat du 29/11/2026).
+# UCANESS affiche et fait scanner (constat du 29/11/2026). Le premier champ présent sert de clé.
 CHAMPS_IDENTIFIANT = ("sn", "wifi_sn", "dongle_sn", "collector_sn", "dev_sn", "device_sn", "code", "device_id")
 CHAMPS_HORODATAGE = ("update_time", "last_update_time", "report_time", "data_time", "timestamp", "time")
 # Mesures reconnues dans device/status, avec leur libellé pour le rapport.
@@ -113,11 +115,11 @@ def normaliser(identifiant: Any) -> str:
     return texte[3:] if texte[:3] in ("ma-", "ma_") else texte
 
 
-def lire_qr(texte: str | None) -> str | None:
-    """Identifiant du dongle contenu dans le QR code, ou None si illisible.
+def lire_numero(texte: str | None) -> str | None:
+    """Numéro de série saisi ou lu, ou None s'il est illisible.
 
-    Forme réelle (constatée le 29/11/2026) : le numéro de série seul (« REW… »). Par tolérance :
-    URL portant un paramètre sn, id, code ou device_id, ou texte « SN:…;… ».
+    Forme réelle (constatée le 29/11/2026) : le numéro seul (« REW… »). Par tolérance : une URL
+    portant sn, id, code ou device_id, ou un texte « SN:…;… ».
     """
     texte = (texte or "").strip()
     if not texte:
@@ -125,7 +127,7 @@ def lire_qr(texte: str | None) -> str | None:
     if "://" in texte:
         url = urlparse(texte)
         params = parse_qs(url.query)
-        for cle in ("sn", "id", "code", "device_id", "dongle"):
+        for cle in ("sn", "id", "code", "device_id"):
             if params.get(cle) and _ID_NU.match(params[cle][0].strip()):
                 return params[cle][0].strip()
         dernier = url.path.rstrip("/").rsplit("/", 1)[-1]
@@ -133,7 +135,7 @@ def lire_qr(texte: str | None) -> str | None:
     for morceau in re.split(r"[;,\n]", texte):
         if ":" in morceau or "=" in morceau:
             cle, _, valeur = re.split(r"([:=])", morceau, maxsplit=1)
-            if cle.strip().lower() in ("sn", "id", "code", "device_id", "dongle") and _ID_NU.match(valeur.strip()):
+            if cle.strip().lower() in ("sn", "id", "code", "device_id") and _ID_NU.match(valeur.strip()):
                 return valeur.strip()
     return texte if _ID_NU.match(texte) else None
 
@@ -144,16 +146,17 @@ def masquer(identifiant: str | None) -> str:
     return f"••••{texte[-4:].upper()}" if len(texte) > 4 else "••••"
 
 
-def trouver_appareil(dongle: str, appareils: Iterable[dict[str, Any]]) -> dict[str, Any] | None:
-    """L'appareil de device/list dont un champ identifiant correspond au dongle scanné."""
-    cible = normaliser(dongle)
-    for appareil in appareils or ():
-        if not isinstance(appareil, dict):
-            continue
-        for champ in CHAMPS_IDENTIFIANT:
-            if appareil.get(champ) not in (None, "") and normaliser(appareil[champ]) == cible:
-                return appareil
+def identifiant(appareil: dict[str, Any]) -> str | None:
+    """Numéro de série de l'appareil (premier champ présent de CHAMPS_IDENTIFIANT)."""
+    for champ in CHAMPS_IDENTIFIANT:
+        if appareil.get(champ) not in (None, ""):
+            return str(appareil[champ])
     return None
+
+
+def correspond(numero: str, appareil: dict[str, Any]) -> bool:
+    cible = normaliser(numero)
+    return any(appareil.get(c) not in (None, "") and normaliser(appareil[c]) == cible for c in CHAMPS_IDENTIFIANT)
 
 
 def _horodatage(statut: dict[str, Any]) -> float | None:
@@ -177,9 +180,8 @@ def mesures_disponibles(statut: dict[str, Any]) -> list[str]:
     """Libellés des mesures présentes et numériques dans device/status (sans doublon)."""
     libelles: list[str] = []
     for champ, libelle in MESURES_CONNUES.items():
-        valeur = statut.get(champ)
         try:
-            float(valeur)
+            float(statut.get(champ))
         except (TypeError, ValueError):
             continue
         if libelle not in libelles:
@@ -191,8 +193,8 @@ def mesures_disponibles(statut: dict[str, Any]) -> list[str]:
 class Remontee:
     """Lecture d'un device/status : ce qu'elle permet de confirmer."""
     en_ligne: bool
-    valide: bool                  # work_state 0 et mesures fraîches : première mesure confirmée
-    blocage: str | None           # HORS_LIGNE, ALARME, FRAICHEUR_INCONNUE, MESURES_ANCIENNES ou None
+    valide: bool                  # work_state normal et mesures fraîches : première mesure confirmée
+    blocage: str | None
     horodatage: float | None
     mesures: tuple[str, ...]
 
@@ -227,24 +229,39 @@ class Site:
 
 
 @dataclass
-class MiseEnService:
-    """Un dongle sur un chantier. Une seule par dongle : c'est la clé du rattachement."""
-    dongle: str                                    # identifiant complet, jamais affiché tel quel
-    site_id: str | None
+class Attente:
+    """Chantier sur lequel l'installateur a touché « Mettre en service », sans appareil rattaché."""
+    site_id: str
     installateur: str
-    etape: str = SCAN_RECONNU
+    depuis: float
+    blocage: str = ATTENTE_APPAREIL
+    candidats: list[str] = field(default_factory=list)   # numéros de série (APPAREIL_A_CHOISIR)
+    gestes: int = 1
+
+    @property
+    def action(self) -> str | None:
+        return ACTIONS.get(self.blocage)
+
+
+@dataclass
+class MiseEnService:
+    """Un appareil sur un chantier. Une seule par appareil : c'est la clé du rattachement."""
+    numero: str                                    # numéro de série complet, jamais affiché tel quel
+    site_id: str
+    installateur: str
+    etape: str = RATTACHE
     horodatages: dict[str, float] = field(default_factory=dict)   # étape -> heure de confirmation
     blocage: str | None = None
     device_id: str | None = None
     modele: str | None = None
     mesures: list[str] = field(default_factory=list)
-    gestes: int = 0
-    scans: int = 0
+    gestes: int = 1
+    automatique: bool = True                       # rattaché sans choix de l'installateur
     essais: list[dict[str, Any]] = field(default_factory=list)   # enrichi par les lots suivants
 
     @property
     def reference(self) -> str:
-        return masquer(self.dongle)
+        return masquer(self.numero)
 
     @property
     def terminee(self) -> bool:
@@ -252,7 +269,8 @@ class MiseEnService:
 
     @property
     def delai_premiere_mesure_s(self) -> float | None:
-        debut, fin = self.horodatages.get(SCAN_RECONNU), self.horodatages.get(PREMIERES_MESURES)
+        """Depuis l'apparition dans le compte (le scan UCANESS n'est pas observable par Ucan)."""
+        debut, fin = self.horodatages.get(DETECTE), self.horodatages.get(PREMIERES_MESURES)
         return None if debut is None or fin is None else fin - debut
 
     @property
@@ -274,7 +292,7 @@ class Resultat:
     """Réponse rendue à l'écran après un geste."""
     blocage: str | None
     mise_en_service: MiseEnService | None = None
-    sites_proposes: tuple[str, ...] = ()           # SITE_A_CHOISIR : identifiants accessibles
+    attente: Attente | None = None
     site_existant: str | None = None               # DEJA_ASSOCIE : seulement si accessible
 
     @property
@@ -284,124 +302,154 @@ class Resultat:
 
 # ------------------------------------------------------------------------ registre
 class Registre:
-    """Chantiers, rattachements et mises en service. Une instance pour le compte installateur.
+    """Chantiers, appareils vus et mises en service, pour un compte installateur.
 
-    Les appels sont idempotents : un double scan, une relance ou une reprise après fermeture
-    rendent la mise en service existante, à partir de son état réel. L'appelant sérialise les
-    appels sur un même registre (verrou), ce qui règle aussi deux actions concurrentes.
+    Les appels sont idempotents : un double appui, une relance ou une reprise après fermeture
+    rendent l'état existant. L'appelant sérialise les appels sur un même registre (verrou).
     """
 
     def __init__(self, sites: Iterable[Site] = ()) -> None:
         self.sites: dict[str, Site] = {s.id: s for s in sites}
-        self.mises_en_service: dict[str, MiseEnService] = {}   # dongle normalisé -> mise en service
+        self.mises_en_service: dict[str, MiseEnService] = {}   # numéro normalisé -> mise en service
+        self.attentes: dict[str, Attente] = {}                  # site -> attente
+        # numéro normalisé -> première fois vu dans device/list (None : déjà là au premier relevé)
+        self.vus: dict[str, float | None] = {}
+        self.initialise = False
 
     # -------------------------------------------------------------- droits
-    def accessibles(self, installateur: str) -> list[str]:
-        return [s.id for s in self.sites.values() if installateur in s.installateurs]
-
     def _autorise(self, installateur: str, site_id: str | None) -> bool:
         site = self.sites.get(site_id or "")
         return site is not None and installateur in site.installateurs
 
-    # -------------------------------------------------------------- gestes
-    def scanner(self, texte_qr: str | None, installateur: str, site_ouvert: str | None,
-                maintenant: float) -> Resultat:
-        """Geste 1 : le QR code est scanné, depuis une fiche site (site_ouvert) ou l'accueil."""
-        dongle = lire_qr(texte_qr)
-        if dongle is None:
-            return Resultat(QR_ILLISIBLE)
-        if site_ouvert is not None and not self._autorise(installateur, site_ouvert):
-            return Resultat(DROITS_INSUFFISANTS)
+    def _rattache(self, numero: str) -> MiseEnService | None:
+        return self.mises_en_service.get(normaliser(numero))
 
-        existante = self.mises_en_service.get(normaliser(dongle))
+    # -------------------------------------------------------------- gestes
+    def mettre_en_service(self, site_id: str, installateur: str, maintenant: float) -> Resultat:
+        """Geste 1, depuis la fiche du chantier. Aucun scan dans Ucan."""
+        if not self._autorise(installateur, site_id):
+            return Resultat(DROITS_INSUFFISANTS)
+        existante = next((m for m in self.mises_en_service.values() if m.site_id == site_id), None)
         if existante is not None:
-            if site_ouvert in (None, existante.site_id) or existante.site_id is None:
-                if not self._autorise(installateur, existante.site_id) and existante.site_id is not None:
-                    return Resultat(DEJA_ASSOCIE)              # rien sur le site d'un autre
-                existante.scans += 1
-                if existante.site_id is None and site_ouvert is not None:
-                    existante.site_id = site_ouvert
-                    existante.blocage = None
+            return Resultat(existante.blocage, existante)
+        attente = self.attentes.get(site_id)
+        if attente is None:
+            attente = self.attentes[site_id] = Attente(site_id, installateur, maintenant)
+        return Resultat(attente.blocage, attente=attente)
+
+    def choisir(self, site_id: str, texte_numero: str | None, installateur: str,
+                maintenant: float, appareils: Iterable[dict[str, Any]] = ()) -> Resultat:
+        """Geste 2, seulement si le rattachement est ambigu : touche d'un candidat ou saisie du numéro."""
+        if not self._autorise(installateur, site_id):
+            return Resultat(DROITS_INSUFFISANTS)
+        numero = lire_numero(texte_numero)
+        if numero is None:
+            return Resultat(NUMERO_INVALIDE, attente=self.attentes.get(site_id))
+        existante = self._rattache(numero)
+        if existante is not None:
+            if existante.site_id == site_id:
                 return Resultat(existante.blocage, existante)
             accessible = self._autorise(installateur, existante.site_id)
             return Resultat(DEJA_ASSOCIE, existante if accessible else None,
                             site_existant=existante.site_id if accessible else None)
-
-        site_id = site_ouvert
-        proposes: tuple[str, ...] = ()
-        if site_id is None:
-            proposes = tuple(self.accessibles(installateur))
-            if not proposes:
-                return Resultat(DROITS_INSUFFISANTS)
-            site_id = proposes[0] if len(proposes) == 1 else None
-        mes = MiseEnService(dongle=dongle, site_id=site_id, installateur=installateur, gestes=1, scans=1)
-        mes._confirmer(SCAN_RECONNU, maintenant)
-        mes.blocage = SITE_A_CHOISIR if site_id is None else ATTENTE_ASSOCIATION
-        self.mises_en_service[normaliser(dongle)] = mes
-        return Resultat(mes.blocage, mes, sites_proposes=proposes if site_id is None else ())
-
-    def choisir_site(self, dongle: str, site_id: str, installateur: str) -> Resultat:
-        """Geste 2 (seulement si le rattachement est ambigu)."""
-        mes = self.mises_en_service.get(normaliser(dongle))
-        if mes is None:
-            return Resultat(QR_ILLISIBLE)
-        if not self._autorise(installateur, site_id):
-            return Resultat(DROITS_INSUFFISANTS, mes)
-        if mes.site_id not in (None, site_id):
-            return Resultat(DEJA_ASSOCIE, mes, site_existant=mes.site_id)
-        if mes.site_id is None:
-            mes.site_id = site_id
-            mes.gestes += 1
-            mes.blocage = ATTENTE_ASSOCIATION if mes.etape == SCAN_RECONNU else mes.blocage
+        appareil = next((a for a in appareils if isinstance(a, dict) and correspond(numero, a)), None)
+        if appareil is None and normaliser(numero) not in self.vus:
+            return Resultat(NUMERO_INVALIDE, attente=self.attentes.get(site_id))
+        attente = self.attentes.get(site_id)
+        mes = self._creer(identifiant(appareil) if appareil else numero, site_id, installateur, maintenant,
+                          appareil, automatique=False, gestes=(attente.gestes if attente else 0) + 1)
         return Resultat(mes.blocage, mes)
 
-    def reprendre(self, installateur: str) -> list[MiseEnService]:
-        """Chantiers à reprendre : mises en service non closes sur les sites de l'installateur."""
-        return [m for m in self.mises_en_service.values()
-                if not m.terminee and (m.site_id is None and m.installateur == installateur
-                                       or self._autorise(installateur, m.site_id))]
+    def reprendre(self, installateur: str) -> list[str]:
+        """Chantiers à reprendre (identifiants de site) : en attente d'appareil ou non clos."""
+        sites = [a.site_id for a in self.attentes.values() if self._autorise(installateur, a.site_id)]
+        sites += [m.site_id for m in self.mises_en_service.values()
+                  if not m.terminee and self._autorise(installateur, m.site_id)]
+        return sorted(set(sites))
+
+    def _creer(self, numero: str, site_id: str, installateur: str, maintenant: float,
+               appareil: dict[str, Any] | None, automatique: bool, gestes: int) -> MiseEnService:
+        mes = MiseEnService(numero=numero, site_id=site_id, installateur=installateur,
+                            gestes=gestes, automatique=automatique)
+        vu = self.vus.get(normaliser(numero))
+        mes.horodatages[DETECTE] = vu if vu is not None else maintenant
+        mes.horodatages[RATTACHE] = maintenant
+        if appareil:
+            mes.device_id = str(appareil.get("device_id") or "") or None
+            mes.modele = appareil.get("inverter_model")
+        self.mises_en_service[normaliser(numero)] = mes
+        self.attentes.pop(site_id, None)
+        return mes
 
     # -------------------------------------------------------------- observation
     def observer(self, appareils: Iterable[dict[str, Any]], statuts: dict[str, dict[str, Any]],
                  maintenant: float, fraicheur_max_s: float = FRAICHEUR_MAX_S,
-                 delai_hors_ligne_s: float = DELAI_HORS_LIGNE_S) -> list[MiseEnService]:
-        """Fait avancer les mises en service à partir de device/list et des device/status lus.
+                 delai_hors_ligne_s: float = DELAI_HORS_LIGNE_S,
+                 fenetre_detection_s: float = FENETRE_DETECTION_S) -> list[str]:
+        """Repère les nouveaux appareils, les rattache, puis fait avancer les mises en service.
 
-        `statuts` : device_id -> réponse de /api/v1/device/status. Renvoie celles qui ont changé.
-        Une mise en service sans site (choix en attente) n'avance pas : rien n'est rattaché
-        tant que l'installateur n'a pas choisi.
+        `statuts` : device_id -> réponse de /api/v1/device/status. Renvoie les sites qui ont changé.
+        Au tout premier relevé, les appareils déjà présents ne sont pas « nouveaux » (ils restent
+        rattachables par choix explicite).
         """
-        appareils = list(appareils or ())
-        changees: list[MiseEnService] = []
-        for mes in self.mises_en_service.values():
-            if mes.site_id is None or mes.terminee:
+        appareils = [a for a in (appareils or ()) if isinstance(a, dict) and identifiant(a)]
+        changes: set[str] = set()
+        for a in appareils:
+            cle = normaliser(identifiant(a))
+            if cle not in self.vus:
+                self.vus[cle] = maintenant if self.initialise else None
+        self.initialise = True
+
+        # 1. Rattachement des nouveaux appareils aux chantiers en attente.
+        libres = [a for a in appareils if self._rattache(identifiant(a)) is None]
+        for attente in sorted(self.attentes.values(), key=lambda x: x.depuis):
+            nouveaux = [a for a in libres
+                        if (self.vus[normaliser(identifiant(a))] or -1) >= attente.depuis - fenetre_detection_s]
+            avant = (attente.blocage, list(attente.candidats))
+            # Ambiguïté : plusieurs nouveaux appareils, ou plusieurs chantiers en attente qui
+            # pourraient prétendre au même appareil.
+            autres = [x for x in self.attentes.values() if x is not attente and x.installateur == attente.installateur]
+            if len(nouveaux) == 1 and not autres:
+                a = nouveaux[0]
+                self._creer(identifiant(a), attente.site_id, attente.installateur, maintenant, a,
+                            automatique=True, gestes=attente.gestes)
+                libres.remove(a)
+                changes.add(attente.site_id)
+                continue
+            if nouveaux:
+                attente.blocage = APPAREIL_A_CHOISIR
+                attente.candidats = [identifiant(a) for a in nouveaux]
+            else:
+                attente.blocage, attente.candidats = ATTENTE_APPAREIL, []
+            if (attente.blocage, attente.candidats) != avant:
+                changes.add(attente.site_id)
+
+        # 2. Avancement des mises en service rattachées.
+        par_numero = {normaliser(identifiant(a)): a for a in appareils}
+        for cle, mes in self.mises_en_service.items():
+            if mes.terminee:
                 continue
             avant = (mes.etape, mes.blocage, tuple(mes.mesures))
-            appareil = trouver_appareil(mes.dongle, appareils)
-            if appareil is None:
-                if mes.etape == SCAN_RECONNU:
-                    mes.blocage = ATTENTE_ASSOCIATION
-            else:
-                mes.device_id = str(appareil.get("device_id") or mes.device_id or "")
+            appareil = par_numero.get(cle)
+            if appareil is not None:
+                mes.device_id = str(appareil.get("device_id") or mes.device_id or "") or None
                 mes.modele = appareil.get("inverter_model") or mes.modele
-                mes._confirmer(ASSOCIE, maintenant)
-                remontee = evaluer_remontee(statuts.get(mes.device_id), maintenant, fraicheur_max_s)
-                if remontee.mesures:
-                    mes.mesures = list(remontee.mesures)
-                if remontee.en_ligne:
-                    mes._confirmer(EN_LIGNE, maintenant)
-                if remontee.valide:
-                    mes._confirmer(PREMIERES_MESURES, maintenant)
-                    mes.blocage = None
-                elif remontee.blocage == HORS_LIGNE:
-                    attente = maintenant - mes.horodatages.get(ASSOCIE, maintenant)
-                    # Pendant les premières minutes, « connexion en cours » suffit.
-                    mes.blocage = HORS_LIGNE if attente >= delai_hors_ligne_s else None
-                else:
-                    mes.blocage = remontee.blocage
+            remontee = evaluer_remontee(statuts.get(mes.device_id or ""), maintenant, fraicheur_max_s)
+            if remontee.mesures:
+                mes.mesures = list(remontee.mesures)
+            if remontee.en_ligne:
+                mes._confirmer(EN_LIGNE, maintenant)
+            if remontee.valide:
+                mes._confirmer(PREMIERES_MESURES, maintenant)
+                mes.blocage = None
+            elif remontee.blocage == HORS_LIGNE:
+                attente_s = maintenant - mes.horodatages.get(RATTACHE, maintenant)
+                mes.blocage = HORS_LIGNE if attente_s >= delai_hors_ligne_s else None   # « connexion en cours »
+            else:
+                mes.blocage = remontee.blocage
             if (mes.etape, mes.blocage, tuple(mes.mesures)) != avant:
-                changees.append(mes)
-        return changees
+                changes.add(mes.site_id)
+        return sorted(changes)
 
     # -------------------------------------------------------------- persistance
     def vers_dict(self) -> dict[str, Any]:
@@ -409,6 +457,9 @@ class Registre:
             "version": VERSION_STOCKAGE,
             "sites": [asdict(s) for s in self.sites.values()],
             "mises_en_service": [asdict(m) for m in self.mises_en_service.values()],
+            "attentes": [asdict(a) for a in self.attentes.values()],
+            "vus": dict(self.vus),
+            "initialise": self.initialise,
         }
 
     @classmethod
@@ -417,17 +468,38 @@ class Registre:
         donnees = migrer(donnees or {})
         registre = cls(Site(**s) for s in donnees.get("sites", []))
         for brut in donnees.get("mises_en_service", []):
-            champs = {k: v for k, v in brut.items() if k in MiseEnService.__dataclass_fields__}
-            mes = MiseEnService(**champs)
-            registre.mises_en_service[normaliser(mes.dongle)] = mes
+            mes = MiseEnService(**{k: v for k, v in brut.items() if k in MiseEnService.__dataclass_fields__})
+            registre.mises_en_service[normaliser(mes.numero)] = mes
+        for brut in donnees.get("attentes", []):
+            attente = Attente(**{k: v for k, v in brut.items() if k in Attente.__dataclass_fields__})
+            registre.attentes[attente.site_id] = attente
+        registre.vus = dict(donnees.get("vus", {}))
+        registre.initialise = bool(donnees.get("initialise", False))
         return registre
 
 
 def migrer(donnees: dict[str, Any]) -> dict[str, Any]:
-    """Migration du stockage. Version 1 : format initial. Une version future ajoute ses étapes ici."""
+    """Migration du stockage.
+
+    Version 1 (parcours par scan dans Ucan, jamais déployé) : clé `dongle`, étapes scan_reconnu
+    et associe. Reprise en version 2 : `dongle` devient `numero`, scan_reconnu devient detecte,
+    associe devient rattache.
+    """
     version = donnees.get("version", VERSION_STOCKAGE)
     if version > VERSION_STOCKAGE:
         raise ValueError(f"Stockage de mise en service en version {version}, plus récente que le module")
+    if version == 1:
+        renomme = {"scan_reconnu": DETECTE, "associe": RATTACHE}
+        mises = []
+        for m in donnees.get("mises_en_service", []):
+            if not m.get("site_id"):
+                continue                      # rattachement jamais confirmé : rien à reprendre
+            m = {**m, "numero": m.get("numero") or m.get("dongle")}
+            m["etape"] = renomme.get(m.get("etape"), m.get("etape"))
+            m["horodatages"] = {renomme.get(k, k): v for k, v in (m.get("horodatages") or {}).items()}
+            m.setdefault("automatique", False)
+            mises.append(m)
+        donnees = {**donnees, "mises_en_service": mises, "attentes": [], "vus": {}, "initialise": False}
     return {**donnees, "version": VERSION_STOCKAGE}
 
 
@@ -435,7 +507,7 @@ def migrer(donnees: dict[str, Any]) -> dict[str, Any]:
 def rapport(mes: MiseEnService, site: Site | None = None) -> dict[str, Any]:
     """Rapport de mise en service de base. Finalisé seulement à la première remontée confirmée.
 
-    L'identifiant du dongle et celui de l'appareil n'y figurent que masqués.
+    Le numéro de série et l'identifiant de l'appareil n'y figurent que masqués.
     """
     def heure(cle: str) -> str | None:
         t = mes.horodatages.get(cle)
@@ -445,15 +517,16 @@ def rapport(mes: MiseEnService, site: Site | None = None) -> dict[str, Any]:
     return {
         "finalise": mes.terminee,
         "site": None if site is None else {"id": site.id, "nom": site.nom},
-        "dongle": mes.reference,
+        "numero_de_serie": mes.reference,
         "appareil": masquer(mes.device_id) if mes.device_id else None,
         "modele": mes.modele,
+        "rattachement": "automatique" if mes.automatique else "choisi par l'installateur",
         "etape": mes.etape,
         "etapes": [{"cle": e, "titre": TITRES[e], "confirmee_le": heure(e)} for e in ETAPES],
-        "scan_le": heure(SCAN_RECONNU),
+        "detecte_le": heure(DETECTE),
         "premiere_mesure_le": heure(PREMIERES_MESURES),
         "delai_premiere_mesure_s": mes.delai_premiere_mesure_s,
-        "gestes": mes.gestes,
+        "gestes_ucan": mes.gestes,
         "objectifs": {
             "gestes": mes.gestes <= CIBLE_GESTES,
             "premiere_mesure": (mes.delai_premiere_mesure_s is not None

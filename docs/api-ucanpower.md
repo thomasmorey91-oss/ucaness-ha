@@ -80,9 +80,9 @@ Les mesures de l'intégration passent par les chemins du portail web (`/device/d
 | Recharges automatiques sous le plancher, y compris en heures pleines (DOD et hystérésis, réglages de l'installateur) | Réglage de fond |
 | Filtrage des réglages écrits côté UCanpower (mode et plages seulement) : « pas encore possible » (réponse du 27/11/2026) ; le filtrage reste celui du client | Accès à l'API |
 
-## Mise en service par QR code (lot 0 bis, 29/11/2026)
+## Mise en service (lot 0 bis, 29/11/2026)
 
-Le QR code identifie le dongle Wi-Fi UCanPower qui relie l'UHome au réseau. L'association est faite par le parcours de mise en service UCanPower ; Ucan n'associe rien et ne modifie aucun réglage : il constate l'apparition de l'appareil dans `/api/v1/device/list`, puis sa première remontée dans `/api/v1/device/status` (`work_state` à 0, mesures de moins de 5 min). Code : `custom_components/ucaness/mise_en_service.py`.
+**Décision de Thomas (29/11/2026) : Ucan repère seul l'appareil, sans second scan.** Le seul scan du parcours est celui du numéro de série dans l'application UCANESS, qui ajoute l'UHome au compte. Dans Ucan, l'installateur touche « Mettre en service » sur la fiche du chantier ; un appareil apparu dans `/api/v1/device/list` (jusqu'à 30 min avant ce geste) est rattaché seul s'il n'y a pas d'ambiguïté, sinon Ucan propose les candidats (ou la saisie du numéro). La première remontée est lue dans `/api/v1/device/status` (`work_state` normal, mesures de moins de 5 min). Ucan n'associe rien au compte et ne modifie aucun réglage. Code : `custom_components/ucaness/mise_en_service.py`.
 
 | Hypothèse du code | Valeur retenue | À qualifier sur dongle réel |
 |---|---|---|
@@ -107,7 +107,7 @@ Captures de Thomas, compte propriétaire (pas installateur).
 Conséquences pour le code :
 
 - le QR code porte le **numéro de série** ; le portail le range dans `device_info.sn` (forme `REW…`, à côté de `dev_sn` et du `code` EMS). `sn` est désormais le premier champ cherché dans `device/list` ; le nom du champ dans l'API tierce reste à confirmer ;
-- le parcours UCanPower compte lui-même un scan (ou une saisie) et, si besoin, la configuration réseau. Si l'installateur scanne aussi dans Ucan, le même QR est scanné deux fois : le décompte des 3 gestes doit inclure les gestes faits dans l'application UCANESS ;
+- le parcours UCanPower compte lui-même le scan (ou la saisie) et, si besoin, la configuration réseau : Ucan ne fait pas scanner une seconde fois (décision du 29/11/2026) ;
 - **encodage de `work_state`** : le portail renvoie `work_state = 2` avec « PV on grid » (fonctionnement normal), alors que la documentation de l'API tierce donne 2 = défaut. À vérifier sur `/api/v1/device/status` avant l'essai terrain, sinon une UHome normale serait signalée en défaut.
 
 ## Lectures en attente d'extension de la clé « HA use »
