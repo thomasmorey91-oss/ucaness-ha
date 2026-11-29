@@ -879,6 +879,9 @@
           "heures_creuses": "Off-peak hours",
           "surplus_puis_programme": "Solar then scheduled top-up"
         }
+      },
+      "recharge_simulee": {
+        "name": "Vehicle charging (simulation)"
       }
     },
     "binary_sensor": {

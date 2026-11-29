@@ -879,6 +879,9 @@
           "heures_creuses": "Heures creuses",
           "surplus_puis_programme": "Soleil puis complément programmé"
         }
+      },
+      "recharge_simulee": {
+        "name": "Recharge du véhicule (simulation)"
       }
     },
     "binary_sensor": {

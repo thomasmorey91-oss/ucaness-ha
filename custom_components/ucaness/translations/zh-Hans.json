@@ -879,6 +879,9 @@
           "heures_creuses": "谷电时段",
           "surplus_puis_programme": "先光伏，后定时补充"
         }
+      },
+      "recharge_simulee": {
+        "name": "车辆充电（模拟）"
       }
     },
     "binary_sensor": {

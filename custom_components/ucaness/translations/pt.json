@@ -879,6 +879,9 @@
           "heures_creuses": "Horas de vazio",
           "surplus_puis_programme": "Sol e depois complemento programado"
         }
+      },
+      "recharge_simulee": {
+        "name": "Carregamento do veículo (simulação)"
       }
     },
     "binary_sensor": {

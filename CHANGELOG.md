@@ -2,6 +2,13 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `lot-3-recharge-simulee`)
+
+### Intégration 0.14.0 : recharge du véhicule en simulation (lot 3)
+- `recharge_sim.py` : toutes les 30 s, puissance qu'Ucan demanderait selon la stratégie recommandée. Ordre : véhicule débranché ou cible atteinte, matériel (prise : marche 15 min, arrêt 10 min, 4 bascules par heure ; borne : pas d'1 A entre son minimum et son maximum), plafond de soutirage maison comprise, départ (recharge à la puissance permise quand le temps restant ne suffit plus, marge 30 min), heures creuses, surplus mesuré (hystérésis 300 W).
+- Avec la seule pince de la batterie, une borne réglable est traitée en tout-ou-rien à son intensité minimale (charge lente).
+- `sensor.ucan_recharge_simulee` (W) : stratégie, intensité, motif, jours de simulation, 20 dernières décisions ; indisponible sans borne ni prise pilotable. Journal des décisions en mode simulation. Rien n'est commandé.
+
 ## 29/11/2026 (branche `suggestion-ballon-neutre`)
 
 ### Intégration 0.13.0 : chauffe-eau de toute technologie, eau chaude selon les habitudes
