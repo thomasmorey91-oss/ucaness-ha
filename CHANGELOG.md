@@ -2,6 +2,14 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `lot-4-commandes`)
+
+### Intégration 0.16.0 et cartes 0.15.0 : carte « Commandes » et dérogations (lot 4)
+- Service `ucaness.deroger` : marche ou arrêt imposés pendant 2, 4 ou 10 h sur une charge du routage, ou recharge immédiate / suspension du véhicule (`charge: recharge_vehicule`) ; « lever » annule. Le mode reprend seul à l'échéance. Simulation : rien n'est commandé. Dérogations gardées en mémoire (perdues au redémarrage).
+- Attributs par charge (`sensor.ucaness_routage`) et du véhicule (`sensor.ucan_recharge_simulee`) : `derogation`, `derogation_fin`, `prochaine_action`.
+- Recharge simulée : la dérogation passe avant le départ, les heures creuses et le surplus ; le plafond de soutirage et les durées minimales du matériel restent respectés.
+- Carte `custom:ucaness-commandes-card` : appareils pilotés par priorité (état, puissance, priorité, mode, raison, prochaine action), dérogation 2/4/10 h avec compte à rebours, « Reprendre le mode », mention « Simulation : rien n'est commandé ». Sept langues.
+
 ## 29/11/2026 (branche `lot-3-arbitrage`)
 
 ### Intégration 0.15.0 : arbitrage chauffe-eau, véhicule et autres charges (lot 3, simulation)

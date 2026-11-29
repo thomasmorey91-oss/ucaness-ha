@@ -135,6 +135,27 @@ class RechargeSimulee:
         for rappel in list(self._ecouteurs):
             rappel()
 
+    def deroger(self, recharger: bool | None, heures: float | None) -> None:
+        """Recharge immédiate ou arrêt (simulation) ; recharger=None lève la dérogation. Décision immédiate."""
+        if recharger is None:
+            recharge_sim.lever_derogation(self.etat)
+        else:
+            recharge_sim.deroger(self.etat, recharger, heures, time.time())
+        self.decider("derogation")
+
+    def _prochaine_action(self) -> str | None:
+        local = dt_util.now()
+        if self.etat.derogation is not None and self.etat.derogation_jusqu_a:
+            fin = dt_util.as_local(dt_util.utc_from_timestamp(self.etat.derogation_jusqu_a)).strftime("%H:%M")
+            return f"Fin de la dérogation à {fin}, retour à la stratégie"
+        depart = recharge_sim.prochain_depart(local, self.profil.depart)
+        creuses = self._heures_creuses()
+        if self.strategie in (recommandation.HEURES_CREUSES, recommandation.SURPLUS_PUIS_CREUSES) and creuses:
+            return f"Heures creuses à {creuses[0]}" + (f", départ à {depart:%H:%M}" if depart else "")
+        if depart:
+            return f"Départ prévu à {depart:%H:%M}"
+        return None
+
     def _donnees(self) -> dict[str, Any]:
         return {"journal": self.journal.vers_dict(), "simulation_depuis": self.simulation_depuis}
 
@@ -154,6 +175,10 @@ class RechargeSimulee:
             "intensite_a": d.intensite_a if d else None,
             "motif": d.motif if d else None,
             "contrainte": d.contrainte if d else None,
+            "derogation": None if self.etat.derogation is None else ("recharge" if self.etat.derogation else "arret"),
+            "derogation_fin": None if self.etat.derogation_jusqu_a is None
+            else dt_util.utc_from_timestamp(self.etat.derogation_jusqu_a).isoformat(timespec="seconds"),
+            "prochaine_action": self._prochaine_action(),
             "jours_de_simulation": round((maintenant - depuis) / 86400, 1),
             "simulation_suffisante": maintenant - depuis >= JOURS_SIMULATION * 86400,
             "journal": [

@@ -41,6 +41,14 @@ def _nombre(hass: HomeAssistant, entite: str | None) -> float | None:
         return None
 
 
+def _derogation(valeur: bool | None) -> str | None:
+    return None if valeur is None else ("marche" if valeur else "arret")
+
+
+def _iso(horodatage: float | None) -> str | None:
+    return None if horodatage is None else dt_util.utc_from_timestamp(horodatage).isoformat(timespec="seconds")
+
+
 def charges(entry: UcanessConfigEntry) -> list[routage.Charge]:
     """Charges déclarées dans les options ; une entrée invalide est ignorée (jamais d'exception)."""
     seuils = criteres.depuis_options(entry.options)
@@ -167,6 +175,18 @@ class RoutageSimule:
         for rappel in list(self._ecouteurs):
             rappel()
 
+    def deroger(self, charge_id: str, allumer: bool | None, heures: float | None) -> None:
+        """Dérogation de l'utilisateur sur une charge (simulation) ; allumer=None la lève. Décision immédiate."""
+        charge = next((c for c in self.charges if c.id == charge_id), None)
+        if charge is None:
+            raise KeyError(charge_id)
+        etat = self.etats.setdefault(charge_id, routage.EtatCharge(depuis=time.time() - charge.marche_min_s))
+        if allumer is None:
+            routage.lever_derogation(etat)
+        else:
+            routage.deroger(etat, allumer, heures, time.time())
+        self.decider("derogation")
+
     def puissance_simulee(self, priorite_max: int | None = None) -> float:
         """Puissance nominale des charges simulées en marche, de priorité ≤ priorite_max."""
         return sum(c.puissance_w for c in self.charges
@@ -291,6 +311,9 @@ class RoutageSimule:
                     "simulation_suffisante": maintenant - self.simulation_depuis.get(c.id, maintenant) >= JOURS_SIMULATION * 86400,
                     "bascules_derniere_heure": self.etats.get(c.id, routage.EtatCharge()).bascules_derniere_heure(maintenant),
                     "puissance_mesuree_w": self.mesures.get(c.id),
+                    "derogation": _derogation(self.etats.get(c.id, routage.EtatCharge()).derogation),
+                    "derogation_fin": _iso(self.etats.get(c.id, routage.EtatCharge()).derogation_jusqu_a),
+                    "prochaine_action": routage.prochaine_action(c, self.etats.get(c.id, routage.EtatCharge()), dt_util.now()),
                     "chauffe_cumulee_h": round(self.etats.get(c.id, routage.EtatCharge()).marche_cumul_s / 3600, 2),
                     "complement": list(c.complement) if c.complement else None,
                     "eau_chaude": self.profils_eau[c.id].vers_dict() if c.id in self.profils_eau else None,

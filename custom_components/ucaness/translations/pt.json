@@ -463,6 +463,28 @@
           "description": "Entrada UCANESS a usar (opcional se houver apenas um aparelho)."
         }
       }
+    },
+    "deroger": {
+      "name": "Forçar uma carga (simulação)",
+      "description": "Impõe ligar ou desligar uma carga (ou o carregamento do veículo: carga «recharge_vehicule») durante 2, 4 ou 10 h; depois retoma o seu modo. «Anular» cancela. Simulação: nada é comandado.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Entrada UCANESS a usar (opcional com um só dispositivo)."
+        },
+        "charge": {
+          "name": "Carga",
+          "description": "Entidade de comando da carga, ou recharge_vehicule."
+        },
+        "etat": {
+          "name": "Estado imposto",
+          "description": "Ligado, desligado ou anular."
+        },
+        "heures": {
+          "name": "Duração (h)",
+          "description": "2, 4 ou 10 horas."
+        }
+      }
     }
   },
   "selector": {
@@ -569,6 +591,13 @@
         "heures_creuses": "Contactor de vazio (aquece à noite)",
         "permanent": "Sempre alimentado",
         "inconnu": "Não sei"
+      }
+    },
+    "etat_derogation": {
+      "options": {
+        "marche": "Ligado",
+        "arret": "Desligado",
+        "lever": "Anular a imposição"
       }
     }
   },
@@ -1025,6 +1054,9 @@
     },
     "fonction_inconnue": {
       "message": "Função desconhecida: {fonction}."
+    },
+    "charge_inconnue": {
+      "message": "Carga desconhecida: {charge}. Declare-a nas opções da Ucan."
     }
   }
 }

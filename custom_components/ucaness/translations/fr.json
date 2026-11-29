@@ -463,6 +463,28 @@
           "description": "Entrée UCANESS à utiliser (facultatif s'il n'y a qu'un appareil)."
         }
       }
+    },
+    "deroger": {
+      "name": "Déroger à une charge (simulation)",
+      "description": "Impose la marche ou l'arrêt d'une charge (ou de la recharge du véhicule : charge « recharge_vehicule ») pendant 2, 4 ou 10 h ; le mode reprend seul ensuite. « Lever » annule. Simulation : rien n'est commandé.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Appareil",
+          "description": "Entrée UCANESS à utiliser (facultatif s'il n'y a qu'un appareil)."
+        },
+        "charge": {
+          "name": "Charge",
+          "description": "Entité de commande de la charge, ou recharge_vehicule."
+        },
+        "etat": {
+          "name": "État imposé",
+          "description": "Marche, arrêt, ou lever la dérogation."
+        },
+        "heures": {
+          "name": "Durée (h)",
+          "description": "2, 4 ou 10 heures."
+        }
+      }
     }
   },
   "selector": {
@@ -569,6 +591,13 @@
         "heures_creuses": "Contacteur heures creuses (chauffe la nuit)",
         "permanent": "Alimenté en permanence",
         "inconnu": "Je ne sais pas"
+      }
+    },
+    "etat_derogation": {
+      "options": {
+        "marche": "Marche",
+        "arret": "Arrêt",
+        "lever": "Lever la dérogation"
       }
     }
   },
@@ -1025,6 +1054,9 @@
     },
     "fonction_inconnue": {
       "message": "Fonction inconnue : {fonction}."
+    },
+    "charge_inconnue": {
+      "message": "Charge inconnue : {charge}. Déclarez-la dans les options d'Ucan."
     }
   }
 }

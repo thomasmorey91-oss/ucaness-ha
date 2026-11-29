@@ -26,7 +26,7 @@ from datetime import datetime, timedelta
 
 from . import recharge
 from .recommandation import HEURES_CREUSES, OBSERVER, SURPLUS_PUIS_CREUSES, SURPLUS_PUIS_PROGRAMME, SURPLUS_SEUL
-from .routage import dans_plage
+from .routage import DEROGATIONS_H, dans_plage
 
 RENDEMENT = 0.90
 MARGE_DEPART_S = 1800          # le complément démarre 30 min plus tôt que le strict nécessaire
@@ -41,6 +41,7 @@ C_CREUSES = "heures_creuses"
 C_SURPLUS = "surplus"
 C_MESURE = "mesure"
 C_STRATEGIE = "strategie"
+C_DEROGATION = "derogation"
 
 
 @dataclass
@@ -48,6 +49,8 @@ class EtatRecharge:
     puissance_w: float = 0.0               # puissance demandée (simulée)
     depuis: float = 0.0
     bascules: deque = field(default_factory=lambda: deque(maxlen=32))
+    derogation: bool | None = None         # recharge imposée (True) ou arrêtée (False) par l'utilisateur
+    derogation_jusqu_a: float | None = None
 
     @property
     def en_charge(self) -> bool:
@@ -126,6 +129,9 @@ def decider(p: recharge.Profil, strategie: str, etat: EtatRecharge, v: Vehicule,
     if v.soc is not None and v.soc >= v.cible:
         return fin(0, C_VEHICULE, f"Cible de {v.cible:.0f} % atteinte")
 
+    if etat.derogation is not None and etat.derogation_jusqu_a is not None and maintenant >= etat.derogation_jusqu_a:
+        etat.derogation = etat.derogation_jusqu_a = None
+    derogation = etat.derogation
     modulee = p.modulable and pilotable
     plafond = p.plafond_w()
     maison_w = reseau_w if reseau_w is not None else None     # la recharge simulée n'y est pas
@@ -135,6 +141,14 @@ def decider(p: recharge.Profil, strategie: str, etat: EtatRecharge, v: Vehicule,
     plein = _palier(p, permis, p.modulable)
     motif_plafond = (f"plafond de soutirage {plafond:.0f} W, maison {max(0.0, maison_w):.0f} W"
                      if plafond is not None and maison_w is not None else "plafond de soutirage inconnu")
+
+    if derogation is not None:
+        fin_txt = datetime.fromtimestamp(etat.derogation_jusqu_a, local.tzinfo).strftime("%H:%M")
+        if not derogation:
+            return fin(0, C_DEROGATION, f"Recharge arrêtée par l'utilisateur jusqu'à {fin_txt}")
+        if not plein:
+            return fin(0, C_PLAFOND, f"Recharge immédiate demandée : impossible sous le {motif_plafond}")
+        return fin(plein, C_DEROGATION, f"Recharge immédiate demandée jusqu'à {fin_txt} : {plein:.0f} W ({motif_plafond})")
 
     # Départ : temps nécessaire à pleine puissance permise
     manque = energie_manquante_kwh(v)
@@ -200,3 +214,15 @@ def prochain_depart(local: datetime, depart: str | None) -> datetime | None:
     h, m = (int(x) for x in depart.split(":")[:2])
     d = local.replace(hour=h, minute=m, second=0, microsecond=0)
     return d if d > local else d + timedelta(days=1)
+
+
+def deroger(etat: EtatRecharge, recharger: bool, heures: float, maintenant: float) -> None:
+    """Recharge immédiate (True) ou arrêt (False) pendant 2, 4 ou 10 h ; la stratégie reprend seule ensuite."""
+    if heures not in DEROGATIONS_H:
+        raise ValueError(f"Dérogation de {heures} h : durées possibles {DEROGATIONS_H}")
+    etat.derogation = recharger
+    etat.derogation_jusqu_a = maintenant + heures * 3600
+
+
+def lever_derogation(etat: EtatRecharge) -> None:
+    etat.derogation = etat.derogation_jusqu_a = None

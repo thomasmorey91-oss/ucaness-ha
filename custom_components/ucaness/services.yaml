@@ -256,3 +256,35 @@ recommander_recharge:
       selector:
         config_entry:
           integration: ucaness
+
+deroger:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ucaness
+    charge:
+      required: true
+      example: switch.chauffe_eau
+      selector:
+        text:
+    etat:
+      required: true
+      default: marche
+      selector:
+        select:
+          translation_key: etat_derogation
+          options:
+            - marche
+            - arret
+            - lever
+    heures:
+      required: false
+      default: 2
+      selector:
+        select:
+          options:
+            - "2"
+            - "4"
+            - "10"

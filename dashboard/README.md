@@ -39,7 +39,7 @@ Depuis la version 0.5.0 des cartes : panneaux arrondis et boutons en relief, ani
 
 1. **Fichiers.** Copier `www/ucaness/` dans `config/www/ucaness/` (application « Samba share » ou « File editor »). Le dossier `www` est servi à l'adresse `/local/`.
 2. **Ressource.** Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource :
-   - URL : `/local/ucaness/ucaness-cards.js?v=0.14.1`
+   - URL : `/local/ucaness/ucaness-cards.js?v=0.15.0`
    - Type : module JavaScript
 
    Changer le numéro après `?v=` à chaque mise à jour du fichier, pour forcer les navigateurs à le recharger.
@@ -219,6 +219,16 @@ views:
 | `custom:ucaness-bilan-card` | Bilan chiffré de la journée : anneau d'autonomie (part des besoins couverte sans le réseau), soleil (et part utilisée), maison, réseau (et coût), économie. `production`, `consommation`, `achat` (une entité ou une liste, additionnées), `injection`, `cout` (sinon achat × prix), `economie` (sinon (consommation − achat) × prix, marquée « estimée »), `prix` (entité ou nombre). Compteurs du jour en kWh (Wh et MWh convertis). Un appui sur une tuile ouvre la fiche |
 | `custom:ucaness-forecast-card` | Météo des prochains jours (`entity`, `jours`, 5 par défaut), lue par l'abonnement aux prévisions quotidiennes de Home Assistant ; `solaire` : liste des capteurs de production prévue, un par jour (kWh) |
 | `custom:ucaness-ucan-card`, option `resume` | Résumé du soir dans la bulle d'Ucan, à partir de `heure` (`20:00` par défaut) quand aucun conseil n'attend ; mêmes clés que la carte de bilan |
+
+### `custom:ucaness-commandes-card` (0.15.0)
+
+Les appareils pilotés par Ucan, par ordre de priorité : chauffe-eau et autres charges du routage (`sensor.ucaness_routage`), recharge du véhicule (`sensor.ucan_recharge_simulee`). Pour chacun : état, puissance, priorité, mode, raison de la décision, prochaine action. Dérogation de 2, 4 ou 10 h (marche ou arrêt imposés, « Recharger maintenant » pour le véhicule) avec compte à rebours, et « Reprendre le mode » (service `ucaness.deroger`). Tant que le pilotage est en simulation, la carte l'affiche : rien n'est commandé.
+
+```yaml
+type: custom:ucaness-commandes-card
+# routage: sensor.ucaness_routage        # par défaut
+# recharge: sensor.ucan_recharge_simulee # par défaut
+```
 
 ### Étiquettes masquables (0.14.1)
 

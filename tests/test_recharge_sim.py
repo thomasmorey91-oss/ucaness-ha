@@ -93,3 +93,22 @@ def test_mesure_absente_pas_de_soleil():
 def test_prochain_depart():
     assert S.prochain_depart(MIDI, "07:30") == datetime(2026, 12, 1, 7, 30, tzinfo=PARIS)
     assert S.prochain_depart(MIDI, "18:00") == datetime(2026, 11, 30, 18, 0, tzinfo=PARIS)
+
+
+def test_derogation_recharge_immediate_puis_expiration():
+    etat = S.EtatRecharge()
+    t0 = MIDI.timestamp()
+    S.deroger(etat, True, 2, t0)
+    d = _d(BORNE, R.HEURES_CREUSES, etat, 1000, t=t0)          # hors creuses, pas de surplus
+    assert d.contrainte == S.C_DEROGATION and d.en_charge
+    d = _d(BORNE, R.HEURES_CREUSES, etat, 1000, t=t0 + 2 * 3600 + 1, local=MIDI + timedelta(hours=2, seconds=1))
+    assert etat.derogation is None and d.contrainte == S.C_STRATEGIE
+
+
+def test_derogation_arret_et_duree_invalide():
+    etat = S.EtatRecharge()
+    S.deroger(etat, False, 4, MIDI.timestamp())
+    assert _d(BORNE, R.SURPLUS_SEUL, etat, -5000).contrainte == S.C_DEROGATION
+    import pytest
+    with pytest.raises(ValueError):
+        S.deroger(etat, True, 3, MIDI.timestamp())

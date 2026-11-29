@@ -463,6 +463,28 @@
           "description": "UCANESS entry to use (optional if there is only one device)."
         }
       }
+    },
+    "deroger": {
+      "name": "Override a load (simulation)",
+      "description": "Forces a load (or vehicle charging: load \"recharge_vehicule\") on or off for 2, 4 or 10 h; its mode resumes afterwards. \"Clear\" cancels. Simulation: nothing is commanded.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "UCANESS entry to use (optional with a single device)."
+        },
+        "charge": {
+          "name": "Load",
+          "description": "Load control entity, or recharge_vehicule."
+        },
+        "etat": {
+          "name": "Forced state",
+          "description": "On, off, or clear the override."
+        },
+        "heures": {
+          "name": "Duration (h)",
+          "description": "2, 4 or 10 hours."
+        }
+      }
     }
   },
   "selector": {
@@ -569,6 +591,13 @@
         "heures_creuses": "Off-peak contactor (heats at night)",
         "permanent": "Always powered",
         "inconnu": "I don't know"
+      }
+    },
+    "etat_derogation": {
+      "options": {
+        "marche": "On",
+        "arret": "Off",
+        "lever": "Clear the override"
       }
     }
   },
@@ -1025,6 +1054,9 @@
     },
     "fonction_inconnue": {
       "message": "Unknown function: {fonction}."
+    },
+    "charge_inconnue": {
+      "message": "Unknown load: {charge}. Declare it in Ucan's options."
     }
   }
 }
