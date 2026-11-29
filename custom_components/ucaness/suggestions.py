@@ -22,6 +22,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Any, Iterable, Mapping
 
+from .textes import Nombre, a_plat, codes, t
+
 JOURS_MINIMUM = 14
 JOURS_ANALYSE = 30
 VARIATION_NETTE = 0.20
@@ -42,7 +44,7 @@ def besoin_ballon(type_charge: str | None) -> tuple[float, float, str]:
     if techno:
         besoin = BESOIN_BALLON_DEFAUT[techno]
         return besoin, besoin, techno
-    return BESOIN_BALLON_DEFAUT["thermodynamique"], BESOIN_BALLON_DEFAUT["resistif"], "type de ballon non déclaré"
+    return BESOIN_BALLON_DEFAUT["thermodynamique"], BESOIN_BALLON_DEFAUT["resistif"], "inconnu"
 
 
 @dataclass
@@ -68,7 +70,9 @@ class Suggestion:
         return self.kwh_an[0] if self.kwh_an else 0.0
 
     def vers_dict(self) -> dict[str, Any]:
-        d = asdict(self)
+        brut = asdict(self)
+        d = a_plat(brut)
+        d["codes"] = codes({k: brut[k] for k in ("module", "fonction_debloquee", "hypotheses")})
         for cle in ("kwh_an", "euros_an", "retour_ans"):
             if d[cle] is not None:
                 d[cle] = {"bas": round(d[cle][0], 1 if cle != "euros_an" else 0), "haut": round(d[cle][1], 1 if cle != "euros_an" else 0)}
@@ -102,14 +106,16 @@ def chauffe_eau(injection_par_jour: Mapping[date, float], besoin_kwh_j: float | 
     _, haut_j = _quartiles([min(max(0.0, kwh), besoin_haut) for kwh in injection_par_jour.values()])
     ecart = prix_evite - prix_injection
     kwh = (bas_j * 365, haut_j * 365)
-    plafond = f"{besoin_bas:g}" if besoin_bas == besoin_haut else f"{besoin_bas:g} à {besoin_haut:g}"
+    techno = t(f"s_techno_{technologie}") if technologie in ("resistif", "thermodynamique", "inconnu") else technologie
+    plafond = (t("s_hyp_ballon", max=besoin_bas, technologie=techno) if besoin_bas == besoin_haut
+               else t("s_hyp_ballon_fourchette", min=besoin_bas, max=besoin_haut, technologie=techno))
     return Suggestion(
-        "chauffe_eau", "un relais sur le chauffe-eau (Shelly ou équivalent)", "Chauffe-eau sur surplus",
+        "chauffe_eau", t("s_module_chauffe_eau"), t("fonction_chauffe_eau"),
         kwh_an=kwh, euros_an=(kwh[0] * ecart, kwh[1] * ecart),
         hypotheses=[
-            f"Injection mesurée réaffectée au ballon, plafonnée à {plafond} kWh par jour ({technologie})",
-            f"Écart de prix {ecart:.4f} €/kWh (électricité évitée {prix_evite:.4f}, revente {prix_injection:.4f})",
-            "Extrapolation à l'année sans correction de saison",
+            plafond,
+            t("s_hyp_ecart_detail", ecart=Nombre(ecart, 4), evite=Nombre(prix_evite, 4), revente=Nombre(prix_injection, 4)),
+            t("s_hyp_extrapolation"),
         ],
         periode=_periode(injection_par_jour),
     )
@@ -125,10 +131,10 @@ def recharge_vehicule(injection_par_jour: Mapping[date, float], recharge_kwh_j: 
     ecart = prix_evite - prix_injection
     kwh = (bas_j * 365, haut_j * 365)
     return Suggestion(
-        "recharge_ve", "une prise renforcée pilotée ou une borne pilotable", "Recharge du véhicule sur surplus",
+        "recharge_ve", t("s_module_recharge"), t("fonction_recharge_ve"),
         kwh_an=kwh, euros_an=(kwh[0] * ecart, kwh[1] * ecart),
-        hypotheses=[f"Recharge de {recharge_kwh_j:g} kWh par jour déplaçable vers le surplus (voiture présente)",
-                    f"Écart de prix {ecart:.4f} €/kWh", "Extrapolation à l'année sans correction de saison"],
+        hypotheses=[t("s_hyp_recharge", kwh=recharge_kwh_j), t("s_hyp_ecart", ecart=Nombre(ecart, 4)),
+                    t("s_hyp_extrapolation")],
         periode=_periode(injection_par_jour),
     )
 
@@ -141,11 +147,11 @@ def sortie_secours(capacite_utile_kwh: float, conso_par_jour: Mapping[date, floa
     if moyenne_kw <= 0:
         return None
     return Suggestion(
-        "mode_alerte", "le raccordement de la sortie de secours (LOAD) de l'UHome", "Mode alerte avant une coupure",
+        "mode_alerte", t("s_module_secours"), t("fonction_mode_alerte"),
         heures_autonomie=round(capacite_utile_kwh / moyenne_kw, 1),
-        hypotheses=[f"Batterie pleine, {capacite_utile_kwh:g} kWh utiles",
-                    f"Consommation moyenne de la maison {moyenne_kw:.2f} kW, sans solaire",
-                    "Circuits secourus à définir avec l'installateur : l'autonomie réelle dépend de ce qui y est raccordé"],
+        hypotheses=[t("s_hyp_batterie_pleine", kwh=capacite_utile_kwh),
+                    t("s_hyp_conso_moyenne", kw=Nombre(moyenne_kw, 2)),
+                    t("s_hyp_circuits")],
         periode=_periode(conso_par_jour),
     )
 

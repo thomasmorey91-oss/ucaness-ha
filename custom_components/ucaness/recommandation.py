@@ -16,6 +16,7 @@ from datetime import time
 from typing import Any
 
 from .recharge import AUCUN, BORNE, PRISE, SUIVI, TENSION_V, Profil
+from .textes import a_plat, codes, t
 
 # Stratégies proposées
 OBSERVER = "observer"                    # rien à piloter : on mesure, on apprend
@@ -23,13 +24,8 @@ SURPLUS_SEUL = "surplus_seul"            # le soleil suffit, filet de sécurité
 SURPLUS_PUIS_CREUSES = "surplus_puis_creuses"
 HEURES_CREUSES = "heures_creuses"
 SURPLUS_PUIS_PROGRAMME = "surplus_puis_programme"   # contrat sans heures creuses : soleil d'abord, le reste avant le départ
-TITRES = {
-    OBSERVER: "Observer la recharge et apprendre vos habitudes",
-    SURPLUS_SEUL: "Recharger au soleil, avec un complément de sécurité avant le départ",
-    SURPLUS_PUIS_CREUSES: "Soleil d'abord, complément en heures creuses",
-    HEURES_CREUSES: "Recharger en heures creuses",
-    SURPLUS_PUIS_PROGRAMME: "Soleil d'abord, complément programmé avant le départ",
-}
+TITRES = {cle: t(f"rc_titre_{cle}") for cle in (OBSERVER, SURPLUS_SEUL, SURPLUS_PUIS_CREUSES, HEURES_CREUSES,
+                                                 SURPLUS_PUIS_PROGRAMME)}
 
 # Hypothèses de part de surplus captée (seuil de démarrage) et de présence : validées par Thomas
 # le 29/11/2026. À revoir avec les mesures réelles de recharge.
@@ -89,7 +85,11 @@ class Recommandation:
     manquants: list[str] = field(default_factory=list)
 
     def vers_dict(self) -> dict[str, Any]:
-        d = asdict(self)
+        brut = asdict(self)
+        d = a_plat(brut)
+        # Codes des textes (cartes : traduction dans la langue de l'écran).
+        d["codes"] = {k: c for k, c in codes({k: brut[k] for k in ("titre", "resume", "motifs", "conseils",
+                                                                   "alternatives", "hypotheses", "manquants")}).items()}
         if self.gain_euros_an:
             d["gain_euros_an"] = {"bas": round(self.gain_euros_an[0]), "haut": round(self.gain_euros_an[1])}
         if self.couverture_solaire is not None:
@@ -107,8 +107,9 @@ def _duree_h(debut: time, fin: time) -> float:
     return (d % 1440) / 60
 
 
-def _kw(w: float) -> str:
-    return f"{w / 1000:.1f}".replace(".", ",") + " kW"
+def _kw(w: float) -> float:
+    """Puissance en kW, une décimale (le texte ajoute l'unité)."""
+    return round(w / 1000, 1)
 
 
 def recommander(profil: Profil, vehicule: Vehicule, usage: Usage, maison: Maison) -> Recommandation:
@@ -121,12 +122,10 @@ def recommander(profil: Profil, vehicule: Vehicule, usage: Usage, maison: Maison
     if profil.type in (AUCUN, SUIVI):
         r = Recommandation(OBSERVER, TITRES[OBSERVER], "", niveau="observation")
         if profil.type == AUCUN:
-            r.resume = "Pas de recharge déclarée à la maison : Ucan n'a rien à piloter pour l'instant."
+            r.resume = t("rc_resume_aucun")
         else:
-            r.resume = ("La recharge est mesurée mais pas commandable : Ucan l'observe, apprend vos habitudes "
-                        "et chiffre ce qu'un pilotage rapporterait.")
-            conseils.append({"cle": "rendre_pilotable", "texte": "Une prise commandée ou une borne pilotable "
-                             "permettrait de recharger sur le surplus solaire."})
+            r.resume = t("rc_resume_suivi")
+            conseils.append({"cle": "rendre_pilotable", "texte": t("rc_conseil_rendre_pilotable")})
         r.conseils = conseils
         return r
 
@@ -137,12 +136,10 @@ def recommander(profil: Profil, vehicule: Vehicule, usage: Usage, maison: Maison
         p_max = profil.intensite_max_a * TENSION_V * phases_eff
         p_min = profil.intensite_min_a * TENSION_V * phases_eff if profil.modulable else p_max
         if profil.phases == 3 and vehicule.phases == 1:
-            motifs.append("La voiture ne charge que sur une phase : la borne triphasée travaille en monophasé, "
-                          "ce qui abaisse le seuil de démarrage (bon pour le surplus).")
+            motifs.append(t("rc_motif_mono"))
         if profil.phases == 3 and phases_vehicule == 3 and profil.modulable:
-            conseils.append({"cle": "commutation_1p3p", "texte": "En triphasé, la recharge ne démarre qu'à partir "
-                             f"de {_kw(p_min)} de surplus. Si la borne sait passer en monophasé, le seuil tombe "
-                             f"à {_kw(profil.intensite_min_a * TENSION_V)}."})
+            conseils.append({"cle": "commutation_1p3p", "texte": t("rc_conseil_1p3p", seuil=_kw(p_min),
+                                                                   seuil_mono=_kw(profil.intensite_min_a * TENSION_V))})
     else:
         p_max = p_min = profil.puissance_prise_w
         if profil.modulable:
@@ -151,41 +148,40 @@ def recommander(profil: Profil, vehicule: Vehicule, usage: Usage, maison: Maison
         p_max = min(p_max, vehicule.ac_kw * 1000)
         p_min = min(p_min, p_max)
     else:
-        manquants.append("puissance de charge du véhicule")
+        manquants.append(t("rc_manque_puissance_vehicule"))
     plafond = profil.plafond_w()
     if plafond:
         p_max = min(p_max, plafond)
         if profil.puissance_max_w() > plafond:
-            motifs.append(f"La recharge sera plafonnée à {_kw(plafond)} pour ne pas dépasser la puissance souscrite.")
+            motifs.append(t("rc_motif_plafond", plafond=_kw(plafond)))
     elif profil.type in (BORNE, PRISE):
-        manquants.append("puissance souscrite")
+        manquants.append(t("rc_manque_puissance_souscrite"))
 
     # ------------------------------------------------------------ besoin et soleil
     conso = vehicule.conso_kwh_100km or CONSO_DEFAUT_KWH_100
     if not vehicule.conso_kwh_100km:
-        hypotheses.append(f"Consommation du véhicule supposée à {CONSO_DEFAUT_KWH_100:g} kWh/100 km")
+        hypotheses.append(t("rc_hyp_conso", conso=CONSO_DEFAUT_KWH_100))
     besoin = None
     if usage.km_jour:
         besoin = usage.km_jour * conso / 100 / RENDEMENT
     else:
-        manquants.append("kilomètres par jour")
+        manquants.append(t("rc_manque_km"))
     presence = usage.presence if usage.presence in PRESENCES else "variable"
     if usage.presence not in PRESENCES:
-        manquants.append("présence de la voiture en journée")
+        manquants.append(t("rc_manque_presence"))
     if p_min <= 1500:
         captation = 1.0
     elif p_min <= 3700:
         captation = 0.7
     else:
         captation = 0.4
-    hypotheses.append(f"Part du surplus captée avec un seuil de démarrage de {_kw(p_min)} : {captation:.0%}")
+    hypotheses.append(t("rc_hyp_captation", seuil=_kw(p_min), pct=round(captation * 100)))
     surplus_utile = None
     if maison.surplus_kwh_j is not None and maison.jours_mesures >= 14:
         surplus_utile = maison.surplus_kwh_j * PART_PRESENCE[presence] * captation
-        hypotheses.append(f"Surplus mesuré {maison.surplus_kwh_j:.1f} kWh/j sur {maison.jours_mesures} jours "
-                          "(après la batterie de la maison), sans correction de saison")
+        hypotheses.append(t("rc_hyp_surplus", surplus=round(maison.surplus_kwh_j, 1), jours=maison.jours_mesures))
     else:
-        manquants.append("14 jours de mesures du surplus")
+        manquants.append(t("rc_manque_14j"))
     couverture = None
     if besoin and surplus_utile is not None:
         couverture = min(1.0, surplus_utile / besoin)
@@ -194,40 +190,33 @@ def recommander(profil: Profil, vehicule: Vehicule, usage: Usage, maison: Maison
     creuses = maison.heures_creuses is not None and maison.prix_hc is not None
     if couverture is not None and couverture >= 0.8:
         strategie = SURPLUS_SEUL
-        motifs.insert(0, f"Le surplus solaire couvre environ {couverture:.0%} de vos besoins quotidiens.")
+        motifs.insert(0, t("rc_motif_couverture", pct=round(couverture * 100)))
     elif couverture is not None and couverture >= 0.2:
         strategie = SURPLUS_PUIS_CREUSES if creuses else SURPLUS_PUIS_PROGRAMME
-        motifs.insert(0, f"Le soleil couvre environ {couverture:.0%} du besoin ; le reste est complété "
-                         + ("en heures creuses." if creuses else "avant le départ, au moment le moins cher."))
+        motifs.insert(0, t("rc_motif_soleil_creuses" if creuses else "rc_motif_soleil_programme",
+                           pct=round(couverture * 100)))
     elif creuses:
         strategie = HEURES_CREUSES
-        motifs.insert(0, "Le surplus disponible quand la voiture est là est faible : les heures creuses sont "
-                         "la source la moins chère." if couverture is not None else
-                         "En attendant assez de mesures, les heures creuses sont le choix le plus sûr.")
+        motifs.insert(0, t("rc_motif_creuses_faible" if couverture is not None else "rc_motif_creuses_attente"))
     else:
         strategie = SURPLUS_PUIS_PROGRAMME
-        motifs.insert(0, "Sans heures creuses, Ucan prend le surplus quand il y en a et complète avant le départ.")
+        motifs.insert(0, t("rc_motif_sans_creuses"))
 
     if creuses and besoin:
         energie_hc = p_max * _duree_h(*maison.heures_creuses) / 1000
         if energie_hc < besoin:
-            conseils.append({"cle": "puissance_insuffisante", "texte": f"En heures creuses, l'équipement charge "
-                             f"au plus {energie_hc:.0f} kWh pour un besoin de {besoin:.0f} kWh par jour : "
-                             "une prise renforcée ou une borne plus puissante serait utile."})
+            conseils.append({"cle": "puissance_insuffisante", "texte": t("rc_conseil_puissance", hc=round(energie_hc),
+                                                                         besoin=round(besoin))})
     if profil.type == PRISE and profil.type_prise == "classique":
-        conseils.append({"cle": "prise_classique", "texte": "Une prise classique n'est pas faite pour des recharges "
-                         "longues et répétées : une prise renforcée ou une borne est plus sûre (avis d'un électricien)."})
+        conseils.append({"cle": "prise_classique", "texte": t("rc_conseil_prise_classique")})
     if profil.type == PRISE and not profil.modulable:
-        motifs.append(f"La prise charge en tout-ou-rien à {_kw(p_max)} : Ucan ne la lance que si le surplus couvre "
-                      "cette puissance pendant quelques minutes.")
+        motifs.append(t("rc_motif_tout_ou_rien", p=_kw(p_max)))
         if profil.reprise_apres_coupure is not True:
-            conseils.append({"cle": "reprise", "texte": "Vérifiez que la voiture reprend seule la charge après une "
-                             "coupure : sinon le pilotage par la prise peut laisser la voiture non chargée."})
+            conseils.append({"cle": "reprise", "texte": t("rc_conseil_reprise")})
     if not profil.puissance:
-        conseils.append({"cle": "mesure", "texte": "Une mesure de la puissance de recharge permettrait de vérifier "
-                         "chaque ordre et d'apprendre vos habitudes plus vite."})
+        conseils.append({"cle": "mesure", "texte": t("rc_conseil_mesure")})
     if maison.batterie_maison:
-        motifs.append("La batterie de la maison n'est pas vidée dans la voiture : elle reste pour la maison le soir.")
+        motifs.append(t("rc_motif_batterie"))
 
     # ------------------------------------------------------------ gain estimé
     gain = None
@@ -238,32 +227,29 @@ def recommander(profil: Profil, vehicule: Vehicule, usage: Usage, maison: Maison
             ecart = prix_evite - maison.prix_injection
             if ecart > 0:
                 gain = (kwh_an * ecart * 0.7, kwh_an * ecart)
-                hypotheses.append(f"Gain : kWh solaires mis dans la voiture × (prix évité − revente), "
-                                  "fourchette basse à 70 % pour les jours où la voiture est absente")
+                hypotheses.append(t("rc_hyp_gain"))
 
     # ------------------------------------------------------------ alternatives
     alternatives = []
     for alt in (SURPLUS_SEUL, SURPLUS_PUIS_CREUSES, HEURES_CREUSES, SURPLUS_PUIS_PROGRAMME):
         if alt == strategie or (alt in (SURPLUS_PUIS_CREUSES, HEURES_CREUSES) and not creuses):
             continue
-        pour, contre = {
-            SURPLUS_SEUL: ("Coût le plus bas", "Charge incertaine les jours sans soleil"),
-            SURPLUS_PUIS_CREUSES: ("Bon compromis coût et sécurité", "Une partie achetée au réseau"),
-            HEURES_CREUSES: ("Charge garantie chaque matin", "Le surplus solaire part sur le réseau"),
-            SURPLUS_PUIS_PROGRAMME: ("Soleil d'abord sans heures creuses", "Complément au prix plein"),
-        }[alt]
+        pour, contre = t(f"rc_pour_{alt}"), t(f"rc_contre_{alt}")
         alternatives.append({"strategie": alt, "titre": TITRES[alt], "pour": pour, "contre": contre})
 
     depart = usage.depart.strftime("%H:%M") if usage.depart else None
     if not depart:
-        manquants.append("heure de départ habituelle")
-    resume = TITRES[strategie]
+        manquants.append(t("rc_manque_depart"))
     if besoin:
-        resume += f" : environ {besoin:.0f} kWh par jour"
-        resume += f", dont {couverture:.0%} au soleil" if couverture is not None else ""
-        resume += f", {CIBLE_QUOTIDIENNE} % visés au départ" + (f" de {depart}" if depart else "") + "."
+        cle = "rc_resume" + ("_soleil" if couverture is not None else "") + ("_depart" if depart else "")
+        valeurs = {"titre": TITRES[strategie], "kwh": round(besoin), "cible": CIBLE_QUOTIDIENNE}
+        if couverture is not None:
+            valeurs["pct"] = round(couverture * 100)
+        if depart:
+            valeurs["depart"] = depart
+        resume = t(cle, **valeurs)
     else:
-        resume += "."
+        resume = t("rc_resume_simple", titre=TITRES[strategie])
     return Recommandation(
         strategie, TITRES[strategie], resume, puissance_max_w=p_max, seuil_demarrage_w=p_min,
         besoin_kwh_j=besoin, couverture_solaire=couverture, depart=depart,

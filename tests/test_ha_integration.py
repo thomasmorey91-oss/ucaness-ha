@@ -1686,7 +1686,7 @@ async def test_conseil_du_ballon_dans_la_langue_du_systeme(hass, fake_client):
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
         "technologie": "thermodynamique", "commande": "heures_creuses", "puissance_w": 700})
     assert "Ballon thermodynamique" in flow["description_placeholders"]["conseil"]
-    assert "Câblage :" in flow["description_placeholders"]["conseil"]
+    assert "**Câblage** :" in flow["description_placeholders"]["conseil"]
 
 
 async def test_motifs_publies_avec_leur_code(hass, fake_client):

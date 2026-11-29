@@ -2,13 +2,20 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `textes-recommandation`)
+
+### Intégration 0.17.1 et cartes 0.18.1 : recommandation et suggestions traduites
+- Recommandation de recharge (titre, résumé, raisons, conseils, autres solutions, hypothèses, informations manquantes) et suggestions chiffrées (module, fonction, hypothèses) : textes du catalogue, sept langues. Attribut `codes` (même structure que les textes) sur `sensor.ucan_recharge_recommandee`, chaque suggestion de `sensor.ucan_suggestions` et la réponse de `ucaness.recommander_recharge`.
+- Textes imbriqués (titre dans un résumé) et nombres à décimales fixes (prix au kWh, 4 décimales) gérés par le catalogue et par les cartes.
+- Catalogue lu au chargement de l'intégration, jamais pendant une décision.
+- Conseil du ballon : rubriques en gras.
+
 ## 29/11/2026 (branche `textes-traduits`)
 
 ### Intégration 0.17.0 et cartes 0.18.0 : textes de l'intégration traduits
 - `textes.py` et `donnees/textes.json` : les phrases produites par l'intégration sont des codes avec leurs valeurs, en sept langues (mêmes clés, mêmes paramètres ; nombres avec la virgule décimale en français, allemand, espagnol, italien, portugais). Une phrase se comporte comme le texte français (journal, Ucan) et garde son code.
 - Traduits : motifs du routage et de la recharge simulée, prochaine action, conseil du questionnaire du ballon (dans la langue du système), calcul de l'eau chaude ; noms des fonctions et ce qui leur manque (côté cartes).
 - Attributs `motif_code` et `prochaine_action_code` (routage, recharge simulée, journal) ; les cartes traduisent avec les clés `t_…`, copie exacte du catalogue vérifiée par un test.
-- Reste en français : la recommandation de recharge et les hypothèses des suggestions (lues par Ucan, pas encore affichées par les cartes) ; prochaine PR.
 
 ## 29/11/2026 (branche `activation-libelles`)
 
