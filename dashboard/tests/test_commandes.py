@@ -74,3 +74,17 @@ def test_carte_commandes_vide(pg):
         return t;
     }""")
     assert "Aucun appareil piloté" in txt
+
+
+def test_carte_commandes_sans_titre(pg):
+    got = pg.evaluate("""async (etats) => {
+        await import('/www/ucaness/ucaness-cards.js');
+        const el = document.createElement('ucaness-commandes-card');
+        el.setConfig({ show_title: false });
+        el.hass = { states: etats, language: 'fr', locale: { language: 'fr' } };
+        document.body.appendChild(el);
+        const r = { h2: !!el.shadowRoot.querySelector('h2'), sim: !!el.shadowRoot.querySelector('.sim') };
+        el.remove();
+        return r;
+    }""", ETATS)
+    assert got == {"h2": False, "sim": True}

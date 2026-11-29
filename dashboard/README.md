@@ -39,7 +39,7 @@ Depuis la version 0.5.0 des cartes : panneaux arrondis et boutons en relief, ani
 
 1. **Fichiers.** Copier `www/ucaness/` dans `config/www/ucaness/` (application « Samba share » ou « File editor »). Le dossier `www` est servi à l'adresse `/local/`.
 2. **Ressource.** Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource :
-   - URL : `/local/ucaness/ucaness-cards.js?v=0.15.0`
+   - URL : `/local/ucaness/ucaness-cards.js?v=0.15.1`
    - Type : module JavaScript
 
    Changer le numéro après `?v=` à chaque mise à jour du fichier, pour forcer les navigateurs à le recharger.
@@ -228,6 +228,7 @@ Les appareils pilotés par Ucan, par ordre de priorité : chauffe-eau et autres 
 type: custom:ucaness-commandes-card
 # routage: sensor.ucaness_routage        # par défaut
 # recharge: sensor.ucan_recharge_simulee # par défaut
+# show_title: false                      # dans un ucaness-panel-card qui a déjà son titre (0.15.1)
 ```
 
 ### Étiquettes masquables (0.14.1)

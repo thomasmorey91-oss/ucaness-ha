@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.15.0';
+const UC_VERSION = '0.15.1';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -6360,7 +6360,8 @@ class UcanessAppareilsCard extends HTMLElement {
 if (!customElements.get('ll-strategy-view-ucaness-appareils')) customElements.define('ll-strategy-view-ucaness-appareils', UcanessAppareilsStrategy);
 
 /* custom:ucaness-commandes-card : les appareils pilotés par Ucan (routage du surplus et recharge du véhicule).
- *   routage: sensor.ucaness_routage (par défaut), recharge: sensor.ucan_recharge_simulee (par défaut), title: …
+ *   routage: sensor.ucaness_routage (par défaut), recharge: sensor.ucan_recharge_simulee (par défaut), title: …,
+ *   show_title: false (titre masqué, par exemple dans un ucaness-panel-card qui a déjà le sien)
  *   Par appareil : état, puissance, priorité, mode, motif de la décision, prochaine action ; dérogation de 2, 4 ou
  *   10 h (marche ou arrêt imposés) avec compte à rebours, et « Reprendre le mode ». Service ucaness.deroger.
  *   Tant que le pilotage est en simulation, la carte le dit : rien n'est commandé. */
@@ -6476,7 +6477,7 @@ class UcanessCommandesCard extends HTMLElement {
         .er { margin-top: 8px; color: #E5484D; font-size: 14px; }
         .vi { color: var(--uc-muted); font-size: 14px; }
       </style>
-      <div class="ti"><h2>${esc(c.title || ucT(h, 'commandes_titre'))}</h2>${simulation ? `<span class="sim">${esc(ucT(h, 'commandes_simulation'))}</span>` : ''}</div>
+      ${c.show_title === false && !simulation ? '' : `<div class="ti">${c.show_title === false ? '<span></span>' : `<h2>${esc(c.title || ucT(h, 'commandes_titre'))}</h2>`}${simulation ? `<span class="sim">${esc(ucT(h, 'commandes_simulation'))}</span>` : ''}</div>`}
       ${lignes.length ? `<ul>${lignes.map(ligne).join('')}</ul>` : `<p class="vi">${esc(ucT(h, 'commandes_vide'))}</p>`}
       ${this._erreur ? `<p class="er" role="alert">${esc(this._erreur)}</p>` : ''}`;
     this.shadowRoot.querySelectorAll('.ch').forEach((el) => el.addEventListener('click', () => {

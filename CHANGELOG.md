@@ -2,6 +2,11 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `carte-commandes-titre`)
+
+### Cartes 0.15.1
+- `custom:ucaness-commandes-card` : option `show_title: false` pour la placer dans un `ucaness-panel-card` qui a déjà son titre (la mention « Simulation » reste affichée).
+
 ## 29/11/2026 (branche `lot-4-commandes`)
 
 ### Intégration 0.16.0 et cartes 0.15.0 : carte « Commandes » et dérogations (lot 4)
