@@ -38,7 +38,8 @@
           "app_key": "Personal UCanpower application key (optional)",
           "app_secret": "Personal UCanpower application secret (optional)",
           "write_enabled": "Write allowed (work mode and charge windows only)",
-          "configurer_vehicule": "Set up your electric vehicle in the next step"
+          "configurer_vehicule": "Set up your electric vehicle in the next step",
+          "configurer_mesure": "Choose the grid connection meter in the next step"
         }
       },
       "vehicule_marque": {
@@ -74,7 +75,18 @@
           "entite_soc": "Entity from a manufacturer integration giving the battery percentage. Without it, the state of charge is entered when plugging in.",
           "puissance_borne_kw": "7.4 kW for a single-phase 32 A charger."
         }
+      },
+      "mesure_reseau": {
+        "title": "Grid connection meter",
+        "description": "The meter at the grid connection point is the reference for control: without a fresh reading (under 30 s), no decision is made on surplus. Choose one total power entity, or one per phase (3 at most). Meters found: {candidats}. Without a meter, the UHome grid power is used for monitoring only.",
+        "data": {
+          "entites": "Meter power entities",
+          "sens": "Measurement direction"
+        }
       }
+    },
+    "error": {
+      "trois_phases_au_plus": "Three entities at most (one per phase)."
     }
   },
   "services": {
@@ -359,6 +371,12 @@
         "1": "Single-phase",
         "3": "Three-phase"
       }
+    },
+    "sens_mesure": {
+      "options": {
+        "normal": "Import positive (export negative)",
+        "inverse": "Inverted (import negative)"
+      }
     }
   },
   "issues": {
@@ -462,6 +480,22 @@
           "entree_absente": "This battery is no longer configured."
         }
       }
+    },
+    "mesure_mesure_perimee": {
+      "title": "UCANESS: the meter stopped responding",
+      "description": "The grid connection meter ({entites}) has sent no fresh reading for more than 5 minutes. Surplus decisions are suspended; monitoring uses the UHome reading.\n\nCheck the meter and its Wi-Fi connection."
+    },
+    "mesure_sens_inverse": {
+      "title": "UCANESS: the meter looks inverted",
+      "description": "The meter ({entites}) and the UHome show opposite directions: import appears as export. Surplus decisions are suspended.\n\nIn the integration options, choose the \"Inverted\" direction for this meter, or turn the current clamp around."
+    },
+    "mesure_echelle_douteuse": {
+      "title": "UCANESS: doubtful meter unit",
+      "description": "The meter ({entites}) reads about a thousand times lower or higher than the UHome: the entity may be in kW while declared in W. Surplus decisions are suspended.\n\nCheck the unit of the selected entity."
+    },
+    "mesure_unite_inconnue": {
+      "title": "UCANESS: unknown meter unit",
+      "description": "The meter entity ({entites}) is neither in W nor in kW (for example VA). It cannot be used for control.\n\nChoose an active power entity in W or kW."
     }
   },
   "entity": {
@@ -630,6 +664,12 @@
       },
       "vehicule": {
         "name": "Vehicle"
+      },
+      "reseau_mesure": {
+        "name": "Power at the grid connection"
+      },
+      "surplus": {
+        "name": "Solar surplus"
       }
     },
     "binary_sensor": {

@@ -1143,3 +1143,83 @@ async def test_simuler_selon_le_pays(hass, cloud):
     assert p["pays"] == "PT" and p["puissance_recommandee_kva"] == 4.6
     assert es["pays"] == "ES" and es["classement"] == [] and "es_2.0td" in es["limites"][0]
     assert es_offres["classement"][0]["nom"] == "Tres periodos" and es_offres["classement"][0]["formule"] == "plages"
+
+
+# ------------------------------------------------------------------ compteur au point de raccordement (lot 1)
+
+async def test_options_compteur_reseau_enregistre_sans_toucher_au_reste(hass, fake_client):
+    hass.states.async_set("sensor.shellyproem50_puissance", "250", {"device_class": "power", "unit_of_measurement": "W"})
+    entry = await _entry_with_options(hass, app_key="k", app_secret="s")
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "scan_interval": 60, "app_key": "k", "app_secret": "", "write_enabled": False, "configurer_mesure": True})
+    assert flow["step_id"] == "mesure_reseau"
+    flow = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"entites": ["sensor.shellyproem50_puissance"], "sens": "inverse"})
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options["mesure_reseau"] == {"entites": ["sensor.shellyproem50_puissance"], "sens": -1}
+    assert entry.options["app_key"] == "k"
+
+
+async def test_options_compteur_quatre_entites_refusees(hass, fake_client):
+    entry = await _entry_with_options(hass)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "scan_interval": 60, "app_key": "", "app_secret": "", "write_enabled": False, "configurer_mesure": True})
+    for i in range(4):
+        hass.states.async_set(f"sensor.p{i}", "1", {"device_class": "power", "unit_of_measurement": "W"})
+    flow = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"entites": [f"sensor.p{i}" for i in range(4)], "sens": "normal"})
+    assert flow["errors"] == {"entites": "trois_phases_au_plus"}
+
+
+async def test_mesure_locale_triphasee_et_surplus(hass, fake_client):
+    for nom, valeur in (("l1", "400"), ("l2", "-1.9"), ("l3", "-300")):
+        hass.states.async_set(f"sensor.{nom}", valeur, {"device_class": "power", "unit_of_measurement": "kW" if nom == "l2" else "W"})
+    await _entry_with_options(hass, mesure_reseau={"entites": ["sensor.l1", "sensor.l2", "sensor.l3"], "sens": 1})
+    reseau = hass.states.get("sensor.ucaness_reseau_mesure")
+    assert float(reseau.state) == -1800
+    assert reseau.attributes["source"] == "locale" and reseau.attributes["pilotable"] is True
+    assert reseau.attributes["phases_w"] == {"sensor.l1": 400, "sensor.l2": -1900, "sensor.l3": -300}
+    assert float(hass.states.get("sensor.ucaness_surplus").state) == 1800
+    hass.states.async_set("sensor.l2", "0", {"device_class": "power", "unit_of_measurement": "kW"})
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.ucaness_reseau_mesure").state) == 100
+
+
+async def test_sans_compteur_repli_sur_l_uhome_sans_pilotage(hass, fake_client):
+    await _entry_with_options(hass, scan_interval=60)
+    reseau = hass.states.get("sensor.ucaness_reseau_mesure")
+    assert reseau.attributes["source"] in ("cloud", None)
+    assert reseau.attributes["pilotable"] is False
+    issues = [i for (d, i) in ir.async_get(hass).issues if d == DOMAIN and i.startswith("mesure_")]
+    assert issues == []                                  # pas de compteur choisi : rien à signaler
+
+
+async def test_compteur_perime_signale_apres_cinq_minutes(hass, fake_client, freezer):
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+    hass.states.async_set("sensor.em", "500", {"device_class": "power", "unit_of_measurement": "W"})
+    entry = await _entry_with_options(hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1})
+    issue_id = f"mesure_mesure_perimee_{entry.entry_id}"
+    for _ in range(4):                                   # 4 × 60 s : périmée mais pas encore signalée
+        freezer.tick(timedelta(seconds=60))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert hass.states.get("sensor.ucaness_reseau_mesure").attributes["pilotable"] is False
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+    for _ in range(4):
+        freezer.tick(timedelta(seconds=60))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is not None
+    hass.states.async_set("sensor.em", "520", {"device_class": "power", "unit_of_measurement": "W"})
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+    assert hass.states.get("sensor.ucaness_reseau_mesure").attributes["pilotable"] is True
+
+
+async def test_unite_inconnue_signalee(hass, fake_client):
+    hass.states.async_set("sensor.linky_papp", "1200", {"device_class": "power", "unit_of_measurement": "VA"})
+    entry = await _entry_with_options(hass, mesure_reseau={"entites": ["sensor.linky_papp"], "sens": 1})
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"mesure_unite_inconnue_{entry.entry_id}") is not None

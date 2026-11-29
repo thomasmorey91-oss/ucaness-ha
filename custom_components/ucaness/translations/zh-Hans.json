@@ -38,7 +38,8 @@
           "app_key": "个人 UCanpower 应用密钥（可选）",
           "app_secret": "个人 UCanpower 应用 secret（可选）",
           "write_enabled": "允许写入（仅限工作模式和充电时段）",
-          "configurer_vehicule": "在下一步设置您的电动汽车"
+          "configurer_vehicule": "在下一步设置您的电动汽车",
+          "configurer_mesure": "在下一步选择并网点电表"
         }
       },
       "vehicule_marque": {
@@ -74,7 +75,18 @@
           "entite_soc": "来自厂商集成、提供电池百分比的实体。没有它时，在插枪时输入电量。",
           "puissance_borne_kw": "单相 32 A 充电桩为 7.4 kW。"
         }
+      },
+      "mesure_reseau": {
+        "title": "并网点电表",
+        "description": "并网点电表是控制的基准：没有最新读数（30 秒内）时，不对余电做任何决策。请选择一个总功率实体，或每相一个（最多 3 个）。已找到的电表：{candidats}。没有电表时，UHome 的电网功率仅用于监测。",
+        "data": {
+          "entites": "电表功率实体",
+          "sens": "测量方向"
+        }
       }
+    },
+    "error": {
+      "trois_phases_au_plus": "最多三个实体（每相一个）。"
     }
   },
   "services": {
@@ -359,6 +371,12 @@
         "1": "单相",
         "3": "三相"
       }
+    },
+    "sens_mesure": {
+      "options": {
+        "normal": "取电为正（上网为负）",
+        "inverse": "反向（取电为负）"
+      }
     }
   },
   "issues": {
@@ -462,6 +480,22 @@
           "entree_absente": "此电池已不再配置。"
         }
       }
+    },
+    "mesure_mesure_perimee": {
+      "title": "UCANESS：电表无响应",
+      "description": "并网点电表（{entites}）已超过 5 分钟没有发送最新读数。余电决策已暂停；监测改用 UHome 的读数。\n\n请检查电表及其 Wi-Fi 连接。"
+    },
+    "mesure_sens_inverse": {
+      "title": "UCANESS：电表方向似乎相反",
+      "description": "电表（{entites}）与 UHome 显示的方向相反：取电显示为上网。余电决策已暂停。\n\n请在集成选项中为该电表选择“反向”，或将电流钳调转方向。"
+    },
+    "mesure_echelle_douteuse": {
+      "title": "UCANESS：电表单位可疑",
+      "description": "电表（{entites}）的读数约为 UHome 的千分之一或一千倍：该实体可能以 kW 计量却标注为 W。余电决策已暂停。\n\n请检查所选实体的单位。"
+    },
+    "mesure_unite_inconnue": {
+      "title": "UCANESS：电表单位未知",
+      "description": "电表实体（{entites}）既不是 W 也不是 kW（例如 VA），无法用于控制。\n\n请选择以 W 或 kW 计量的有功功率实体。"
     }
   },
   "entity": {
@@ -630,6 +664,12 @@
       },
       "vehicule": {
         "name": "车辆"
+      },
+      "reseau_mesure": {
+        "name": "并网点功率"
+      },
+      "surplus": {
+        "name": "光伏余电"
       }
     },
     "binary_sensor": {

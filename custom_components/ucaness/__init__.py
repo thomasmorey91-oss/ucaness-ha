@@ -16,6 +16,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
 from . import assistant
+from .mesure_ha import SuiviMesure
 from .cle_application import cle_effective
 from .reglages import CONF_REGLAGES
 from .api import UcanessClient
@@ -58,7 +59,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: UcanessConfigEntry) -> b
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     coordinator.options_chargees = _hors_reglages(entry)
+    # Mesure au point de raccordement (compteur choisi dans les options, sinon l'UHome) : lecture seule.
+    coordinator.suivi_mesure = SuiviMesure(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(coordinator.suivi_mesure.demarrer())
     entry.async_on_unload(entry.add_update_listener(_async_reload))
 
     # Assistant d'installation : à chaque lecture de l'onduleur, l'étape suivante est signalée dans

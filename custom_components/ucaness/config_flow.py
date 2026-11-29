@@ -27,6 +27,7 @@ from homeassistant.helpers.selector import (
 from .api import UcanessApiError, UcanessAuthError, UcanessClient, UcanessError, hash_password
 from . import vehicules
 from .reglages import CONF_REGLAGES
+from .mesure_ha import CONF_MESURE, candidats as candidats_compteur, config as config_mesure
 from .vehicule_ha import CONF_VEHICULE, DEFAUTS as DEFAUTS_VEHICULE, couleur_hex, couleur_rgb
 from .const import (
     CONF_APP_KEY,
@@ -132,9 +133,13 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 CONF_WRITE_ENABLED: bool(user_input.get(CONF_WRITE_ENABLED, False)),
             }
             # Les réglages du pilotage (reglages.py) et le véhicule vivent aussi dans les options : on les garde.
-            for cle in (CONF_REGLAGES, CONF_VEHICULE):
+            for cle in (CONF_REGLAGES, CONF_VEHICULE, CONF_MESURE):
                 if cle in options:
                     data[cle] = options[cle]
+            self._vehicule_ensuite = bool(user_input.get("configurer_vehicule"))
+            if user_input.get("configurer_mesure"):
+                self._data = data
+                return await self.async_step_mesure_reseau()
             if user_input.get("configurer_vehicule"):
                 self._data = data
                 return await self.async_step_vehicule_marque()
@@ -149,10 +154,39 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                     TextSelectorConfig(type=TextSelectorType.PASSWORD)
                 ),
                 vol.Required(CONF_WRITE_ENABLED, default=options.get(CONF_WRITE_ENABLED, False)): bool,
+                vol.Optional("configurer_mesure", default=False): bool,
                 vol.Optional("configurer_vehicule", default=False): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
+
+    # ---------------------------------------------------------------- compteur au point de raccordement
+
+    async def async_step_mesure_reseau(self, user_input: dict[str, Any] | None = None):
+        """Compteur au point de raccordement : une entité totale, ou une par phase (3 au plus).
+
+        Aucune entité : la puissance réseau de l'UHome sert de repli (suivi seulement)."""
+        actuel = config_mesure(self.config_entry)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            entites = list(user_input.get("entites") or [])
+            if len(entites) > 3:
+                errors["entites"] = "trois_phases_au_plus"
+            else:
+                self._data[CONF_MESURE] = {"entites": entites, "sens": -1 if user_input.get("sens") == "inverse" else 1}
+                if getattr(self, "_vehicule_ensuite", False):
+                    return await self.async_step_vehicule_marque()
+                return self.async_create_entry(title="", data=self._data)
+        proposees = actuel["entites"] or candidats_compteur(self.hass)[:1]
+        schema = vol.Schema({
+            vol.Optional("entites", description={"suggested_value": proposees}): EntitySelector(
+                EntitySelectorConfig(domain="sensor", device_class="power", multiple=True)),
+            vol.Required("sens", default="inverse" if actuel["sens"] == -1 else "normal"): SelectSelector(
+                SelectSelectorConfig(options=["normal", "inverse"], translation_key="sens_mesure",
+                                     mode=SelectSelectorMode.LIST)),
+        })
+        return self.async_show_form(step_id="mesure_reseau", data_schema=schema, errors=errors,
+                                    description_placeholders={"candidats": ", ".join(candidats_compteur(self.hass)[:5]) or "—"})
 
     # ---------------------------------------------------------------- votre véhicule
 
