@@ -2,6 +2,17 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `lot-0bis-mise-en-service-qr`, non publiée)
+
+### Lot 0 bis : mise en service (Python pur, pas encore branché dans Home Assistant)
+- `mise_en_service.py` : Ucan repère seul l'UHome ajoutée dans l'application UCANESS (aucun scan dans Ucan) et la rattache au chantier ; choix seulement si plusieurs appareils ou chantiers sont possibles. Quatre étapes confirmées (détectée, rattachée, en ligne, premières mesures), rattachement unique (double appui, relance, reprise), droits vérifiés à chaque geste, appareil déjà rattaché sans rien dévoiler d'un site non attribué, rapport de base avec identifiants masqués. Aucune écriture de réglage.
+- Action `ucaness.tester_api` : ajoute `etat_api_tierce`, l'état lu par `/api/v1/device/status` comparé à celui du portail (identifiants masqués), pour trancher l'encodage de `work_state`. Lecture seule.
+- Client API : `get_status_v1` (lecture signée de `device/status`) ; `report/usage2`, `report/event` et `pcs/detail` prévus en lecture et désactivés jusqu'à l'extension de la clé.
+
+### Lot 0 : socle commun
+- `capacites.py` : registre des capacités par site ; toutes les fonctions listées, « En attente » avec ce qui leur manque, « À retester » après remplacement d'un module.
+- `criteres.py` : critères chiffrés du plan, valeurs par défaut et bornes ; `journal.py` : journal des décisions et classement de l'effet ; `donnees/matrice_capacites.json` : matrice par modèle, en commençant par l'UHome 6K `mr`.
+
 ## 28/11/2026
 
 ### Cartes 0.14.1 : étiquettes masquables

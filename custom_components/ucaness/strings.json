@@ -80,7 +80,7 @@
   "services": {
     "tester_api": {
       "name": "Test the UCanpower API",
-      "description": "Read-only check of the signed third-party API: device identifier, inverter model, work mode and windows. Nothing is sent to the inverter.",
+      "description": "Read-only check of the signed third-party API: device identifier, inverter model, work mode, windows, and the device status compared with the portal (masked identifiers). Nothing is sent to the inverter.",
       "fields": {
         "config_entry_id": {
           "name": "Device",

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "mise_a_jour": "2026-11-29",
+  "legende": {
+    "oui": "constaté ou documenté",
+    "non": "impossible ou exclu par les règles du projet",
+    "a_qualifier": "inconnu, à confirmer avec UCanPower ou par un essai"
+  },
+  "modeles": [
+    {
+      "fabricant": "UCanPower",
+      "modele": "UHome 6K",
+      "inverter_model": "mr",
+      "firmware": "a_qualifier",
+      "integration": "ucaness (cloud UCANESS)",
+      "mesurer": "oui",
+      "commander_local": "a_qualifier",
+      "commander_cloud": "oui",
+      "commander_cloud_perimetre": "mode (autoconsommation, arbitrage horaire) et plages de charge ; jamais décharge ni Backup",
+      "moduler": "non",
+      "relire": "oui",
+      "relire_delai_s": [8, 80],
+      "mesure_reseau": "oui (pince CT branchée sur CT/METER, remontée par le cloud)",
+      "mesure_reseau_locale": "a_qualifier",
+      "sortie_secours": "a_qualifier (port LOAD présent, non raccordé sur le site de Thomas)",
+      "couplage_ac": "a_qualifier",
+      "perte_cloud": "a_qualifier",
+      "sources": [
+        "docs/api-ucanpower.md § Modèle mr (constats des 18-19/11/2026)",
+        "Passation session Ucan du 29/11/2026 (photos des ports)"
+      ]
+    },
+    {
+      "fabricant": "UCanPower",
+      "modele": "UHome (documentation)",
+      "inverter_model": "uhome",
+      "firmware": "a_qualifier",
+      "integration": "ucaness (cloud UCANESS)",
+      "mesurer": "oui",
+      "commander_local": "a_qualifier",
+      "commander_cloud": "oui",
+      "commander_cloud_perimetre": "mode et plages de charge (liste blanche du client)",
+      "moduler": "non",
+      "relire": "oui",
+      "mesure_reseau": "a_qualifier",
+      "mesure_reseau_locale": "a_qualifier",
+      "sortie_secours": "a_qualifier",
+      "couplage_ac": "a_qualifier",
+      "perte_cloud": "a_qualifier",
+      "sources": ["Documentation UCanPower « App与业务平台接口-第三方 » § 6.18"]
+    }
+  ]
+}

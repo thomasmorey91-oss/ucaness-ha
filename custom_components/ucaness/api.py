@@ -61,7 +61,18 @@ SIGNED_READ_PATHS = frozenset(
 )
 # Seule écriture autorisée : réglages de l'onduleur, réduits à la liste blanche ci-dessous.
 SETTINGS_UPDATE_PATH = "/api/v1/device/settings/update"
-SIGNED_PATHS = SIGNED_READ_PATHS | {SETTINGS_UPDATE_PATH}
+# Lectures signées que la clé « HA use » ne couvre PAS encore (demande d'extension du 29/11/2026).
+# Elles sont dans la liste des chemins autorisés, mais le client refuse de les appeler tant que
+# `extended_reads` n'est pas activé : un appel refusé par UCanpower coûterait un aller-retour
+# et une erreur à chaque cycle.
+SIGNED_EXTENDED_READ_PATHS = frozenset(
+    {
+        "/api/v1/report/usage2",       # bilan par période (lots 4 à 6)
+        "/api/v1/report/event",        # événements EMS / PCS / BMS avec cause et conseil (lots 5, 6)
+        "/api/v1/device/pcs/detail",   # détail onduleur, MPPT, packs batterie (lots 1, 5)
+    }
+)
+SIGNED_PATHS = SIGNED_READ_PATHS | SIGNED_EXTENDED_READ_PATHS | {SETTINGS_UPDATE_PATH}
 
 # --------------------------------------------------------------------------- réglages
 # Identifiants des réglages UHome (tableau « uhome » de la documentation, § 6.18).
@@ -229,6 +240,7 @@ class UcanessClient:
         app_key: str | None = None,
         app_secret: str | None = None,
         write_log: deque[float] | None = None,
+        extended_reads: bool = False,
     ) -> None:
         """write_log : horodatages (time.monotonic) des écritures envoyées, pour le plafond horaire.
 
@@ -248,6 +260,8 @@ class UcanessClient:
         self._app_secret = (app_secret or "").strip()
         self._writes: deque[float] = write_log if write_log is not None else deque()
         self._device_v1: tuple[str, str | None] | None = None
+        # True quand UCanpower a étendu la clé à report/usage2, report/event et pcs/detail.
+        self.extended_reads = extended_reads
 
     @property
     def has_token(self) -> bool:
@@ -345,6 +359,32 @@ class UcanessClient:
         body = await self._signed_call("/api/v1/device/config", {"device_id": device_id})
         data = body.get("data")
         return data if isinstance(data, dict) else {}
+
+    async def get_status_v1(self, device_id: str) -> dict[str, Any]:
+        """État résumé par l'API tierce : work_state, grid_power mesuré, alarm_status, bat_status.
+
+        `device_id` est l'identifiant tel que le donne /api/v1/device/list (« MA-… »). Sert à la
+        mise en service (première remontée) ; aucune écriture.
+        """
+        body = await self._signed_call("/api/v1/device/status", {"device_id": device_id})
+        data = body.get("data")
+        return data if isinstance(data, dict) else {}
+
+    async def get_extended_v1(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """Lecture signée hors de la clé actuelle (report/usage2, report/event, pcs/detail).
+
+        Refusée localement tant que `extended_reads` est faux. Les champs exacts de chaque
+        requête sont à confirmer avec la présentation « OSS API » (docs/api-ucanpower.md).
+        """
+        if path not in SIGNED_EXTENDED_READ_PATHS:
+            raise ValueError(f"Chemin refusé : {path}")
+        if not self.extended_reads:
+            raise UcanessWriteRefused(
+                f"{path} : clé d'application pas encore étendue par UCanpower, lecture désactivée"
+            )
+        body = await self._signed_call(path, payload)
+        data = body.get("data")
+        return data if isinstance(data, dict) else {"value": data}
 
     async def update_settings(self, device_code: str, items: dict[int, int]) -> list[dict[str, int]]:
         """Envoie des réglages de la liste blanche. Renvoie les réglages réellement envoyés.

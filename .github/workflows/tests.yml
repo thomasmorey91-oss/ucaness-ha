@@ -41,6 +41,10 @@ jobs:
         run: pytest tests/test_ha_integration.py
       - name: Assistant d'installation
         run: pytest -p no:homeassistant -p no:socket tests/test_installation.py
+      - name: Mise en service par QR code (lot 0 bis)
+        run: pytest -p no:homeassistant -p no:socket tests/test_mise_en_service.py
+      - name: Socle (capacités, critères, journal des décisions)
+        run: pytest -p no:homeassistant -p no:socket tests/test_socle.py
       - name: Évaluation des offres d'électricité
         run: pytest -p no:homeassistant -p no:socket tests/test_tarifs.py
       - name: Grilles et offres de référence par pays

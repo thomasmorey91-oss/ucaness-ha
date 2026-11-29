@@ -79,3 +79,37 @@ Les mesures de l'intégration passent par les chemins du portail web (`/device/d
 |---|---|
 | Recharges automatiques sous le plancher, y compris en heures pleines (DOD et hystérésis, réglages de l'installateur) | Réglage de fond |
 | Filtrage des réglages écrits côté UCanpower (mode et plages seulement) : « pas encore possible » (réponse du 27/11/2026) ; le filtrage reste celui du client | Accès à l'API |
+
+## Mise en service (lot 0 bis, 29/11/2026)
+
+**Décision de Thomas (29/11/2026) : Ucan repère seul l'appareil, sans second scan.** Le seul scan du parcours est celui du numéro de série dans l'application UCANESS, qui ajoute l'UHome au compte. Dans Ucan, l'installateur touche « Mettre en service » sur la fiche du chantier ; un appareil apparu dans `/api/v1/device/list` (jusqu'à 30 min avant ce geste) est rattaché seul s'il n'y a pas d'ambiguïté, sinon Ucan propose les candidats (ou la saisie du numéro). La première remontée est lue dans `/api/v1/device/status` (`work_state` normal, mesures de moins de 5 min). Ucan n'associe rien au compte et ne modifie aucun réglage. Code : `custom_components/ucaness/mise_en_service.py`.
+
+| Hypothèse du code | Valeur retenue | À qualifier sur dongle réel |
+|---|---|---|
+| Contenu du QR code | **Confirmé le 29/11/2026** (lecteur de QR générique) : le numéro de série seul, forme `REW…`. Les formes URL et `SN:…` restent acceptées par tolérance | — |
+| Champ de `device/list` portant l'identifiant | Comparaison sur `sn`, `wifi_sn`, `dongle_sn`, `collector_sn`, `dev_sn`, `device_sn`, `code`, `device_id` | Champ réel de l'API tierce. Visibilité depuis un compte installateur : **confirmée par Thomas le 29/11/2026** |
+| Champ de `device/status` portant l'heure des mesures | Premier présent parmi `update_time`, `last_update_time`, `report_time`, `data_time`, `timestamp`, `time` (secondes, millisecondes ou ISO) | Champ réel ; sans horodatage, la première mesure n'est pas confirmée |
+| Délai scan → apparition dans `device/list` | Inconnu ; l'action « hors ligne » s'affiche 5 min après l'association | Chronométrer |
+
+### Parcours UCanPower observé (application UCANESS V3.6.0, 29/11/2026)
+
+Captures de Thomas, compte propriétaire (pas installateur).
+
+| Écran | Constat |
+|---|---|
+| Connexion | « Se connecter », « Surveillance locale », « S'inscrire », « Invité », « Configuration réseau » |
+| Surveillance locale | Choix « Administrateur » ou « Utilisateur » : l'application lit l'UHome **sans le cloud**. Piste pour la mesure locale (lot 1), à documenter par UCanPower (questions 4 et 5 du 29/11) |
+| Liste des appareils | Bouton « + », recherche avec scan, filtre « En ligne ». Chaque appareil : nom donné par l'utilisateur, « OnLine », SOC, état (« Discharging ») et numéro de série de forme `REW…` |
+| « + » → Ajouter un appareil | Champ « numéro de série ou scanner », boutons « Suivant », « Configuration réseau », « Ajout de groupe ». **La saisie manuelle existe** : recours en cas de QR illisible |
+| Configuration réseau | Même champ, puis « Suivant » : mise du dongle sur le Wi-Fi du logement, étape distincte de l'ajout au compte |
+| Résultat | Liste passée de 0/0 à 1/1, appareil « OnLine », dans la même minute (10:16). Dongle déjà sur le Wi-Fi : le délai d'une première mise sur le réseau reste à mesurer |
+
+Conséquences pour le code :
+
+- le QR code porte le **numéro de série** ; le portail le range dans `device_info.sn` (forme `REW…`, à côté de `dev_sn` et du `code` EMS). `sn` est désormais le premier champ cherché dans `device/list` ; le nom du champ dans l'API tierce reste à confirmer ;
+- le parcours UCanPower compte lui-même le scan (ou la saisie) et, si besoin, la configuration réseau : Ucan ne fait pas scanner une seconde fois (décision du 29/11/2026). La cible de 3 gestes porte sur Ucan seul ;
+- **encodage de `work_state`** : le portail renvoie `work_state = 2` avec « PV on grid » (fonctionnement normal), alors que la documentation de l'API tierce donne 2 = défaut. À vérifier sur `/api/v1/device/status` avant l'essai terrain, sinon une UHome normale serait signalée en défaut.
+
+## Lectures en attente d'extension de la clé « HA use »
+
+`/api/v1/report/usage2`, `/api/v1/report/event` et `/api/v1/device/pcs/detail` sont dans la liste des chemins du client (`SIGNED_EXTENDED_READ_PATHS`), en lecture seule, mais refusés localement tant que `extended_reads` est faux. Les champs de chaque requête restent à recopier depuis la présentation « OSS API » (non encore versée au dépôt). `config/update` et `command` restent exclus.

@@ -74,6 +74,12 @@ class FakeClient:
             raise UcanessWriteRefused("Clé d'application absente")
         return f"MA_{code}", "mr"
 
+    async def list_devices_v1(self):
+        return [{"device_id": "MA_testcode01", "inverter_model": "mr", "sn": "REWTEST0001"}]
+
+    async def get_status_v1(self, device_id):
+        return {"work_state": 2, "grid_power": 420, "device_id": device_id}
+
     async def get_config_v1(self, code):
         # Comme le vrai cloud : les valeurs nulles sont omises.
         return {"inverter_model": "mr", "pcs": {"mr": {k: v for k, v in self.settings.items() if v != 0}}}
@@ -377,6 +383,10 @@ async def test_tester_api_is_read_only(hass, fake_client, fast_readback):
     assert resp["reglages_bruts"]["bat_grid_dod"] == 900
     assert resp["work_mode"] == 0            # absent de la configuration = autoconsommation
     assert resp["mode_affiche"] == "Match Load Mode"
+    etat = resp["etat_api_tierce"]
+    assert etat["work_state_api_tierce"] == 2
+    assert etat["fiche_liste"]["sn"] == "••••0001" and "REWTEST" not in str(etat)
+    assert etat["statut_brut"]["device_id"].startswith("••••")
     assert all(c.writes == [] for c in FakeClient.instances)
 
 

@@ -170,6 +170,13 @@ class FakeUcanessV1:
             if not self.ignore_writes:
                 self._apply(body["pcs"])
             return web.json_response({"error_code": 2000, "msg": "ok"})
+        if path == "/api/v1/device/status":
+            assert body == {"device_id": "MA_testcode01"}
+            return web.json_response(
+                {"error_code": 2000, "msg": "ok", "data": {"work_state": 0, "grid_power": 420}}
+            )
+        if path in api.SIGNED_EXTENDED_READ_PATHS:
+            return web.json_response({"error_code": 2000, "msg": "ok", "data": {"list": []}})
         return web.json_response({"error_code": 404, "msg": "unknown"})
 
 
@@ -384,3 +391,31 @@ def test_real_model_write_payload_matches_the_portal():
         await client.update_settings("testcode01", {1: 1})
         assert fake.writes == [[{"set_id": 1, "set_data": 1}]]   # même forme que la requête du portail
     asyncio.run(_with_server(scenario))
+
+
+# ------------------------------------------------------------------ lectures de la mise en service (lot 0 bis)
+
+def test_signed_status_read_for_commissioning():
+    async def scenario(fake, client):
+        status = await client.get_status_v1("MA_testcode01")
+        assert status == {"work_state": 0, "grid_power": 420}
+        assert not fake.writes
+    asyncio.run(_with_server(scenario))
+
+
+def test_extended_reads_disabled_until_key_is_extended():
+    async def scenario(fake, client):
+        for path in sorted(api.SIGNED_EXTENDED_READ_PATHS):
+            with pytest.raises(api.UcanessWriteRefused):
+                await client.get_extended_v1(path, {"device_id": "MA_testcode01"})
+        assert not any(c in api.SIGNED_EXTENDED_READ_PATHS for c in fake.calls)   # rien envoyé
+        with pytest.raises(ValueError):
+            await client.get_extended_v1("/api/v1/device/command", {})
+        client.extended_reads = True
+        assert await client.get_extended_v1("/api/v1/report/event", {"device_id": "MA_testcode01"}) == {"list": []}
+    asyncio.run(_with_server(scenario))
+
+
+def test_extended_paths_are_reads_only():
+    assert not api.SIGNED_EXTENDED_READ_PATHS & {"/api/v1/device/command", "/api/v1/device/config/update"}
+    assert "/api/v1/device/command" not in api.SIGNED_PATHS
