@@ -2,7 +2,15 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
-## 29/11/2026 (branche `lot-1-mesure-locale`)
+## 29/11/2026 (branche `lot-2-routage-surplus`)
+
+### Intégration 0.9.0 : routage du surplus en simulation (lot 2)
+- `routage.py` : une boucle de décision par site. Ordre : matériel (marche et arrêt minimaux, 6 bascules par heure), arrêt ou dérogation de l'utilisateur (2 h, 4 h, 10 h, retour seul à l'échéance), programme, surplus réparti par priorité avec part solaire et hystérésis de 300 W. Mesure inutilisable : charges sur surplus coupées, motif journalisé.
+- Options > « Configurer une charge sur le surplus solaire » : relais, type (résistif ou PAC), puissance, priorité, mode (Arrêt, Manuel, Surplus, Programmé), part solaire, créneau autorisé.
+- `sensor.ucaness_routage` : charges qui seraient en marche, motif par charge, jours de simulation, 20 dernières décisions. Journal conservé entre deux redémarrages.
+- **Simulation seulement** : aucun relais n'est commandé. L'activation réelle suivra 7 jours de simulation relus et l'accord de Thomas.
+
+## 29/11/2026 (PR #48)
 
 ### Intégration 0.8.0 : mesure au point de raccordement (lot 1)
 - Options > « Choisir le compteur au point de raccordement » : une entité de puissance totale, ou une par phase (3 au plus), et le sens de la mesure. Compteurs repérés et proposés (Shelly, TIC, P1…), l'UHome et la production écartées.

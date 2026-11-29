@@ -39,7 +39,8 @@
           "app_secret": "Persönliches UCanpower-Anwendungs-Secret (optional)",
           "write_enabled": "Schreiben erlaubt (nur Betriebsmodus und Ladefenster)",
           "configurer_vehicule": "Ihr Elektrofahrzeug im nächsten Schritt einrichten",
-          "configurer_mesure": "Im nächsten Schritt den Zähler am Netzanschlusspunkt wählen"
+          "configurer_mesure": "Im nächsten Schritt den Zähler am Netzanschlusspunkt wählen",
+          "configurer_routage": "Im nächsten Schritt einen Verbraucher am Solarüberschuss einrichten (Simulation)"
         }
       },
       "vehicule_marque": {
@@ -82,6 +83,22 @@
         "data": {
           "entites": "Leistungs-Entitäten des Zählers",
           "sens": "Messrichtung"
+        }
+      },
+      "routage_charge": {
+        "title": "Verbraucher am Solarüberschuss (Simulation)",
+        "description": "Alle 30 s entscheidet Ucan nach Priorität, ob er diesen Verbraucher mit dem Solarüberschuss einschalten würde, und protokolliert es. **Nur Simulation: kein Relais wird geschaltet.** Die echte Aktivierung folgt nach 7 geprüften Simulationstagen. Bereits angelegte Verbraucher: {charges}.",
+        "data": {
+          "entite": "Relais des Verbrauchers",
+          "nom": "Name",
+          "type": "Art des Verbrauchers",
+          "puissance_w": "Nennleistung",
+          "priorite": "Priorität (1 = höchste)",
+          "mode": "Modus",
+          "part_solaire": "Solaranteil zum Starten",
+          "plage_debut": "Erlaubtes Zeitfenster: Beginn (optional)",
+          "plage_fin": "Erlaubtes Zeitfenster: Ende (optional)",
+          "retirer": "Diesen Verbraucher entfernen"
         }
       }
     },
@@ -377,6 +394,20 @@
         "normal": "Bezug positiv (Einspeisung negativ)",
         "inverse": "Umgekehrt (Bezug negativ)"
       }
+    },
+    "type_charge": {
+      "options": {
+        "resistif": "Ohmsch (Warmwasser, Heizkörper, Pool)",
+        "pac": "Wärmepumpe (Mindestlauf- und -pausenzeit 10 min)"
+      }
+    },
+    "mode_charge": {
+      "options": {
+        "arret": "Aus",
+        "manuel": "Manuell",
+        "surplus": "Solarüberschuss",
+        "programme": "Zeitplan"
+      }
     }
   },
   "issues": {
@@ -670,6 +701,9 @@
       },
       "surplus": {
         "name": "Solarüberschuss"
+      },
+      "routage": {
+        "name": "Überschusssteuerung (Simulation)"
       }
     },
     "binary_sensor": {

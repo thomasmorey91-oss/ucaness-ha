@@ -39,7 +39,8 @@
           "app_secret": "个人 UCanpower 应用 secret（可选）",
           "write_enabled": "允许写入（仅限工作模式和充电时段）",
           "configurer_vehicule": "在下一步设置您的电动汽车",
-          "configurer_mesure": "在下一步选择并网点电表"
+          "configurer_mesure": "在下一步选择并网点电表",
+          "configurer_routage": "在下一步配置一个使用光伏余电的负载（模拟）"
         }
       },
       "vehicule_marque": {
@@ -82,6 +83,22 @@
         "data": {
           "entites": "电表功率实体",
           "sens": "测量方向"
+        }
+      },
+      "routage_charge": {
+        "title": "使用光伏余电的负载（模拟）",
+        "description": "Ucan 每 30 秒按优先级判断是否会用光伏余电开启此负载，并记录到日志。**仅模拟：不会控制任何继电器。** 经过 7 天模拟并复核后才会真正启用。已声明的负载：{charges}。",
+        "data": {
+          "entite": "负载继电器",
+          "nom": "名称",
+          "type": "负载类型",
+          "puissance_w": "额定功率",
+          "priorite": "优先级（1 = 最高）",
+          "mode": "模式",
+          "part_solaire": "启动所需的光伏占比",
+          "plage_debut": "允许时段：开始（可选）",
+          "plage_fin": "允许时段：结束（可选）",
+          "retirer": "移除此负载"
         }
       }
     },
@@ -377,6 +394,20 @@
         "normal": "取电为正（上网为负）",
         "inverse": "反向（取电为负）"
       }
+    },
+    "type_charge": {
+      "options": {
+        "resistif": "电阻性（热水器、取暖器、泳池）",
+        "pac": "热泵（最短运行和停机 10 分钟）"
+      }
+    },
+    "mode_charge": {
+      "options": {
+        "arret": "关闭",
+        "manuel": "手动",
+        "surplus": "光伏余电",
+        "programme": "定时"
+      }
     }
   },
   "issues": {
@@ -670,6 +701,9 @@
       },
       "surplus": {
         "name": "光伏余电"
+      },
+      "routage": {
+        "name": "余电分配（模拟）"
       }
     },
     "binary_sensor": {

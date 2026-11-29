@@ -39,7 +39,8 @@
           "app_secret": "Secret applicativo UCanpower personale (facoltativo)",
           "write_enabled": "Scrittura consentita (solo modalità e fasce di ricarica)",
           "configurer_vehicule": "Configura il tuo veicolo elettrico al passaggio successivo",
-          "configurer_mesure": "Scegliere il contatore al punto di connessione nel passo successivo"
+          "configurer_mesure": "Scegliere il contatore al punto di connessione nel passo successivo",
+          "configurer_routage": "Configurare un carico sul surplus solare (simulazione) nel passo successivo"
         }
       },
       "vehicule_marque": {
@@ -82,6 +83,22 @@
         "data": {
           "entites": "Entità di potenza del contatore",
           "sens": "Verso della misura"
+        }
+      },
+      "routage_charge": {
+        "title": "Carico sul surplus solare (simulazione)",
+        "description": "Ogni 30 s Ucan decide per priorità se accenderebbe questo carico con il surplus solare e lo registra. **Solo simulazione: nessun relè viene comandato.** L'attivazione reale arriverà dopo 7 giorni di simulazione verificati. Carichi già dichiarati: {charges}.",
+        "data": {
+          "entite": "Relè del carico",
+          "nom": "Nome",
+          "type": "Tipo di carico",
+          "puissance_w": "Potenza nominale",
+          "priorite": "Priorità (1 = la più alta)",
+          "mode": "Modalità",
+          "part_solaire": "Quota solare richiesta per avviare",
+          "plage_debut": "Fascia consentita: inizio (facoltativo)",
+          "plage_fin": "Fascia consentita: fine (facoltativo)",
+          "retirer": "Rimuovere questo carico"
         }
       }
     },
@@ -377,6 +394,20 @@
         "normal": "Prelievo positivo (immissione negativa)",
         "inverse": "Invertito (prelievo negativo)"
       }
+    },
+    "type_charge": {
+      "options": {
+        "resistif": "Resistivo (scaldabagno, radiatore, piscina)",
+        "pac": "Pompa di calore (marcia e arresto minimi 10 min)"
+      }
+    },
+    "mode_charge": {
+      "options": {
+        "arret": "Spento",
+        "manuel": "Manuale",
+        "surplus": "Surplus solare",
+        "programme": "Programmato"
+      }
     }
   },
   "issues": {
@@ -670,6 +701,9 @@
       },
       "surplus": {
         "name": "Surplus solare"
+      },
+      "routage": {
+        "name": "Instradamento del surplus (simulazione)"
       }
     },
     "binary_sensor": {

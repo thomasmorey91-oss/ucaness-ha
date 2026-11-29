@@ -39,7 +39,8 @@
           "app_secret": "Secret de aplicação UCanpower pessoal (opcional)",
           "write_enabled": "Escrita permitida (apenas modo e períodos de carga)",
           "configurer_vehicule": "Configurar o seu veículo elétrico no passo seguinte",
-          "configurer_mesure": "Escolher o contador do ponto de ligação no passo seguinte"
+          "configurer_mesure": "Escolher o contador do ponto de ligação no passo seguinte",
+          "configurer_routage": "Configurar uma carga com o excedente solar (simulação) no passo seguinte"
         }
       },
       "vehicule_marque": {
@@ -82,6 +83,22 @@
         "data": {
           "entites": "Entidades de potência do contador",
           "sens": "Sentido da medição"
+        }
+      },
+      "routage_charge": {
+        "title": "Carga com o excedente solar (simulação)",
+        "description": "A cada 30 s, o Ucan decide por prioridade se ligaria esta carga com o excedente solar e regista-o. **Apenas simulação: nenhum relé é comandado.** A ativação real virá após 7 dias de simulação revistos. Cargas já declaradas: {charges}.",
+        "data": {
+          "entite": "Relé da carga",
+          "nom": "Nome",
+          "type": "Tipo de carga",
+          "puissance_w": "Potência nominal",
+          "priorite": "Prioridade (1 = a mais alta)",
+          "mode": "Modo",
+          "part_solaire": "Parte solar necessária para arrancar",
+          "plage_debut": "Período permitido: início (opcional)",
+          "plage_fin": "Período permitido: fim (opcional)",
+          "retirer": "Retirar esta carga"
         }
       }
     },
@@ -377,6 +394,20 @@
         "normal": "Consumo positivo (injeção negativa)",
         "inverse": "Invertido (consumo negativo)"
       }
+    },
+    "type_charge": {
+      "options": {
+        "resistif": "Resistiva (termoacumulador, radiador, piscina)",
+        "pac": "Bomba de calor (funcionamento e paragem mínimos de 10 min)"
+      }
+    },
+    "mode_charge": {
+      "options": {
+        "arret": "Desligado",
+        "manuel": "Manual",
+        "surplus": "Excedente solar",
+        "programme": "Programado"
+      }
     }
   },
   "issues": {
@@ -670,6 +701,9 @@
       },
       "surplus": {
         "name": "Excedente solar"
+      },
+      "routage": {
+        "name": "Encaminhamento do excedente (simulação)"
       }
     },
     "binary_sensor": {

@@ -1,0 +1,188 @@
+"""Routage du surplus vers les usages (lot 2) : une boucle de décision par site.
+
+Python pur, sans Home Assistant. `decider()` reçoit les charges, leur état, la mesure au point
+de raccordement (mesure.py) et l'heure ; elle rend UNE décision par charge, avec son motif.
+Elle ne commande rien : l'appelant décide d'envoyer (mode réel) ou seulement de journaliser
+(simulation, 7 jours avant toute activation, journal.py).
+
+Ordre d'arbitrage (plan d'intégration, règle commune 1) :
+1. contraintes du matériel : durées minimales de marche et d'arrêt, bascules par heure ;
+2. arrêt ou dérogation de l'utilisateur, mode Manuel ;
+3. programme horaire (mode Programmé) ;
+4. surplus mesuré, réparti par priorité (mode Surplus) ;
+5. coût (lots suivants).
+Une mesure inutilisable (périmée, inversée…) coupe les charges en mode Surplus : repli prévu,
+motif journalisé.
+
+Modèle d'une charge à relais (tout-ou-rien) : elle démarre quand le surplus disponible couvre
+sa part solaire cible, et reste en marche tant que la couverture ne tombe pas sous cette part
+moins l'hystérésis (variation significative, 300 W par défaut).
+"""
+from __future__ import annotations
+
+from collections import deque
+from dataclasses import dataclass, field
+from datetime import datetime, time as dtime, timedelta
+from typing import Iterable
+
+ARRET = "arret"
+MANUEL = "manuel"
+SURPLUS = "surplus"
+PROGRAMME = "programme"
+MODES = (ARRET, MANUEL, SURPLUS, PROGRAMME)
+
+DEROGATIONS_H = (2, 4, 10)
+
+# Contraintes qui ont fixé la décision (journal et explication à l'utilisateur).
+C_MATERIEL = "materiel"
+C_UTILISATEUR = "utilisateur"
+C_DEROGATION = "derogation"
+C_PROGRAMME = "programme"
+C_SURPLUS = "surplus"
+C_MESURE = "mesure"
+C_PLAGE = "plage"
+
+
+def _heure(texte: str) -> dtime:
+    h, m = str(texte).split(":")[:2]
+    return dtime(int(h), int(m))
+
+
+def dans_plage(instant: datetime, debut: str, fin: str) -> bool:
+    """Plage horaire « HH:MM »–« HH:MM », éventuellement à cheval sur minuit."""
+    t, d, f = instant.time(), _heure(debut), _heure(fin)
+    return d <= t < f if d <= f else (t >= d or t < f)
+
+
+@dataclass(frozen=True)
+class Charge:
+    id: str                               # entité de commande (relais)
+    nom: str
+    priorite: int                         # 1 = la plus prioritaire
+    puissance_w: float                    # puissance nominale
+    mode: str = SURPLUS
+    part_solaire: float = 1.0             # 1 : 100 % du surplus requis ; 0,5 : la moitié peut venir du réseau
+    plage: tuple[str, str] | None = None  # créneau autorisé (Surplus), None = toute la journée
+    programme: tuple[tuple[str, str], ...] = ()   # créneaux de marche (Programmé)
+    marche_min_s: float = 300
+    arret_min_s: float = 300
+    bascules_max_h: int = 6
+
+
+@dataclass
+class EtatCharge:
+    allumee: bool = False
+    depuis: float = 0.0                   # heure Unix du dernier changement
+    bascules: deque = field(default_factory=lambda: deque(maxlen=64))
+    derogation: bool | None = None        # état imposé par l'utilisateur
+    derogation_jusqu_a: float | None = None
+
+    def basculer(self, allumee: bool, maintenant: float) -> None:
+        if allumee != self.allumee:
+            self.allumee = allumee
+            self.depuis = maintenant
+            self.bascules.append(maintenant)
+
+    def bascules_derniere_heure(self, maintenant: float) -> int:
+        return sum(1 for t in self.bascules if maintenant - t < 3600)
+
+
+@dataclass(frozen=True)
+class Decision:
+    charge: str
+    allumer: bool
+    changement: bool
+    contrainte: str
+    motif: str                            # en clair, pour le journal et l'écran
+
+
+def deroger(etat: EtatCharge, allumee: bool, heures: float, maintenant: float) -> None:
+    """Dérogation temporisée (2 h, 4 h, 10 h) ; le mode de la charge reprend seul à l'échéance."""
+    if heures not in DEROGATIONS_H:
+        raise ValueError(f"Dérogation de {heures} h : durées possibles {DEROGATIONS_H}")
+    etat.derogation = allumee
+    etat.derogation_jusqu_a = maintenant + heures * 3600
+
+
+def lever_derogation(etat: EtatCharge) -> None:
+    etat.derogation = None
+    etat.derogation_jusqu_a = None
+
+
+def _souhait(charge: Charge, etat: EtatCharge, maintenant: float, local: datetime,
+             mesure_ok: bool) -> tuple[bool | None, str, str]:
+    """État voulu hors surplus : (allumer, contrainte, motif). None = à décider par le surplus."""
+    if etat.derogation is not None:
+        if etat.derogation_jusqu_a is not None and maintenant >= etat.derogation_jusqu_a:
+            lever_derogation(etat)
+        else:
+            fin = datetime.fromtimestamp(etat.derogation_jusqu_a or maintenant, local.tzinfo).strftime("%H:%M")
+            return etat.derogation, C_DEROGATION, f"Dérogation de l'utilisateur jusqu'à {fin}"
+    if charge.mode == ARRET:
+        return False, C_UTILISATEUR, "Mode Arrêt"
+    if charge.mode == MANUEL:
+        return etat.allumee, C_UTILISATEUR, "Mode Manuel : état laissé à l'utilisateur"
+    if charge.mode == PROGRAMME:
+        actif = any(dans_plage(local, d, f) for d, f in charge.programme)
+        return actif, C_PROGRAMME, "Dans le programme horaire" if actif else "Hors du programme horaire"
+    if charge.plage and not dans_plage(local, *charge.plage):
+        return False, C_PLAGE, f"Hors du créneau autorisé {charge.plage[0]}–{charge.plage[1]}"
+    if not mesure_ok:
+        return False, C_MESURE, "Mesure au point de raccordement indisponible ou périmée : repli, charge coupée"
+    return None, C_SURPLUS, ""
+
+
+def _contraintes_materiel(charge: Charge, etat: EtatCharge, voulu: bool, maintenant: float) -> str | None:
+    """Motif qui interdit de changer d'état maintenant, ou None."""
+    if voulu == etat.allumee:
+        return None
+    duree = maintenant - etat.depuis
+    if etat.allumee and duree < charge.marche_min_s:
+        return f"Marche minimale de {int(charge.marche_min_s // 60)} min non atteinte"
+    if not etat.allumee and etat.bascules and duree < charge.arret_min_s:
+        return f"Arrêt minimal de {int(charge.arret_min_s // 60)} min non atteint"
+    if etat.bascules_derniere_heure(maintenant) >= charge.bascules_max_h:
+        return f"{charge.bascules_max_h} bascules dans l'heure : état maintenu"
+    return None
+
+
+def decider(charges: Iterable[Charge], etats: dict[str, EtatCharge], reseau_w: float | None,
+            pilotable: bool, maintenant: float, local: datetime, hysteresis_w: float = 300.0,
+            appliquer: bool = True) -> list[Decision]:
+    """Une décision par charge.
+
+    `reseau_w` : puissance mesurée au point de raccordement (soutirage positif, injection négative),
+    charges en marche comprises. Le budget réparti est l'injection mesurée (−reseau_w, négative en
+    cas de soutirage) PLUS la puissance des charges déjà en marche sur le surplus. appliquer=True met à jour les états
+    (l'appelant fait de même en simulation : l'état simulé est celui qu'on aurait obtenu).
+    """
+    charges = sorted(charges, key=lambda c: (c.priorite, c.id))
+    for c in charges:
+        etats.setdefault(c.id, EtatCharge(depuis=maintenant - max(c.marche_min_s, c.arret_min_s)))
+    mesure_ok = pilotable and reseau_w is not None
+    souhaits = {c.id: _souhait(c, etats[c.id], maintenant, local, mesure_ok) for c in charges}
+
+    budget = -(reseau_w or 0.0) + sum(
+        c.puissance_w for c in charges if etats[c.id].allumee and souhaits[c.id][0] is None)
+    decisions: list[Decision] = []
+    for c in charges:
+        etat = etats[c.id]
+        voulu, contrainte, motif = souhaits[c.id]
+        if voulu is None:
+            besoin = c.part_solaire * c.puissance_w
+            seuil = besoin - hysteresis_w if etat.allumee else besoin
+            voulu = budget >= seuil
+            motif = (f"Surplus disponible {budget:.0f} W, besoin {besoin:.0f} W (priorité {c.priorite})"
+                     if voulu else f"Surplus disponible {budget:.0f} W insuffisant pour {besoin:.0f} W (priorité {c.priorite})")
+        # Le matériel passe en premier, y compris avant un arrêt ou une dérogation : la demande de
+        # l'utilisateur s'applique dès que la durée minimale est atteinte (quelques minutes).
+        veto = _contraintes_materiel(c, etat, voulu, maintenant)
+        if veto:
+            voulu, contrainte, motif = etat.allumee, C_MATERIEL, veto
+        if voulu and souhaits[c.id][0] is None:
+            budget -= c.puissance_w
+        changement = voulu != etat.allumee
+        if appliquer:
+            etat.basculer(voulu, maintenant)
+        decisions.append(Decision(c.id, voulu, changement, contrainte, motif))
+    return decisions

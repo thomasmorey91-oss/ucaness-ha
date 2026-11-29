@@ -50,7 +50,7 @@ async def async_setup_entry(
     async_add_entities(
         [*(UcanessSensor(coordinator, entry, m) for m in parser.MEASURES), UcanessInstallation(coordinator, entry),
          UcanessVehicule(coordinator, entry), UcanessMesure(coordinator, entry, "reseau_mesure"),
-         UcanessMesure(coordinator, entry, "surplus")]
+         UcanessMesure(coordinator, entry, "surplus"), UcanessRoutage(coordinator, entry)]
     )
 
 
@@ -203,3 +203,37 @@ class UcanessMesure(CoordinatorEntity[UcanessCoordinator], SensorEntity):
             attributs["surplus_instantane_w"] = (
                 None if self._suivi.mesure.surplus_w is None else round(self._suivi.mesure.surplus_w))
         return attributs
+
+
+class UcanessRoutage(CoordinatorEntity[UcanessCoordinator], SensorEntity):
+    """Routage du surplus en SIMULATION (routage_ha.py) : nombre de charges qui seraient en marche.
+
+    Attributs : décision et motif par charge, jours de simulation, 20 dernières décisions.
+    Aucun relais n'est commandé."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "routage"
+    _attr_icon = "mdi:call-split"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator: UcanessCoordinator, entry: UcanessConfigEntry) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{entry.data[CONF_DEVICE_CODE]}_routage"
+        self._attr_device_info = device_info(entry, coordinator)
+        self.entity_id = "sensor.ucaness_routage"
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.coordinator.routage.ecouter(self.async_write_ha_state))
+
+    @property
+    def available(self) -> bool:
+        return bool(self.coordinator.routage.charges)
+
+    @property
+    def native_value(self) -> int:
+        return self.coordinator.routage.en_marche
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self.coordinator.routage.attributs()

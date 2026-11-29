@@ -22,12 +22,15 @@ from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
+    TimeSelector,
 )
 
 from .api import UcanessApiError, UcanessAuthError, UcanessClient, UcanessError, hash_password
 from . import vehicules
 from .reglages import CONF_REGLAGES
 from .mesure_ha import CONF_MESURE, candidats as candidats_compteur, config as config_mesure
+from .routage_ha import CONF_ROUTAGE
+from .routage import MODES as MODES_ROUTAGE
 from .vehicule_ha import CONF_VEHICULE, DEFAUTS as DEFAUTS_VEHICULE, couleur_hex, couleur_rgb
 from .const import (
     CONF_APP_KEY,
@@ -133,10 +136,13 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 CONF_WRITE_ENABLED: bool(user_input.get(CONF_WRITE_ENABLED, False)),
             }
             # Les réglages du pilotage (reglages.py) et le véhicule vivent aussi dans les options : on les garde.
-            for cle in (CONF_REGLAGES, CONF_VEHICULE, CONF_MESURE):
+            for cle in (CONF_REGLAGES, CONF_VEHICULE, CONF_MESURE, CONF_ROUTAGE):
                 if cle in options:
                     data[cle] = options[cle]
             self._vehicule_ensuite = bool(user_input.get("configurer_vehicule"))
+            if user_input.get("configurer_routage"):
+                self._data = data
+                return await self.async_step_routage_charge()
             if user_input.get("configurer_mesure"):
                 self._data = data
                 return await self.async_step_mesure_reseau()
@@ -155,10 +161,60 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 ),
                 vol.Required(CONF_WRITE_ENABLED, default=options.get(CONF_WRITE_ENABLED, False)): bool,
                 vol.Optional("configurer_mesure", default=False): bool,
+                vol.Optional("configurer_routage", default=False): bool,
                 vol.Optional("configurer_vehicule", default=False): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
+
+    # ---------------------------------------------------------------- routage du surplus (simulation)
+
+    async def async_step_routage_charge(self, user_input: dict[str, Any] | None = None):
+        """Une charge sur le surplus (chauffe-eau d'abord). Simulation seulement : rien n'est commandé.
+
+        Une charge déjà déclarée avec la même entité est remplacée ; « Retirer » la supprime."""
+        existantes = list((self._data.get(CONF_ROUTAGE) or {}).get("charges") or [])
+        if user_input is not None:
+            entite = user_input["entite"]
+            reste = [c for c in existantes if c.get("id") != entite]
+            if not user_input.get("retirer"):
+                plage = None
+                if user_input.get("plage_debut") and user_input.get("plage_fin"):
+                    plage = [str(user_input["plage_debut"])[:5], str(user_input["plage_fin"])[:5]]
+                reste.append({
+                    "id": entite, "nom": (user_input.get("nom") or "").strip() or entite,
+                    "type": user_input.get("type", "resistif"), "priorite": int(user_input["priorite"]),
+                    "puissance_w": float(user_input["puissance_w"]), "mode": user_input["mode"],
+                    "part_solaire": float(user_input["part_solaire"]) / 100, "plage": plage,
+                })
+            self._data[CONF_ROUTAGE] = {"charges": sorted(reste, key=lambda c: (c["priorite"], c["id"]))}
+            if getattr(self, "_vehicule_ensuite", False):
+                return await self.async_step_vehicule_marque()
+            return self.async_create_entry(title="", data=self._data)
+        actuelle = existantes[0] if len(existantes) == 1 else {}
+
+        def nombre(mini, maxi, pas, unite=None):
+            cfg = NumberSelectorConfig(min=mini, max=maxi, step=pas, mode=NumberSelectorMode.BOX)
+            if unite:
+                cfg["unit_of_measurement"] = unite
+            return NumberSelector(cfg)
+        schema = vol.Schema({
+            vol.Required("entite", description={"suggested_value": actuelle.get("id")}): EntitySelector(
+                EntitySelectorConfig(domain=["switch", "input_boolean"])),
+            vol.Optional("nom", default=actuelle.get("nom", "")): str,
+            vol.Required("type", default=actuelle.get("type", "resistif")): SelectSelector(
+                SelectSelectorConfig(options=["resistif", "pac"], translation_key="type_charge", mode=SelectSelectorMode.LIST)),
+            vol.Required("puissance_w", default=actuelle.get("puissance_w", 2000)): nombre(100, 11000, 50, "W"),
+            vol.Required("priorite", default=actuelle.get("priorite", len(existantes) + 1)): nombre(1, 9, 1),
+            vol.Required("mode", default=actuelle.get("mode", "surplus")): SelectSelector(
+                SelectSelectorConfig(options=list(MODES_ROUTAGE), translation_key="mode_charge", mode=SelectSelectorMode.DROPDOWN)),
+            vol.Required("part_solaire", default=round(100 * actuelle.get("part_solaire", 1.0))): nombre(0, 100, 5, "%"),
+            vol.Optional("plage_debut"): TimeSelector(),
+            vol.Optional("plage_fin"): TimeSelector(),
+            vol.Optional("retirer", default=False): bool,
+        })
+        return self.async_show_form(step_id="routage_charge", data_schema=schema,
+                                    description_placeholders={"charges": ", ".join(c.get("nom", c.get("id")) for c in existantes) or "—"})
 
     # ---------------------------------------------------------------- compteur au point de raccordement
 
