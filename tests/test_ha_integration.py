@@ -1276,7 +1276,7 @@ async def test_options_chauffe_eau_questionnaire_et_conseil(hass, fake_client):
         "technologie": "resistif", "commande": "permanent", "puissance_w": 2400, "volume_l": 200,
         "consigne_c": 55, "sonde": "sensor.ballon_temp"})
     assert flow["step_id"] == "routage_charge"
-    assert "Ballon électrique" in flow["description_placeholders"]["conseil"]
+    assert "Electric water heater" in flow["description_placeholders"]["conseil"]   # langue du système : anglais
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
         "entite": "switch.ballon", "usage": "chauffe_eau", "type": "resistif", "puissance_w": 2400,
         "priorite": 1, "mode": "surplus", "part_solaire": 100})
@@ -1672,3 +1672,27 @@ async def test_service_deroger_simulation(hass, fake_client):
         await hass.services.async_call(DOMAIN, "deroger", {"charge": "switch.inconnu", "etat": "marche"}, blocking=True)
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(DOMAIN, "deroger", {"charge": "recharge_vehicule", "etat": "marche"}, blocking=True)
+
+
+
+async def test_conseil_du_ballon_dans_la_langue_du_systeme(hass, fake_client):
+    hass.config.language = "fr"
+    hass.states.async_set("switch.ballon", "off")
+    entry = await _entry_with_options(hass)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "scan_interval": 60, "app_key": "", "app_secret": "", "write_enabled": False, "configurer_routage": True})
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"usage": "chauffe_eau"})
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "technologie": "thermodynamique", "commande": "heures_creuses", "puissance_w": 700})
+    assert "Ballon thermodynamique" in flow["description_placeholders"]["conseil"]
+    assert "Câblage :" in flow["description_placeholders"]["conseil"]
+
+
+async def test_motifs_publies_avec_leur_code(hass, fake_client):
+    hass.states.async_set("switch.chauffe_eau", "off")
+    hass.states.async_set("sensor.em", "-2600", {"device_class": "power", "unit_of_measurement": "W"})
+    await _entry_with_options(hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1}, routage=CE_OPTIONS)
+    [ce] = hass.states.get("sensor.ucaness_routage").attributes["charges"]
+    assert ce["motif_code"]["cle"] == "r_surplus_ok" and ce["motif"].startswith("Surplus disponible")
+    assert type(ce["motif"]) is str and ce["prochaine_action_code"] == {"cle": "p_surplus", "params": {}}

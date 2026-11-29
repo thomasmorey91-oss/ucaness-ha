@@ -68,5 +68,15 @@ def test_cles_inutilisees():
     """Une clé du dictionnaire que plus rien n'utilise est à retirer."""
     code = SOURCE.replace(re.search(r"/\* I18N-DEBUT \*/.*?/\* I18N-FIN \*/", SOURCE, re.S).group(0), "")
     inutiles = [k for k in REF if f"'{k}'" not in code and not any(
-        k.startswith(p) and f"'{p}" in code for p in ("borne_", "fiab_", "puissance_", "carte_", "outil_", "anim_", "visite_"))]
+        k.startswith(p) and f"'{p}" in code for p in ("borne_", "fiab_", "puissance_", "carte_", "outil_", "anim_", "visite_"))
+        and not k.startswith("t_")]   # t_… : textes de l'intégration, traduits par ucTexte (test suivant)
     assert inutiles == []
+
+
+def test_textes_de_l_integration_identiques_au_catalogue():
+    """Les clés t_… sont la copie exacte de custom_components/ucaness/donnees/textes.json."""
+    racine = pathlib.Path(__file__).resolve().parents[2]
+    cat = json.loads((racine / "custom_components" / "ucaness" / "donnees" / "textes.json").read_text(encoding="utf-8"))
+    for langue, textes in cat.items():
+        copie = {k[2:]: v for k, v in BLOC[langue].items() if k.startswith("t_")}
+        assert copie == textes, f"recopier donnees/textes.json dans UC_I18N ({langue})"

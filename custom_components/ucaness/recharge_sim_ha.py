@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 from . import journal, recharge_sim, recommandation, reglages, vehicule_ha
 from .const import CONF_DEVICE_CODE, DOMAIN
 from .coordinator import UcanessConfigEntry
+from .textes import code as code_texte, simple, t
 from .recharge_ha import branche as branche_vehicule, profil as profil_recharge
 
 INTERVALLE = timedelta(seconds=30)
@@ -125,9 +126,9 @@ class RechargeSimulee:
         self.decision = d
         if d.changement:
             self.journal.ecrire(journal.Decision(
-                maintenant, self.entry.data[CONF_DEVICE_CODE], EQUIPEMENT, journal.SIMULATION, d.motif,
+                maintenant, self.entry.data[CONF_DEVICE_CODE], EQUIPEMENT, journal.SIMULATION, simple(d.motif),
                 {"puissance_w": round(d.puissance_w), "intensite_a": d.intensite_a},
-                details={"contrainte": d.contrainte, "strategie": self.strategie, "declencheur": declencheur,
+                details={"contrainte": d.contrainte, "motif_code": code_texte(d.motif), "strategie": self.strategie, "declencheur": declencheur,
                          "reseau_w": None if m.reseau_w is None else round(m.reseau_w),
                          "reseau_simule_w": None if reseau_w is None else round(reseau_w)},
             ))
@@ -143,17 +144,18 @@ class RechargeSimulee:
             recharge_sim.deroger(self.etat, recharger, heures, time.time())
         self.decider("derogation")
 
-    def _prochaine_action(self) -> str | None:
+    def _prochaine_action(self):
         local = dt_util.now()
         if self.etat.derogation is not None and self.etat.derogation_jusqu_a:
             fin = dt_util.as_local(dt_util.utc_from_timestamp(self.etat.derogation_jusqu_a)).strftime("%H:%M")
-            return f"Fin de la dérogation à {fin}, retour à la stratégie"
+            return t("vp_fin_derogation", fin=fin)
         depart = recharge_sim.prochain_depart(local, self.profil.depart)
         creuses = self._heures_creuses()
         if self.strategie in (recommandation.HEURES_CREUSES, recommandation.SURPLUS_PUIS_CREUSES) and creuses:
-            return f"Heures creuses à {creuses[0]}" + (f", départ à {depart:%H:%M}" if depart else "")
+            return (t("vp_creuses_depart", heure=creuses[0], depart=f"{depart:%H:%M}") if depart
+                    else t("vp_creuses", heure=creuses[0]))
         if depart:
-            return f"Départ prévu à {depart:%H:%M}"
+            return t("vp_depart", depart=f"{depart:%H:%M}")
         return None
 
     def _donnees(self) -> dict[str, Any]:
@@ -173,17 +175,20 @@ class RechargeSimulee:
             "source_branche": "entite" if self.profil.branche else "puissance",
             "en_charge_simule": bool(d and d.en_charge),
             "intensite_a": d.intensite_a if d else None,
-            "motif": d.motif if d else None,
+            "motif": simple(d.motif) if d else None,
+            "motif_code": code_texte(d.motif) if d else None,
             "contrainte": d.contrainte if d else None,
             "derogation": None if self.etat.derogation is None else ("recharge" if self.etat.derogation else "arret"),
             "derogation_fin": None if self.etat.derogation_jusqu_a is None
             else dt_util.utc_from_timestamp(self.etat.derogation_jusqu_a).isoformat(timespec="seconds"),
-            "prochaine_action": self._prochaine_action(),
+            "prochaine_action": simple(pa := self._prochaine_action()),
+            "prochaine_action_code": code_texte(pa),
             "jours_de_simulation": round((maintenant - depuis) / 86400, 1),
             "simulation_suffisante": maintenant - depuis >= JOURS_SIMULATION * 86400,
             "journal": [
                 {"heure": dt_util.utc_from_timestamp(j.horodatage).isoformat(timespec="seconds"),
-                 "puissance_w": j.consigne.get("puissance_w"), "motif": j.motif}
+                 "puissance_w": j.consigne.get("puissance_w"), "motif": j.motif,
+                 "motif_code": (j.details or {}).get("motif_code")}
                 for j in self.journal.lire()[-20:]
             ],
         }

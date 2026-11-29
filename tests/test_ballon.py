@@ -9,14 +9,21 @@ from datetime import datetime, timedelta
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "ucaness"
 
 
+import types
+_pkg = types.ModuleType("ucbl")
+_pkg.__path__ = [str(ROOT)]
+sys.modules["ucbl"] = _pkg
+
+
 def _charger(nom):
-    spec = importlib.util.spec_from_file_location(f"ucaness_{nom}", ROOT / f"{nom}.py")
+    spec = importlib.util.spec_from_file_location(f"ucbl.{nom}", ROOT / f"{nom}.py")
     m = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = m
     spec.loader.exec_module(m)
     return m
 
 
+T = _charger("textes")
 B = _charger("ballon")
 E = _charger("eau_chaude")
 

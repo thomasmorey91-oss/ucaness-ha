@@ -16,6 +16,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .textes import rendre, t
+
 RESISTIF = "resistif"
 THERMODYNAMIQUE = "thermodynamique"
 INCONNU = "inconnu"
@@ -49,14 +51,14 @@ class Conseil:
     plus_loin: list[str] = field(default_factory=list)
     manquants: list[str] = field(default_factory=list)
 
-    def texte(self) -> str:
-        """Conseil en clair (Markdown), affiché dans le formulaire de la charge."""
-        blocs = [f"**{self.titre}**"]
-        for titre, lignes in (("Matériel", self.materiel), ("Câblage", self.cablage),
-                              ("Réglages", self.reglages), ("À faire valider", self.a_valider), ("Pour aller plus loin", self.plus_loin),
-                              ("À compléter", self.manquants)):
+    def texte(self, lang: str = "fr") -> str:
+        """Conseil en clair (Markdown), dans la langue demandée, affiché dans le formulaire de la charge."""
+        blocs = [f"**{rendre(self.titre, lang)}**"]
+        for cle, lignes in (("b_section_materiel", self.materiel), ("b_section_cablage", self.cablage),
+                            ("b_section_reglages", self.reglages), ("b_section_valider", self.a_valider),
+                            ("b_section_plus_loin", self.plus_loin), ("b_section_completer", self.manquants)):
             if lignes:
-                blocs.append(f"{titre} :\n" + "\n".join(f"- {l}" for l in lignes))
+                blocs.append(f"{rendre(t(cle), lang)} :\n" + "\n".join(f"- {rendre(l, lang)}" for l in lignes))
         return "\n\n".join(blocs)
 
 
@@ -66,83 +68,49 @@ def conseiller(technologie: str, commande: str = INCONNU, puissance_w: float | N
     technologie = technologie if technologie in TECHNOLOGIES else INCONNU
     commande = commande if commande in COMMANDES else INCONNU
     marche_min = MARCHE_MIN_RAPIDE_S if mesure_locale else MARCHE_MIN_LENTE_S
-    commun_valider = [
-        "Câblage par un électricien qualifié, selon la NF C 15-100.",
-        "Ucan reste en simulation 7 jours ; aucun relais n'est commandé avant votre accord.",
-    ]
-    if not mesure_locale:
-        commun_reglage = ("Sans compteur au point de raccordement, Ucan s'appuie sur la pince de la batterie "
-                          f"(lue toutes les 15 s) : marche et arrêt minimaux de {marche_min // 60} min.")
-    else:
-        commun_reglage = f"Compteur local présent : marche et arrêt minimaux de {marche_min // 60} min."
+    commun_valider = [t("b_valider_electricien"), t("b_valider_simulation")]
+    commun_reglage = t("b_reg_local" if mesure_locale else "b_reg_pince", min=int(marche_min // 60))
 
     if technologie == INCONNU:
         return Conseil(
-            INCONNU, "Identifier le ballon avant de le configurer",
-            reglages=["Regardez la plaque signalétique : un fluide frigorigène (R134a, R290, R513A…) ou une "
-                      "puissance de pompe à chaleur indique un ballon thermodynamique ; une seule puissance "
-                      "de résistance (1 500 à 3 000 W) indique un ballon électrique.",
-                      "Revenez ensuite à cette étape avec la technologie."],
-            manquants=["technologie du ballon"],
+            INCONNU, t("b_titre_inconnu"),
+            reglages=[t("b_plaque"), t("b_revenir")],
+            manquants=[t("b_manque_technologie")],
         )
 
-    plus_loin = [
-        "Un capteur d'eau chaude (sonde de température du ballon, ou compteur sur la sortie d'eau chaude) : "
-        "Ucan apprend en 14 jours les heures où le foyer tire de l'eau chaude et ne chauffe en heures "
-        "creuses que ce qui manque pour les besoins à venir, en gardant une réserve de confort.",
-    ]
+    plus_loin = [t("b_plus_loin_capteur")]
 
     if technologie == THERMODYNAMIQUE:
         c = Conseil(
-            THERMODYNAMIQUE, "Ballon thermodynamique : commande par l'entrée photovoltaïque",
+            THERMODYNAMIQUE, t("b_titre_thermo"),
             type_charge="pac", puissance_w=puissance_w or PUISSANCE_DEFAUT_W[THERMODYNAMIQUE],
             marche_min_s=max(marche_min, MARCHE_MIN_LENTE_S),
-            materiel=["Un relais à contact sec (sans tension) pilotable par Home Assistant."],
-            cablage=["Contact sec du relais sur l'entrée photovoltaïque (PV) du ballon, selon sa notice.",
-                     "Ne jamais couper l'alimentation du ballon : le compresseur doit garder sa régulation."],
-            reglages=["Activer le mode PV du ballon (menu installateur) et choisir la consigne de température "
-                      "en mode solaire.",
-                      "Puissance à déclarer : celle de la pompe à chaleur, hors appoint électrique.",
-                      commun_reglage],
+            materiel=[t("b_thermo_materiel")],
+            cablage=[t("b_thermo_cablage_pv"), t("b_thermo_cablage_alim")],
+            reglages=[t("b_thermo_reg_pv"), t("b_thermo_reg_puissance"), commun_reglage],
             plus_loin=plus_loin,
-            a_valider=["Borne PV et consigne solaire : vérifier dans la notice du fabricant ; si la borne est "
-                       "partagée avec le signal heures creuses, l'électricien choisit le raccordement.",
-                       *commun_valider],
+            a_valider=[t("b_thermo_valider_borne"), *commun_valider],
         )
         if puissance_w is None:
-            c.manquants.append("puissance de la pompe à chaleur (plaque signalétique)")
+            c.manquants.append(t("b_manque_puissance_pac"))
         return c
 
     puissance = puissance_w or PUISSANCE_DEFAUT_W[RESISTIF]
     c = Conseil(
-        RESISTIF, "Ballon électrique : relais sur la commande du contacteur",
+        RESISTIF, t("b_titre_resistif"),
         type_charge="resistif", puissance_w=puissance, marche_min_s=marche_min,
         objectif_h=round(BESOIN_KWH_J[RESISTIF] * 1000 / puissance, 1), plus_loin=plus_loin,
-        materiel=["Un relais à contact sec pilotable par Home Assistant, sur la bobine du contacteur.",
-                  "Facultatif : une mesure de la puissance du ballon (module avec mesure ou pince). Ucan voit "
-                  "alors quand le thermostat a coupé et donne le surplus aux charges suivantes."],
-        reglages=[commun_reglage,
-                  "Part solaire 100 % : le ballon ne démarre que si le surplus couvre toute sa puissance. "
-                  "Une part plus basse le fait démarrer plus tôt, en prenant le reste au réseau."],
-        a_valider=["Contacteur dimensionné pour la puissance du ballon : le relais ne porte jamais la puissance "
-                   "lui-même.",
-                   "Hygiène de l'eau : un ballon électrique doit monter régulièrement à 55-60 °C ; vérifier le "
-                   "réglage de son thermostat.",
-                   *commun_valider],
+        materiel=[t("b_res_materiel_relais"), t("b_res_materiel_mesure")],
+        reglages=[commun_reglage, t("b_res_reg_part")],
+        a_valider=[t("b_res_valider_contacteur"), t("b_res_valider_hygiene"), *commun_valider],
     )
     if commande == HEURES_CREUSES:
-        c.cablage = ["Relais EN PARALLÈLE du contact heures creuses sur la bobine du contacteur jour/nuit.",
-                     "Relais ouvert : le ballon chauffe la nuit comme aujourd'hui (c'est l'état pendant la "
-                     "simulation). Relais fermé : il chauffe aussi en journée sur le surplus.",
-                     "Le contacteur reste sur « Auto » ; la nuit reste le secours si le soleil n'a pas suffi."]
+        c.cablage = [t("b_hc_parallele"), t("b_hc_ouvert"), t("b_hc_auto")]
     else:
         c.complement = True
-        c.cablage = ["Relais en série sur la bobine d'un contacteur de puissance qui alimente le ballon.",
-                     "Pendant la simulation, laisser le relais fermé : le ballon reste alimenté comme aujourd'hui.",
-                     "Ucan rallume le ballon en heures creuses si le surplus de la journée n'a pas donné "
-                     f"{c.objectif_h:g} h de chauffe."]
+        c.cablage = [t("b_perm_serie"), t("b_perm_simulation"), t("b_perm_complement", h=c.objectif_h)]
         if commande == INCONNU:
-            c.manquants.append("commande actuelle (contacteur heures creuses ou alimentation permanente)")
+            c.manquants.append(t("b_manque_commande"))
     if puissance_w is None:
-        c.manquants.append("puissance de la résistance (plaque signalétique)")
+        c.manquants.append(t("b_manque_puissance_resistance"))
     return c

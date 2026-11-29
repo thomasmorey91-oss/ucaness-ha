@@ -10,10 +10,16 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("ucaness_routage", ROOT / "custom_components" / "ucaness" / "routage.py")
-R = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = R
-spec.loader.exec_module(R)
+import types
+_pkg = types.ModuleType("ucrt")
+_pkg.__path__ = [str(ROOT / "custom_components" / "ucaness")]
+sys.modules["ucrt"] = _pkg
+for _nom in ("textes", "routage"):
+    spec = importlib.util.spec_from_file_location(f"ucrt.{_nom}", ROOT / "custom_components" / "ucaness" / f"{_nom}.py")
+    _m = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = _m
+    spec.loader.exec_module(_m)
+R = sys.modules["ucrt.routage"]
 
 PARIS = timezone(timedelta(hours=1))
 MIDI = datetime(2026, 11, 30, 12, 0, tzinfo=PARIS)

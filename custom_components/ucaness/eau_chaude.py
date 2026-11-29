@@ -20,6 +20,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Iterable, Mapping
 
+from .textes import Texte, t
+
 JOURS_MINIMUM = 14
 EAU_FROIDE_C = 12.0
 WH_PAR_L_K = 1.163
@@ -117,7 +119,7 @@ class Plan:
     besoin_kwh: float
     disponible_kwh: float
     reserve_kwh: float
-    motif: str
+    motif: Texte
 
     @property
     def complement(self) -> bool:
@@ -134,10 +136,10 @@ def planifier(prof: Profil, disponible_kwh: float, capacite_kwh: float, heure: i
     besoin = prof.besoin(heure, fenetre_solaire)
     ecart = besoin + reserve - disponible_kwh
     complement = max(0.0, min(ecart, capacite_kwh - disponible_kwh))
+    valeurs = {"dispo": round(disponible_kwh, 1), "fenetre": fenetre_solaire, "besoin": round(besoin, 1),
+               "reserve": round(reserve, 1)}
     if complement <= 0.05:
-        motif = (f"Eau chaude disponible {disponible_kwh:.1f} kWh, besoins jusqu'à {fenetre_solaire} h "
-                 f"{besoin:.1f} kWh + réserve {reserve:.1f} kWh : pas de complément")
+        motif = t("e_pas_de_complement", **valeurs)
     else:
-        motif = (f"Complément de {complement:.1f} kWh : disponible {disponible_kwh:.1f} kWh, besoins jusqu'à "
-                 f"{fenetre_solaire} h {besoin:.1f} kWh + réserve {reserve:.1f} kWh")
+        motif = t("e_complement", complement=round(complement, 1), **valeurs)
     return Plan(round(complement, 2), round(besoin, 2), round(disponible_kwh, 2), round(reserve, 2), motif)

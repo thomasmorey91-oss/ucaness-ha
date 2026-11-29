@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "ucan
 pkg = types.ModuleType("ucsim")
 pkg.__path__ = [str(ROOT)]
 sys.modules["ucsim"] = pkg
-for nom in ("recharge", "recommandation", "routage", "recharge_sim"):
+for nom in ("textes", "recharge", "recommandation", "routage", "recharge_sim"):
     spec = importlib.util.spec_from_file_location(f"ucsim.{nom}", ROOT / f"{nom}.py")
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
