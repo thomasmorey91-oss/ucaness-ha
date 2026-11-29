@@ -2,6 +2,11 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `recharge-exclure-ucan`)
+
+### Intégration 0.14.2
+- Repérage des équipements de recharge : les entités d'Ucan (batterie UHome comprise) sont exclues ; la batterie n'apparaît plus comme une prise de recharge possible.
+
 ## 29/11/2026 (branche `recharge-vehicule-branche`)
 
 ### Intégration 0.14.1 : véhicule branché

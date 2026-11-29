@@ -1599,3 +1599,16 @@ async def test_recharge_simulee_lit_l_entite_branche(hass, fake_client):
     await hass.async_block_till_done()
     etat = hass.states.get("sensor.ucan_recharge_simulee")
     assert etat.attributes["branche"] is True and etat.state == str(13 * 230)
+
+
+async def test_reperage_recharge_exclut_les_entites_d_ucan(hass, fake_client):
+    from homeassistant.helpers import device_registry as dr
+    from custom_components.ucaness import recharge_ha
+    entry = await _entry_with_options(hass)
+    appareil = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, "faux")}, name="UHome charge")
+    registre = er.async_get(hass)
+    for dom, uid, attrs in (("switch", "charge_auto", {}),
+                            ("sensor", "puissance_charge", {"unit_of_measurement": "W", "device_class": "power"})):
+        e = registre.async_get_or_create(dom, DOMAIN, uid, device_id=appareil.id, suggested_object_id=f"uhome_{uid}")
+        hass.states.async_set(e.entity_id, "0", attrs)
+    assert recharge_ha.reperer(hass) == []
