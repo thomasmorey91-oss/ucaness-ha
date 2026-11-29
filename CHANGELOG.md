@@ -2,6 +2,13 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `carte-commandes-titre`)
+
+### Cartes 0.16.0 et intégration 0.16.1 : ce qu'Ucan peut piloter
+- `custom:ucaness-commandes-card` : option `show_title: false` pour la placer dans un `ucaness-panel-card` qui a déjà son titre (la mention « Simulation » reste affichée).
+- Sous les appareils pilotés, « Ce qu'Ucan peut piloter » : toutes les fonctions de commande (recharge de nuit, chauffe-eau, piscine, PAC, véhicule, limite par phase, mode alerte), « Activé » ou « Non activé » avec ce qui manque, et le lien « Activer dans les options d'Ucan » (page de l'intégration). Option `catalogue: false` pour la masquer.
+- `sensor.ucaness_fonctions` : attributs `commande` et `il_manque` (ce qui manque, en clair) par fonction ; `sensor.ucaness_routage` : `usage` par charge.
+
 ## 29/11/2026 (branche `lot-4-commandes`)
 
 ### Intégration 0.16.0 et cartes 0.15.0 : carte « Commandes » et dérogations (lot 4)

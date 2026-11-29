@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.15.0';
+const UC_VERSION = '0.16.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -355,7 +355,12 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_heures": "{n} h",
   "cmd_reste": "{h} h {m} min",
   "cmd_prochaine": "Ensuite : {action}",
-  "cmd_erreur": "Action refusée : {message}"
+  "cmd_erreur": "Action refusée : {message}",
+  "cmd_capacites": "Ce qu'Ucan peut piloter",
+  "cmd_active": "Activé",
+  "cmd_non_active": "Non activé",
+  "cmd_il_manque": "Il manque : {liste}",
+  "cmd_activer": "Activer dans les options d'Ucan"
  },
  "en": {
   "meteo": "Weather: {etat}",
@@ -637,7 +642,12 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_heures": "{n} h",
   "cmd_reste": "{h} h {m} min",
   "cmd_prochaine": "Next: {action}",
-  "cmd_erreur": "Action refused: {message}"
+  "cmd_erreur": "Action refused: {message}",
+  "cmd_capacites": "What Ucan can control",
+  "cmd_active": "Enabled",
+  "cmd_non_active": "Not enabled",
+  "cmd_il_manque": "Missing: {liste}",
+  "cmd_activer": "Enable in Ucan's options"
  },
  "zh-Hans": {
   "meteo": "天气：{etat}",
@@ -919,7 +929,12 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_heures": "{n} 小时",
   "cmd_reste": "{h} 小时 {m} 分",
   "cmd_prochaine": "接下来：{action}",
-  "cmd_erreur": "操作被拒绝：{message}"
+  "cmd_erreur": "操作被拒绝：{message}",
+  "cmd_capacites": "Ucan 可以控制的设备",
+  "cmd_active": "已启用",
+  "cmd_non_active": "未启用",
+  "cmd_il_manque": "缺少：{liste}",
+  "cmd_activer": "在 Ucan 选项中启用"
  },
  "de": {
   "meteo": "Wetter: {etat}",
@@ -1201,7 +1216,12 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_heures": "{n} h",
   "cmd_reste": "{h} h {m} min",
   "cmd_prochaine": "Danach: {action}",
-  "cmd_erreur": "Aktion abgelehnt: {message}"
+  "cmd_erreur": "Aktion abgelehnt: {message}",
+  "cmd_capacites": "Was Ucan steuern kann",
+  "cmd_active": "Aktiviert",
+  "cmd_non_active": "Nicht aktiviert",
+  "cmd_il_manque": "Es fehlt: {liste}",
+  "cmd_activer": "In den Ucan-Optionen aktivieren"
  },
  "it": {
   "meteo": "Meteo: {etat}",
@@ -1483,7 +1503,12 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_heures": "{n} h",
   "cmd_reste": "{h} h {m} min",
   "cmd_prochaine": "Poi: {action}",
-  "cmd_erreur": "Azione rifiutata: {message}"
+  "cmd_erreur": "Azione rifiutata: {message}",
+  "cmd_capacites": "Cosa può pilotare Ucan",
+  "cmd_active": "Attivato",
+  "cmd_non_active": "Non attivato",
+  "cmd_il_manque": "Manca: {liste}",
+  "cmd_activer": "Attiva nelle opzioni di Ucan"
  },
  "es": {
   "meteo": "Tiempo: {etat}",
@@ -1765,7 +1790,12 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_heures": "{n} h",
   "cmd_reste": "{h} h {m} min",
   "cmd_prochaine": "Después: {action}",
-  "cmd_erreur": "Acción rechazada: {message}"
+  "cmd_erreur": "Acción rechazada: {message}",
+  "cmd_capacites": "Lo que Ucan puede controlar",
+  "cmd_active": "Activado",
+  "cmd_non_active": "No activado",
+  "cmd_il_manque": "Falta: {liste}",
+  "cmd_activer": "Activar en las opciones de Ucan"
  },
  "pt": {
   "meteo": "Meteorologia: {etat}",
@@ -2047,7 +2077,12 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_heures": "{n} h",
   "cmd_reste": "{h} h {m} min",
   "cmd_prochaine": "Depois: {action}",
-  "cmd_erreur": "Ação recusada: {message}"
+  "cmd_erreur": "Ação recusada: {message}",
+  "cmd_capacites": "O que a Ucan pode controlar",
+  "cmd_active": "Ativado",
+  "cmd_non_active": "Não ativado",
+  "cmd_il_manque": "Falta: {liste}",
+  "cmd_activer": "Ativar nas opções da Ucan"
  }
 }/* I18N-FIN */;
 let UC_LANG_VUE = null;   // dernière langue vue, pour les appels sans hass (configuration, sélecteur de cartes)
@@ -6360,11 +6395,17 @@ class UcanessAppareilsCard extends HTMLElement {
 if (!customElements.get('ll-strategy-view-ucaness-appareils')) customElements.define('ll-strategy-view-ucaness-appareils', UcanessAppareilsStrategy);
 
 /* custom:ucaness-commandes-card : les appareils pilotés par Ucan (routage du surplus et recharge du véhicule).
- *   routage: sensor.ucaness_routage (par défaut), recharge: sensor.ucan_recharge_simulee (par défaut), title: …
+ *   routage: sensor.ucaness_routage (par défaut), recharge: sensor.ucan_recharge_simulee (par défaut), title: …,
+ *   show_title: false (titre masqué, par exemple dans un ucaness-panel-card qui a déjà le sien),
+ *   fonctions: sensor.ucaness_fonctions (par défaut), catalogue: false (masque la liste de ce qu'Ucan peut piloter).
+ *   Sous les appareils pilotés : tout ce qu'Ucan sait piloter, « Activé » ou « Non activé » avec ce qui manque, et un
+ *   lien vers les options de l'intégration pour l'activer.
  *   Par appareil : état, puissance, priorité, mode, motif de la décision, prochaine action ; dérogation de 2, 4 ou
  *   10 h (marche ou arrêt imposés) avec compte à rebours, et « Reprendre le mode ». Service ucaness.deroger.
  *   Tant que le pilotage est en simulation, la carte le dit : rien n'est commandé. */
 const UC_CMD_MODES = { surplus: 'cmd_mode_surplus', programme: 'cmd_mode_programme', manuel: 'cmd_mode_manuel', arret: 'cmd_mode_arret' };
+const UC_CMD_FONCTIONS = ['pilotage_nuit', 'chauffe_eau', 'piscine', 'pac', 'recharge_ve', 'limite_phase', 'mode_alerte'];
+const UC_CMD_OPTIONS = '/config/integrations/integration/ucaness';
 
 function ucReste(hass, fin, maintenant) {
   const s = Math.max(0, (Date.parse(fin) - (maintenant || Date.now())) / 1000);
@@ -6388,7 +6429,16 @@ function ucCommandes(hass, c) {
       derogation: a.derogation === 'recharge' ? 'marche' : a.derogation === 'arret' ? 'arret' : null, fin: a.derogation_fin, vehicule: true });
   }
   lignes.sort((x, y) => (x.priorite || 9) - (y.priorite || 9));
-  return { lignes, simulation };
+  // Tout ce qu'Ucan sait piloter (sensor.ucaness_fonctions) : ce qui n'a pas de ligne ci-dessus est listé avec son
+  // statut, pour montrer à l'utilisateur ce que le système peut faire pour lui.
+  const fo = hass && hass.states[c.fonctions || 'sensor.ucaness_fonctions'];
+  const usages = new Set(((rt && rt.attributes.charges) || []).map((ch) => ch.usage).filter(Boolean));
+  const presents = new Set(lignes.map((l) => l.id));
+  const dejaLa = (f) => (f.cle === 'recharge_ve' && presents.has('recharge_vehicule')) || usages.has(f.cle);
+  const capacites = c.catalogue === false ? [] : ((fo && fo.attributes.fonctions) || [])
+    .filter((f) => (f.commande === undefined ? UC_CMD_FONCTIONS.includes(f.cle) : f.commande) && !dejaLa(f))
+    .map((f) => ({ cle: f.cle, titre: f.titre, active: f.statut === 'active', manque: f.il_manque || [] }));
+  return { lignes, simulation, capacites };
 }
 
 class UcanessCommandesCard extends HTMLElement {
@@ -6431,7 +6481,7 @@ class UcanessCommandesCard extends HTMLElement {
     if (!this.shadowRoot || !this._config) return;
     const h = this._hass;
     const c = this._config;
-    const { lignes, simulation } = ucCommandes(h, c);
+    const { lignes, simulation, capacites } = ucCommandes(h, c);
     const watts = (w) => `${ucNombre(h, w || 0, 0)} W`;
     const ligne = (l) => {
       const duree = this._duree[l.id] || 2;
@@ -6475,14 +6525,28 @@ class UcanessCommandesCard extends HTMLElement {
         button:focus-visible { outline: 2px solid var(--primary-color, #00D1D6); outline-offset: 2px; }
         .er { margin-top: 8px; color: #E5484D; font-size: 14px; }
         .vi { color: var(--uc-muted); font-size: 14px; }
+        .ca { margin: 14px 0 8px; font: 700 16px var(--uc-font); color: var(--uc-value); }
+        .cp .li { padding: 6px 10px; }
+        .st { font-size: 13px; color: #F5C542; white-space: nowrap; }
+        .st.on { color: #2ECC71; }
+        .lk { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0 14px; border-radius: 8px;
+          border: 1px solid #00D1D6; background: rgba(0, 209, 214, .14); color: var(--uc-text); text-decoration: none; font-size: 15px; }
+        .lk:focus-visible { outline: 2px solid var(--primary-color, #00D1D6); outline-offset: 2px; }
       </style>
-      <div class="ti"><h2>${esc(c.title || ucT(h, 'commandes_titre'))}</h2>${simulation ? `<span class="sim">${esc(ucT(h, 'commandes_simulation'))}</span>` : ''}</div>
-      ${lignes.length ? `<ul>${lignes.map(ligne).join('')}</ul>` : `<p class="vi">${esc(ucT(h, 'commandes_vide'))}</p>`}
+      ${c.show_title === false && !simulation ? '' : `<div class="ti">${c.show_title === false ? '<span></span>' : `<h2>${esc(c.title || ucT(h, 'commandes_titre'))}</h2>`}${simulation ? `<span class="sim">${esc(ucT(h, 'commandes_simulation'))}</span>` : ''}</div>`}
+      ${lignes.length ? `<ul>${lignes.map(ligne).join('')}</ul>` : (capacites.length ? '' : `<p class="vi">${esc(ucT(h, 'commandes_vide'))}</p>`)}
+      ${capacites.length ? `<h3 class="ca">${esc(ucT(h, 'cmd_capacites'))}</h3><ul class="cp">${capacites.map((f) => `<li class="li">
+          <div class="hd"><span class="pt${f.active ? ' m' : ''}" aria-hidden="true"></span><span class="nm">${esc(f.titre)}</span>
+            <span class="st${f.active ? ' on' : ''}">${esc(ucT(h, f.active ? 'cmd_active' : 'cmd_non_active'))}</span></div>
+          ${!f.active && f.manque.length ? `<div class="pr">${esc(ucT(h, 'cmd_il_manque', { liste: f.manque.join(', ') }))}</div>` : ''}</li>`).join('')}</ul>
+        <a class="lk" href="${UC_CMD_OPTIONS}">${esc(ucT(h, 'cmd_activer'))}</a>` : ''}
       ${this._erreur ? `<p class="er" role="alert">${esc(this._erreur)}</p>` : ''}`;
     this.shadowRoot.querySelectorAll('.ch').forEach((el) => el.addEventListener('click', () => {
       this._duree[el.dataset.id] = Number(el.dataset.duree);
       this._render();
     }));
+    const lien = this.shadowRoot.querySelector('.lk');
+    if (lien) lien.addEventListener('click', (ev) => { ev.preventDefault(); ucNavigate(UC_CMD_OPTIONS); });
     this.shadowRoot.querySelectorAll('.bt').forEach((el) => el.addEventListener('click', () => {
       this._deroger(el.dataset.id, el.dataset.etat, this._duree[el.dataset.id] || 2);
     }));

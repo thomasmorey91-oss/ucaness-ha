@@ -303,7 +303,8 @@ class RoutageSimule:
             "mode": "simulation",
             "charges": [
                 {
-                    "id": c.id, "nom": c.nom, "priorite": c.priorite, "mode": c.mode, "puissance_w": c.puissance_w,
+                    "id": c.id, "nom": c.nom, "usage": self._brut(c.id).get("usage"), "priorite": c.priorite,
+                    "mode": c.mode, "puissance_w": c.puissance_w,
                     "en_marche_simule": self.etats.get(c.id, routage.EtatCharge()).allumee,
                     "motif": par_charge[c.id].motif if c.id in par_charge else None,
                     "contrainte": par_charge[c.id].contrainte if c.id in par_charge else None,

@@ -74,3 +74,56 @@ def test_carte_commandes_vide(pg):
         return t;
     }""")
     assert "Aucun appareil piloté" in txt
+
+
+def test_carte_commandes_sans_titre(pg):
+    got = pg.evaluate("""async (etats) => {
+        await import('/www/ucaness/ucaness-cards.js');
+        const el = document.createElement('ucaness-commandes-card');
+        el.setConfig({ show_title: false });
+        el.hass = { states: etats, language: 'fr', locale: { language: 'fr' } };
+        document.body.appendChild(el);
+        const r = { h2: !!el.shadowRoot.querySelector('h2'), sim: !!el.shadowRoot.querySelector('.sim') };
+        el.remove();
+        return r;
+    }""", ETATS)
+    assert got == {"h2": False, "sim": True}
+
+
+def test_ce_qu_ucan_peut_piloter(pg):
+    etats = {
+        **ETATS,
+        "sensor.ucaness_routage": {"state": "1", "attributes": {"mode": "simulation", "charges": [
+            {**ETATS["sensor.ucaness_routage"]["attributes"]["charges"][0], "usage": "chauffe_eau"}]}},
+        "sensor.ucaness_fonctions": {"state": "2", "attributes": {"fonctions": [
+            {"cle": "suivi", "titre": "Suivi de la batterie", "statut": "active", "commande": False, "il_manque": []},
+            {"cle": "pilotage_nuit", "titre": "Recharge de nuit", "statut": "active", "commande": True, "il_manque": []},
+            {"cle": "chauffe_eau", "titre": "Chauffe-eau sur surplus", "statut": "detectee", "commande": True, "il_manque": []},
+            {"cle": "piscine", "titre": "Piscine sur surplus", "statut": "en_attente", "commande": True,
+             "il_manque": ["un relais sur la pompe de piscine"]},
+            {"cle": "recharge_ve", "titre": "Recharge du véhicule sur surplus", "statut": "en_attente", "commande": True,
+             "il_manque": ["une borne"]}]}},
+    }
+    got = pg.evaluate("""async (etats) => {
+        await import('/www/ucaness/ucaness-cards.js');
+        const el = document.createElement('ucaness-commandes-card');
+        el.setConfig({});
+        el.hass = { states: etats, language: 'fr', locale: { language: 'fr' } };
+        document.body.appendChild(el);
+        const r = el.shadowRoot;
+        let vers = null;
+        const orig = history.pushState.bind(history);
+        history.pushState = (a, b, url) => { vers = url; };
+        r.querySelector('.lk').click();
+        history.pushState = orig;
+        const out = { titres: [...r.querySelectorAll('.cp .nm')].map((x) => x.textContent),
+                      statuts: [...r.querySelectorAll('.cp .st')].map((x) => x.textContent),
+                      manque: r.querySelector('.cp .pr').textContent, lien: r.querySelector('.lk').textContent, vers };
+        el.remove();
+        return out;
+    }""", etats)
+    # le chauffe-eau déclaré a sa ligne de commande : il n'est pas répété ; le véhicule non plus (ligne présente)
+    assert got["titres"] == ["Recharge de nuit", "Piscine sur surplus"]
+    assert got["statuts"] == ["Activé", "Non activé"]
+    assert got["manque"] == "Il manque : un relais sur la pompe de piscine"
+    assert got["lien"] == "Activer dans les options d'Ucan" and got["vers"] == "/config/integrations/integration/ucaness"
