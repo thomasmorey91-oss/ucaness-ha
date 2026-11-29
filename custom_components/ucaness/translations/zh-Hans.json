@@ -463,6 +463,28 @@
           "description": "要使用的 UCANESS 条目（只有一台设备时可选）。"
         }
       }
+    },
+    "deroger": {
+      "name": "临时干预负载（模拟）",
+      "description": "在 2、4 或 10 小时内强制开启或关闭某负载（或车辆充电：负载“recharge_vehicule”），之后恢复其模式。“取消”可撤销。模拟：不会实际控制任何设备。",
+      "fields": {
+        "config_entry_id": {
+          "name": "设备",
+          "description": "要使用的 UCANESS 条目（只有一台设备时可选）。"
+        },
+        "charge": {
+          "name": "负载",
+          "description": "负载的控制实体，或 recharge_vehicule。"
+        },
+        "etat": {
+          "name": "强制状态",
+          "description": "开启、关闭或取消干预。"
+        },
+        "heures": {
+          "name": "时长（小时）",
+          "description": "2、4 或 10 小时。"
+        }
+      }
     }
   },
   "selector": {
@@ -569,6 +591,13 @@
         "heures_creuses": "谷电接触器（夜间加热）",
         "permanent": "持续供电",
         "inconnu": "不确定"
+      }
+    },
+    "etat_derogation": {
+      "options": {
+        "marche": "开启",
+        "arret": "关闭",
+        "lever": "取消干预"
       }
     }
   },
@@ -1025,6 +1054,9 @@
     },
     "fonction_inconnue": {
       "message": "未知功能：{fonction}。"
+    },
+    "charge_inconnue": {
+      "message": "未知负载：{charge}。请在 Ucan 选项中声明。"
     }
   }
 }

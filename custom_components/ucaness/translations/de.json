@@ -463,6 +463,28 @@
           "description": "Zu verwendender UCANESS-Eintrag (optional bei nur einem Gerät)."
         }
       }
+    },
+    "deroger": {
+      "name": "Last übersteuern (Simulation)",
+      "description": "Erzwingt Ein oder Aus einer Last (oder der Fahrzeugladung: Last „recharge_vehicule“) für 2, 4 oder 10 h; danach gilt wieder ihr Modus. „Aufheben“ bricht ab. Simulation: nichts wird geschaltet.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Gerät",
+          "description": "Zu verwendender UCANESS-Eintrag (optional bei nur einem Gerät)."
+        },
+        "charge": {
+          "name": "Last",
+          "description": "Schaltentität der Last oder recharge_vehicule."
+        },
+        "etat": {
+          "name": "Erzwungener Zustand",
+          "description": "Ein, Aus oder Übersteuerung aufheben."
+        },
+        "heures": {
+          "name": "Dauer (h)",
+          "description": "2, 4 oder 10 Stunden."
+        }
+      }
     }
   },
   "selector": {
@@ -569,6 +591,13 @@
         "heures_creuses": "Nachtstrom-Schütz (heizt nachts)",
         "permanent": "Dauerhaft versorgt",
         "inconnu": "Weiß ich nicht"
+      }
+    },
+    "etat_derogation": {
+      "options": {
+        "marche": "Ein",
+        "arret": "Aus",
+        "lever": "Übersteuerung aufheben"
       }
     }
   },
@@ -1025,6 +1054,9 @@
     },
     "fonction_inconnue": {
       "message": "Unbekannte Funktion: {fonction}."
+    },
+    "charge_inconnue": {
+      "message": "Unbekannte Last: {charge}. Bitte in den Ucan-Optionen anlegen."
     }
   }
 }

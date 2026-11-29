@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.14.1';
+const UC_VERSION = '0.15.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -330,7 +330,32 @@ const UC_I18N = /* I18N-DEBUT */{
   "visite_maison": "La maison : ce qu'elle consomme en ce moment.",
   "visite_borne": "La borne : la recharge de la voiture.",
   "visite_suivant": "Suivant",
-  "visite_fin": "Terminer"
+  "visite_fin": "Terminer",
+  "carte_commandes_nom": "UCANESS commandes",
+  "carte_commandes_desc": "Appareils pilotés : état, priorité, mode, motif, prochaine action et dérogations de 2, 4 ou 10 h.",
+  "commandes_titre": "Commandes",
+  "commandes_simulation": "Simulation : rien n'est commandé",
+  "commandes_vide": "Aucun appareil piloté. Déclarez-en un dans les options d'Ucan.",
+  "cmd_marche": "En marche",
+  "cmd_arret": "À l'arrêt",
+  "cmd_priorite": "Priorité {n}",
+  "cmd_mode_surplus": "Surplus",
+  "cmd_mode_programme": "Programmé",
+  "cmd_mode_manuel": "Manuel",
+  "cmd_mode_arret": "Arrêt",
+  "cmd_vehicule": "Véhicule",
+  "cmd_derogation_marche": "Marche imposée · reste {reste}",
+  "cmd_derogation_arret": "Arrêt imposé · reste {reste}",
+  "cmd_lever": "Reprendre le mode",
+  "cmd_forcer_marche": "Forcer la marche",
+  "cmd_forcer_arret": "Forcer l'arrêt",
+  "cmd_recharger": "Recharger maintenant",
+  "cmd_suspendre": "Suspendre la recharge",
+  "cmd_duree": "Durée",
+  "cmd_heures": "{n} h",
+  "cmd_reste": "{h} h {m} min",
+  "cmd_prochaine": "Ensuite : {action}",
+  "cmd_erreur": "Action refusée : {message}"
  },
  "en": {
   "meteo": "Weather: {etat}",
@@ -587,7 +612,32 @@ const UC_I18N = /* I18N-DEBUT */{
   "visite_maison": "The home: what it uses right now.",
   "visite_borne": "The charger: the car's charging.",
   "visite_suivant": "Next",
-  "visite_fin": "Finish"
+  "visite_fin": "Finish",
+  "carte_commandes_nom": "UCANESS controls",
+  "carte_commandes_desc": "Controlled appliances: state, priority, mode, reason, next action and 2, 4 or 10 h overrides.",
+  "commandes_titre": "Controls",
+  "commandes_simulation": "Simulation: nothing is commanded",
+  "commandes_vide": "No controlled appliance. Declare one in Ucan's options.",
+  "cmd_marche": "On",
+  "cmd_arret": "Off",
+  "cmd_priorite": "Priority {n}",
+  "cmd_mode_surplus": "Surplus",
+  "cmd_mode_programme": "Scheduled",
+  "cmd_mode_manuel": "Manual",
+  "cmd_mode_arret": "Off",
+  "cmd_vehicule": "Vehicle",
+  "cmd_derogation_marche": "Forced on · {reste} left",
+  "cmd_derogation_arret": "Forced off · {reste} left",
+  "cmd_lever": "Resume mode",
+  "cmd_forcer_marche": "Force on",
+  "cmd_forcer_arret": "Force off",
+  "cmd_recharger": "Charge now",
+  "cmd_suspendre": "Pause charging",
+  "cmd_duree": "Duration",
+  "cmd_heures": "{n} h",
+  "cmd_reste": "{h} h {m} min",
+  "cmd_prochaine": "Next: {action}",
+  "cmd_erreur": "Action refused: {message}"
  },
  "zh-Hans": {
   "meteo": "天气：{etat}",
@@ -844,7 +894,32 @@ const UC_I18N = /* I18N-DEBUT */{
   "visite_maison": "家庭：此刻的用电。",
   "visite_borne": "充电桩：汽车充电。",
   "visite_suivant": "下一步",
-  "visite_fin": "完成"
+  "visite_fin": "完成",
+  "carte_commandes_nom": "UCANESS 控制",
+  "carte_commandes_desc": "受控设备：状态、优先级、模式、原因、下一步动作，以及 2、4 或 10 小时的临时干预。",
+  "commandes_titre": "控制",
+  "commandes_simulation": "模拟：不会实际控制任何设备",
+  "commandes_vide": "没有受控设备。请在 Ucan 选项中声明。",
+  "cmd_marche": "运行中",
+  "cmd_arret": "已停止",
+  "cmd_priorite": "优先级 {n}",
+  "cmd_mode_surplus": "剩余电力",
+  "cmd_mode_programme": "定时",
+  "cmd_mode_manuel": "手动",
+  "cmd_mode_arret": "关闭",
+  "cmd_vehicule": "车辆",
+  "cmd_derogation_marche": "强制开启 · 剩余 {reste}",
+  "cmd_derogation_arret": "强制关闭 · 剩余 {reste}",
+  "cmd_lever": "恢复模式",
+  "cmd_forcer_marche": "强制开启",
+  "cmd_forcer_arret": "强制关闭",
+  "cmd_recharger": "立即充电",
+  "cmd_suspendre": "暂停充电",
+  "cmd_duree": "时长",
+  "cmd_heures": "{n} 小时",
+  "cmd_reste": "{h} 小时 {m} 分",
+  "cmd_prochaine": "接下来：{action}",
+  "cmd_erreur": "操作被拒绝：{message}"
  },
  "de": {
   "meteo": "Wetter: {etat}",
@@ -1101,7 +1176,32 @@ const UC_I18N = /* I18N-DEBUT */{
   "visite_maison": "Das Haus: was es gerade verbraucht.",
   "visite_borne": "Die Ladestation: das Laden des Autos.",
   "visite_suivant": "Weiter",
-  "visite_fin": "Fertig"
+  "visite_fin": "Fertig",
+  "carte_commandes_nom": "UCANESS Steuerung",
+  "carte_commandes_desc": "Gesteuerte Geräte: Zustand, Priorität, Modus, Grund, nächste Aktion und Übersteuerung für 2, 4 oder 10 h.",
+  "commandes_titre": "Steuerung",
+  "commandes_simulation": "Simulation: nichts wird geschaltet",
+  "commandes_vide": "Kein gesteuertes Gerät. Legen Sie eines in den Ucan-Optionen an.",
+  "cmd_marche": "Ein",
+  "cmd_arret": "Aus",
+  "cmd_priorite": "Priorität {n}",
+  "cmd_mode_surplus": "Überschuss",
+  "cmd_mode_programme": "Zeitplan",
+  "cmd_mode_manuel": "Manuell",
+  "cmd_mode_arret": "Aus",
+  "cmd_vehicule": "Fahrzeug",
+  "cmd_derogation_marche": "Erzwungen ein · noch {reste}",
+  "cmd_derogation_arret": "Erzwungen aus · noch {reste}",
+  "cmd_lever": "Modus fortsetzen",
+  "cmd_forcer_marche": "Einschalten erzwingen",
+  "cmd_forcer_arret": "Ausschalten erzwingen",
+  "cmd_recharger": "Jetzt laden",
+  "cmd_suspendre": "Laden pausieren",
+  "cmd_duree": "Dauer",
+  "cmd_heures": "{n} h",
+  "cmd_reste": "{h} h {m} min",
+  "cmd_prochaine": "Danach: {action}",
+  "cmd_erreur": "Aktion abgelehnt: {message}"
  },
  "it": {
   "meteo": "Meteo: {etat}",
@@ -1358,7 +1458,32 @@ const UC_I18N = /* I18N-DEBUT */{
   "visite_maison": "La casa: ciò che consuma in questo momento.",
   "visite_borne": "La colonnina: la ricarica dell'auto.",
   "visite_suivant": "Avanti",
-  "visite_fin": "Fine"
+  "visite_fin": "Fine",
+  "carte_commandes_nom": "UCANESS comandi",
+  "carte_commandes_desc": "Apparecchi pilotati: stato, priorità, modalità, motivo, prossima azione e forzature di 2, 4 o 10 h.",
+  "commandes_titre": "Comandi",
+  "commandes_simulation": "Simulazione: nulla viene comandato",
+  "commandes_vide": "Nessun apparecchio pilotato. Dichiaratene uno nelle opzioni di Ucan.",
+  "cmd_marche": "Acceso",
+  "cmd_arret": "Spento",
+  "cmd_priorite": "Priorità {n}",
+  "cmd_mode_surplus": "Surplus",
+  "cmd_mode_programme": "Programmato",
+  "cmd_mode_manuel": "Manuale",
+  "cmd_mode_arret": "Spento",
+  "cmd_vehicule": "Veicolo",
+  "cmd_derogation_marche": "Acceso forzato · restano {reste}",
+  "cmd_derogation_arret": "Spento forzato · restano {reste}",
+  "cmd_lever": "Riprendi la modalità",
+  "cmd_forcer_marche": "Forza acceso",
+  "cmd_forcer_arret": "Forza spento",
+  "cmd_recharger": "Ricarica ora",
+  "cmd_suspendre": "Sospendi la ricarica",
+  "cmd_duree": "Durata",
+  "cmd_heures": "{n} h",
+  "cmd_reste": "{h} h {m} min",
+  "cmd_prochaine": "Poi: {action}",
+  "cmd_erreur": "Azione rifiutata: {message}"
  },
  "es": {
   "meteo": "Tiempo: {etat}",
@@ -1615,7 +1740,32 @@ const UC_I18N = /* I18N-DEBUT */{
   "visite_maison": "La casa: lo que consume ahora mismo.",
   "visite_borne": "El cargador: la carga del coche.",
   "visite_suivant": "Siguiente",
-  "visite_fin": "Terminar"
+  "visite_fin": "Terminar",
+  "carte_commandes_nom": "UCANESS mandos",
+  "carte_commandes_desc": "Aparatos controlados: estado, prioridad, modo, motivo, próxima acción e imposiciones de 2, 4 o 10 h.",
+  "commandes_titre": "Mandos",
+  "commandes_simulation": "Simulación: no se acciona nada",
+  "commandes_vide": "Ningún aparato controlado. Declare uno en las opciones de Ucan.",
+  "cmd_marche": "Encendido",
+  "cmd_arret": "Apagado",
+  "cmd_priorite": "Prioridad {n}",
+  "cmd_mode_surplus": "Excedente",
+  "cmd_mode_programme": "Programado",
+  "cmd_mode_manuel": "Manual",
+  "cmd_mode_arret": "Apagado",
+  "cmd_vehicule": "Vehículo",
+  "cmd_derogation_marche": "Encendido impuesto · quedan {reste}",
+  "cmd_derogation_arret": "Apagado impuesto · quedan {reste}",
+  "cmd_lever": "Volver al modo",
+  "cmd_forcer_marche": "Forzar encendido",
+  "cmd_forcer_arret": "Forzar apagado",
+  "cmd_recharger": "Cargar ahora",
+  "cmd_suspendre": "Pausar la carga",
+  "cmd_duree": "Duración",
+  "cmd_heures": "{n} h",
+  "cmd_reste": "{h} h {m} min",
+  "cmd_prochaine": "Después: {action}",
+  "cmd_erreur": "Acción rechazada: {message}"
  },
  "pt": {
   "meteo": "Meteorologia: {etat}",
@@ -1872,7 +2022,32 @@ const UC_I18N = /* I18N-DEBUT */{
   "visite_maison": "A casa: o que consome neste momento.",
   "visite_borne": "O carregador: o carregamento do carro.",
   "visite_suivant": "Seguinte",
-  "visite_fin": "Terminar"
+  "visite_fin": "Terminar",
+  "carte_commandes_nom": "UCANESS comandos",
+  "carte_commandes_desc": "Aparelhos pilotados: estado, prioridade, modo, motivo, próxima ação e imposições de 2, 4 ou 10 h.",
+  "commandes_titre": "Comandos",
+  "commandes_simulation": "Simulação: nada é comandado",
+  "commandes_vide": "Nenhum aparelho pilotado. Declare um nas opções da Ucan.",
+  "cmd_marche": "Ligado",
+  "cmd_arret": "Desligado",
+  "cmd_priorite": "Prioridade {n}",
+  "cmd_mode_surplus": "Excedente",
+  "cmd_mode_programme": "Programado",
+  "cmd_mode_manuel": "Manual",
+  "cmd_mode_arret": "Desligado",
+  "cmd_vehicule": "Veículo",
+  "cmd_derogation_marche": "Ligado imposto · restam {reste}",
+  "cmd_derogation_arret": "Desligado imposto · restam {reste}",
+  "cmd_lever": "Retomar o modo",
+  "cmd_forcer_marche": "Forçar ligar",
+  "cmd_forcer_arret": "Forçar desligar",
+  "cmd_recharger": "Carregar agora",
+  "cmd_suspendre": "Pausar o carregamento",
+  "cmd_duree": "Duração",
+  "cmd_heures": "{n} h",
+  "cmd_reste": "{h} h {m} min",
+  "cmd_prochaine": "Depois: {action}",
+  "cmd_erreur": "Ação recusada: {message}"
  }
 }/* I18N-FIN */;
 let UC_LANG_VUE = null;   // dernière langue vue, pour les appels sans hass (configuration, sélecteur de cartes)
@@ -6184,6 +6359,136 @@ class UcanessAppareilsCard extends HTMLElement {
 
 if (!customElements.get('ll-strategy-view-ucaness-appareils')) customElements.define('ll-strategy-view-ucaness-appareils', UcanessAppareilsStrategy);
 
+/* custom:ucaness-commandes-card : les appareils pilotés par Ucan (routage du surplus et recharge du véhicule).
+ *   routage: sensor.ucaness_routage (par défaut), recharge: sensor.ucan_recharge_simulee (par défaut), title: …
+ *   Par appareil : état, puissance, priorité, mode, motif de la décision, prochaine action ; dérogation de 2, 4 ou
+ *   10 h (marche ou arrêt imposés) avec compte à rebours, et « Reprendre le mode ». Service ucaness.deroger.
+ *   Tant que le pilotage est en simulation, la carte le dit : rien n'est commandé. */
+const UC_CMD_MODES = { surplus: 'cmd_mode_surplus', programme: 'cmd_mode_programme', manuel: 'cmd_mode_manuel', arret: 'cmd_mode_arret' };
+
+function ucReste(hass, fin, maintenant) {
+  const s = Math.max(0, (Date.parse(fin) - (maintenant || Date.now())) / 1000);
+  return ucT(hass, 'cmd_reste', { h: Math.floor(s / 3600), m: Math.floor((s % 3600) / 60) });
+}
+
+function ucCommandes(hass, c) {
+  const rt = hass && hass.states[c.routage || 'sensor.ucaness_routage'];
+  const ve = hass && hass.states[c.recharge || 'sensor.ucan_recharge_simulee'];
+  const lignes = [];
+  const simulation = (rt && rt.attributes.mode === 'simulation') || (ve && ve.attributes.mode === 'simulation');
+  for (const ch of (rt && rt.state !== 'unavailable' && rt.attributes.charges) || []) {
+    lignes.push({ id: ch.id, nom: ch.nom || ch.id, marche: !!ch.en_marche_simule, puissance: ch.en_marche_simule ? ch.puissance_w : 0,
+      priorite: ch.priorite, mode: ch.mode, motif: ch.motif, prochaine: ch.prochaine_action,
+      derogation: ch.derogation === 'marche' ? 'marche' : ch.derogation === 'arret' ? 'arret' : null, fin: ch.derogation_fin, vehicule: false });
+  }
+  if (ve && ve.state !== 'unavailable') {
+    const a = ve.attributes;
+    lignes.push({ id: 'recharge_vehicule', nom: ucT(hass, 'cmd_vehicule'), marche: !!a.en_charge_simule, puissance: Number(ve.state) || 0,
+      priorite: a.priorite, mode: null, motif: a.motif, prochaine: a.prochaine_action,
+      derogation: a.derogation === 'recharge' ? 'marche' : a.derogation === 'arret' ? 'arret' : null, fin: a.derogation_fin, vehicule: true });
+  }
+  lignes.sort((x, y) => (x.priorite || 9) - (y.priorite || 9));
+  return { lignes, simulation };
+}
+
+class UcanessCommandesCard extends HTMLElement {
+  setConfig(config) {
+    this._config = Object.assign({}, config || {});
+    this._duree = {};
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    const c = this._config || {};
+    if (ucChanged(this, hass, [c.routage || 'sensor.ucaness_routage', c.recharge || 'sensor.ucan_recharge_simulee'])) this._render();
+  }
+
+  connectedCallback() {
+    this._minuterie = setInterval(() => this._render(), 30000);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._minuterie);
+  }
+
+  getCardSize() { return 4; }
+
+  getGridOptions() { return { columns: 12, rows: 'auto' }; }
+
+  async _deroger(charge, etat, heures) {
+    try {
+      await this._hass.callService('ucaness', 'deroger', etat === 'lever' ? { charge, etat } : { charge, etat, heures });
+      this._erreur = null;
+    } catch (err) {
+      this._erreur = ucT(this._hass, 'cmd_erreur', { message: (err && err.message) || String(err) });
+      this._render();
+    }
+  }
+
+  _render() {
+    if (!this.shadowRoot || !this._config) return;
+    const h = this._hass;
+    const c = this._config;
+    const { lignes, simulation } = ucCommandes(h, c);
+    const watts = (w) => `${ucNombre(h, w || 0, 0)} W`;
+    const ligne = (l) => {
+      const duree = this._duree[l.id] || 2;
+      const etiquettes = [l.priorite ? ucT(h, 'cmd_priorite', { n: l.priorite }) : '', l.mode ? ucT(h, UC_CMD_MODES[l.mode] || 'cmd_mode_surplus') : '']
+        .filter(Boolean).join(' · ');
+      const derog = l.derogation ? `<div class="dg">${esc(ucT(h, l.derogation === 'marche' ? 'cmd_derogation_marche' : 'cmd_derogation_arret', { reste: ucReste(h, l.fin) }))}
+          <button type="button" class="bt" data-id="${esc(l.id)}" data-etat="lever">${esc(ucT(h, 'cmd_lever'))}</button></div>`
+        : `<div class="ac"><span class="du" role="group" aria-label="${esc(ucT(h, 'cmd_duree'))}">${[2, 4, 10].map((n) =>
+            `<button type="button" class="ch${n === duree ? ' on' : ''}" aria-pressed="${n === duree}" data-id="${esc(l.id)}" data-duree="${n}">${esc(ucT(h, 'cmd_heures', { n }))}</button>`).join('')}</span>
+          <button type="button" class="bt" data-id="${esc(l.id)}" data-etat="marche">${esc(ucT(h, l.vehicule ? 'cmd_recharger' : 'cmd_forcer_marche'))}</button>
+          <button type="button" class="bt" data-id="${esc(l.id)}" data-etat="arret">${esc(ucT(h, l.vehicule ? 'cmd_suspendre' : 'cmd_forcer_arret'))}</button></div>`;
+      return `<li class="li">
+          <div class="hd"><span class="pt ${l.marche ? 'm' : 'a'}" aria-hidden="true"></span><span class="nm">${esc(l.nom)}</span>
+            <span class="et">${esc(ucT(h, l.marche ? 'cmd_marche' : 'cmd_arret'))} · ${esc(watts(l.puissance))}</span></div>
+          ${etiquettes ? `<div class="tg">${esc(etiquettes)}</div>` : ''}
+          ${l.motif ? `<div class="mo">${esc(l.motif)}</div>` : ''}
+          ${l.prochaine ? `<div class="pr">${esc(ucT(h, 'cmd_prochaine', { action: l.prochaine }))}</div>` : ''}
+          ${derog}</li>`;
+    };
+    this.shadowRoot.innerHTML = `<style>${UC_BASE_CSS}
+        :host { display: block; }
+        .ti { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+        .ti h2 { margin: 0; font: 700 18px var(--uc-font); color: var(--uc-value); }
+        .sim { font-size: 12px; color: #F5C542; }
+        ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+        .li { padding: 8px 10px; border: 1px solid var(--uc-tab-border); border-radius: 10px; background: rgba(6, 27, 61, .55); }
+        .hd { display: flex; align-items: center; gap: 8px; }
+        .pt { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 5px; background: #5B6F8F; }
+        .pt.m { background: #2ECC71; }
+        .nm { flex: 1 1 auto; font-weight: 700; color: var(--uc-text); min-width: 0; }
+        .et { font-size: 14px; color: #9CC9F5; white-space: nowrap; }
+        .tg { margin-top: 2px; font-size: 12px; color: var(--uc-label); }
+        .mo { margin-top: 4px; font-size: 14px; color: #CFE6FF; }
+        .pr { margin-top: 2px; font-size: 12px; color: var(--uc-muted); }
+        .ac, .dg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+        .dg { color: #F5C542; font-size: 14px; }
+        .du { display: inline-flex; gap: 4px; }
+        button { min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--uc-tab-border);
+          background: rgba(11, 79, 143, .35); color: var(--uc-text); font: inherit; font-size: 14px; cursor: pointer; }
+        .ch.on { border-color: #00D1D6; background: rgba(0, 209, 214, .18); }
+        button:focus-visible { outline: 2px solid var(--primary-color, #00D1D6); outline-offset: 2px; }
+        .er { margin-top: 8px; color: #E5484D; font-size: 14px; }
+        .vi { color: var(--uc-muted); font-size: 14px; }
+      </style>
+      <div class="ti"><h2>${esc(c.title || ucT(h, 'commandes_titre'))}</h2>${simulation ? `<span class="sim">${esc(ucT(h, 'commandes_simulation'))}</span>` : ''}</div>
+      ${lignes.length ? `<ul>${lignes.map(ligne).join('')}</ul>` : `<p class="vi">${esc(ucT(h, 'commandes_vide'))}</p>`}
+      ${this._erreur ? `<p class="er" role="alert">${esc(this._erreur)}</p>` : ''}`;
+    this.shadowRoot.querySelectorAll('.ch').forEach((el) => el.addEventListener('click', () => {
+      this._duree[el.dataset.id] = Number(el.dataset.duree);
+      this._render();
+    }));
+    this.shadowRoot.querySelectorAll('.bt').forEach((el) => el.addEventListener('click', () => {
+      this._deroger(el.dataset.id, el.dataset.etat, this._duree[el.dataset.id] || 2);
+    }));
+  }
+}
+
 /* ------------------------------------------------------------------ enregistrement */
 
 const UC_CARDS = [
@@ -6208,6 +6513,7 @@ const UC_CARDS = [
   ['ucaness-forecast-card', UcanessForecastCard, ucT(null, 'carte_forecast_nom'), ucT(null, 'carte_forecast_desc')],
   ['ucaness-gauge-card', UcanessGaugeCard, ucT(null, 'carte_gauge_nom'), ucT(null, 'carte_gauge_desc')],
   ['ucaness-trophees-card', UcanessTropheesCard, ucT(null, 'carte_trophees_nom'), ucT(null, 'carte_trophees_desc')],
+  ['ucaness-commandes-card', UcanessCommandesCard, ucT(null, 'carte_commandes_nom'), ucT(null, 'carte_commandes_desc')],
 ];
 
 for (const [tag, cls, name, description] of UC_CARDS) {
@@ -6220,4 +6526,4 @@ for (const [tag, cls, name, description] of UC_CARDS) {
 
 console.info(`%c UCANESS HOME ASSISTANT %c ${UC_VERSION} `, 'background:#0B4F8F;color:#fff;font-weight:700', 'background:#00D1D6;color:#06203F');
 
-export { UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
+export { UcanessCommandesCard, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };

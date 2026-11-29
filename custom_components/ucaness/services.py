@@ -67,6 +67,8 @@ SERVICE_OFFRES = "evaluer_offres"
 SERVICE_SIMULER = "simuler"
 SERVICE_NE_PLUS_PROPOSER = "ne_plus_proposer"
 SERVICE_RECOMMANDER = "recommander_recharge"
+SERVICE_DEROGER = "deroger"
+CHARGE_VEHICULE = "recharge_vehicule"
 
 ATTR_ENTRY = "config_entry_id"
 HHMM = vol.All(cv.string, vol.Match(r"^([01]\d|2[0-3]):?[0-5]\d$"))
@@ -77,6 +79,12 @@ NE_PLUS_PROPOSER_SCHEMA = vol.Schema({
     vol.Optional(ATTR_ENTRY): cv.string,
     vol.Required("fonction"): cv.string,
     vol.Optional("retablir", default=False): cv.boolean,
+})
+DEROGER_SCHEMA = vol.Schema({
+    vol.Optional(ATTR_ENTRY): cv.string,
+    vol.Required("charge"): cv.string,
+    vol.Required("etat"): vol.In(("marche", "arret", "lever")),
+    vol.Optional("heures", default=2): vol.All(vol.Coerce(int), vol.In((2, 4, 10))),
 })
 WINDOWS_SCHEMA = vol.Schema(
     {
@@ -536,6 +544,26 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         await _coordinator(hass, entry).fonctions.ne_plus_proposer(fonction, call.data["retablir"])
 
     hass.services.async_register(DOMAIN, SERVICE_NE_PLUS_PROPOSER, ne_plus_proposer, schema=NE_PLUS_PROPOSER_SCHEMA)
+
+    async def deroger(call: ServiceCall) -> None:
+        """Dérogation de 2, 4 ou 10 h sur une charge ou la recharge du véhicule. SIMULATION : rien n'est commandé."""
+        entry = _entry(hass, call)
+        coord = _coordinator(hass, entry)
+        charge, etat, heures = call.data["charge"], call.data["etat"], call.data["heures"]
+        valeur = None if etat == "lever" else etat == "marche"
+        if charge == CHARGE_VEHICULE:
+            if not coord.recharge_sim.active:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="charge_inconnue",
+                                             translation_placeholders={"charge": charge})
+            coord.recharge_sim.deroger(valeur, heures)
+            return
+        try:
+            coord.routage.deroger(charge, valeur, heures)
+        except KeyError as err:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="charge_inconnue",
+                                         translation_placeholders={"charge": charge}) from err
+
+    hass.services.async_register(DOMAIN, SERVICE_DEROGER, deroger, schema=DEROGER_SCHEMA)
 
     async def recommander_recharge(call: ServiceCall) -> ServiceResponse:
         """Stratégie de recharge recommandée pour ce foyer, expliquée. Calcul seul, rien n'est commandé."""

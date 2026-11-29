@@ -1651,3 +1651,24 @@ async def test_arbitrage_vehicule_prioritaire(hass, fake_client):
     sim.decider("essai")                       # le véhicule prend 13 A (2 990 W)
     rt.decider("essai")                        # il ne reste que 10 W : chauffe-eau à l'arrêt
     assert sim.decision.intensite_a == 13 and not rt.etats["switch.chauffe_eau"].allumee
+
+
+async def test_service_deroger_simulation(hass, fake_client):
+    from homeassistant.exceptions import ServiceValidationError
+    hass.states.async_set("switch.chauffe_eau", "off")
+    hass.states.async_set("sensor.em", "500", {"device_class": "power", "unit_of_measurement": "W"})
+    await _entry_with_options(hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1}, routage=CE_OPTIONS)
+    await hass.services.async_call(DOMAIN, "deroger", {"charge": "switch.chauffe_eau", "etat": "marche", "heures": 2}, blocking=True)
+    await hass.async_block_till_done()
+    [ce] = hass.states.get("sensor.ucaness_routage").attributes["charges"]
+    assert ce["en_marche_simule"] and ce["derogation"] == "marche" and ce["derogation_fin"]
+    assert ce["prochaine_action"].startswith("Fin de la dérogation")
+    assert hass.states.get("switch.chauffe_eau").state == "off"           # rien n'a été commandé
+    await hass.services.async_call(DOMAIN, "deroger", {"charge": "switch.chauffe_eau", "etat": "lever"}, blocking=True)
+    await hass.async_block_till_done()
+    [ce] = hass.states.get("sensor.ucaness_routage").attributes["charges"]
+    assert ce["derogation"] is None
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "deroger", {"charge": "switch.inconnu", "etat": "marche"}, blocking=True)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "deroger", {"charge": "recharge_vehicule", "etat": "marche"}, blocking=True)

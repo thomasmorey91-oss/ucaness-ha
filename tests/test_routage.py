@@ -182,3 +182,14 @@ def test_complement_decide_par_l_analyse_d_eau_chaude():
     etats = {ce.id: R.EtatCharge(depuis=nuit - 3600, besoin_complement=False)}
     d = _decider([ce], etats, None, nuit)
     assert not d[ce.id].allumer and "couvre" in d[ce.id].motif
+
+
+def test_prochaine_action():
+    etat = R.EtatCharge()
+    assert R.prochaine_action(CE, etat, MIDI) == "Suit le surplus solaire"
+    plage = R.Charge("switch.x", "X", 1, 1000, plage=("13:00", "17:00"))
+    assert "13:00" in R.prochaine_action(plage, etat, MIDI)
+    R.deroger(etat, True, 2, T0)
+    assert "14:00" in R.prochaine_action(CE, etat, MIDI)
+    prog = R.Charge("switch.p", "P", 1, 1000, mode=R.PROGRAMME, programme=(("14:00", "16:00"),))
+    assert "14:00" in R.prochaine_action(prog, R.EtatCharge(), MIDI)

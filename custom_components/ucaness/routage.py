@@ -249,3 +249,21 @@ def decider(charges: Iterable[Charge], etats: dict[str, EtatCharge], reseau_w: f
             etat.basculer(voulu, maintenant)
         decisions.append(Decision(c.id, voulu, changement, contrainte, motif))
     return decisions
+
+
+def prochaine_action(charge: Charge, etat: EtatCharge, local: datetime) -> str | None:
+    """Prochain changement prévu, en clair (affichage) ; None si rien de prévu."""
+    if etat.derogation is not None and etat.derogation_jusqu_a is not None:
+        fin = datetime.fromtimestamp(etat.derogation_jusqu_a, local.tzinfo).strftime("%H:%M")
+        return f"Fin de la dérogation à {fin}, retour au mode {charge.mode}"
+    if charge.mode == PROGRAMME and charge.programme:
+        bornes = sorted({b for p in charge.programme for b in p})
+        prochaine = next((b for b in bornes if _heure(b) > local.time()), bornes[0])
+        return f"Programme : changement à {prochaine}"
+    if charge.mode != SURPLUS:
+        return None
+    if charge.complement and not dans_plage(local, *charge.complement):
+        return f"Complément en heures creuses à {charge.complement[0]} si besoin"
+    if charge.plage and not dans_plage(local, *charge.plage):
+        return f"Créneau autorisé à partir de {charge.plage[0]}"
+    return "Suit le surplus solaire"
