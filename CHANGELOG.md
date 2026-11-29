@@ -2,7 +2,12 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
-## 29/11/2026 (branche `mesure-uhome-rapide`)
+## 29/11/2026 (branche `fix-pince-zero`)
+
+### Intégration 0.10.1
+- Pince de l'UHome : le cloud omet `grid_power` quand il vaut 0 (batterie qui absorbe tout le surplus, constat du 29/11/2026 sur le Green). La valeur absente compte pour 0 W si la réponse porte les autres puissances ; avant, la pince était ignorée.
+
+## 29/11/2026 (PR #51)
 
 ### Intégration 0.10.0 : pince de l'UHome pour les charges lentes (choix B de Thomas)
 - Sans compteur local, la puissance réseau **mesurée** par la pince de l'UHome est lue toutes les 15 s par l'API tierce (`/api/v1/device/status`, lecture seule). Elle suffit aux charges lentes (marche et arrêt minimaux d'au moins 10 min, comme le chauffe-eau thermodynamique) si elle a moins de 60 s ; jamais aux autres charges.

@@ -121,6 +121,7 @@ Conséquences pour le code :
 | Numéro de série (`REW…`) | `device_sn` dans `device/list` ; `dev_sn` de `device/status` est un autre numéro (`S…`, onduleur) | `device_sn` cherché en premier |
 | Mesures | `grid_power` (mesurée), `load_power`, `solar_power`, `battery_power` en W ; `soc` ×0,1 ; tensions ×0,1 ; compteurs du jour et totaux en Wh | `grid_power` mesurée : meilleur repli que l'estimation du portail (lot 1, à brancher) |
 | Compteurs déclarés | `has_portal_meter` et `has_load_meter` à faux | Sens à éclaircir avec UCanPower (la pince CT est branchée) |
+| Valeurs nulles | `grid_power` et `grid_current` **absents** quand ils valent 0 (relevé de 12h40, batterie qui absorbe le surplus), comme dans la configuration | Absent = 0 si `load_power` ou `solar_power` est présent |
 | Champ sensible | `wifi_name` (nom du Wi-Fi) | Masqué dans les diagnostics |
 
 ## Lectures en attente d'extension de la clé « HA use »
