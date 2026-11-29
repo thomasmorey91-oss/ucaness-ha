@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
 from . import recharge
+from .const import DOMAIN
 from .coordinator import UcanessConfigEntry
 
 CONF_RECHARGE = "recharge"
@@ -24,6 +25,8 @@ def _entites(hass: HomeAssistant) -> list[recharge.Entite]:
     entites = []
     for inscrite in registre.entities.values():
         if inscrite.disabled_by or inscrite.domain not in ("switch", "number", "sensor", "binary_sensor", "select"):
+            continue
+        if inscrite.platform == DOMAIN:      # la batterie et les entités d'Ucan ne sont pas une recharge
             continue
         etat = hass.states.get(inscrite.entity_id)
         attributs = etat.attributes if etat is not None else {}
