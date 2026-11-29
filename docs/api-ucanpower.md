@@ -87,7 +87,7 @@ Les mesures de l'intégration passent par les chemins du portail web (`/device/d
 | Hypothèse du code | Valeur retenue | À qualifier sur dongle réel |
 |---|---|---|
 | Contenu du QR code | **Confirmé le 29/11/2026** (lecteur de QR générique) : le numéro de série seul, forme `REW…`. Les formes URL et `SN:…` restent acceptées par tolérance | — |
-| Champ de `device/list` portant l'identifiant | Comparaison sur `sn`, `wifi_sn`, `dongle_sn`, `collector_sn`, `dev_sn`, `device_sn`, `code`, `device_id` | Champ réel de l'API tierce. Visibilité depuis un compte installateur : **confirmée par Thomas le 29/11/2026** |
+| Champ de `device/list` portant l'identifiant | **Confirmé le 29/11/2026 : `device_sn`** (autres champs gardés en repli) | Visibilité depuis un compte installateur : **confirmée par Thomas le 29/11/2026** |
 | Champ de `device/status` portant l'heure des mesures | Premier présent parmi `update_time`, `last_update_time`, `report_time`, `data_time`, `timestamp`, `time` (secondes, millisecondes ou ISO) | Champ réel ; sans horodatage, la première mesure n'est pas confirmée |
 | Délai scan → apparition dans `device/list` | Inconnu ; l'action « hors ligne » s'affiche 5 min après l'association | Chronométrer |
 
@@ -109,6 +109,19 @@ Conséquences pour le code :
 - le QR code porte le **numéro de série** ; le portail le range dans `device_info.sn` (forme `REW…`, à côté de `dev_sn` et du `code` EMS). `sn` est désormais le premier champ cherché dans `device/list` ; le nom du champ dans l'API tierce reste à confirmer ;
 - le parcours UCanPower compte lui-même le scan (ou la saisie) et, si besoin, la configuration réseau : Ucan ne fait pas scanner une seconde fois (décision du 29/11/2026). La cible de 3 gestes porte sur Ucan seul ;
 - **encodage de `work_state`** : le portail renvoie `work_state = 2` avec « PV on grid » (fonctionnement normal), alors que la documentation de l'API tierce donne 2 = défaut. À vérifier sur `/api/v1/device/status` avant l'essai terrain, sinon une UHome normale serait signalée en défaut.
+
+### Relevé de `/api/v1/device/status` et `device/list` (UHome 6K `mr`, 29/11/2026, `ucaness.tester_api`)
+
+| Point | Constat | Conséquence dans le code |
+|---|---|---|
+| `work_state` | **2 en fonctionnement normal**, comme le portail (« PV on grid »). La documentation de l'API tierce (2 = défaut) ne s'applique pas à ce modèle | N'est plus utilisé pour décider ; publié pour information |
+| En ligne | Champ `is_online` (booléen), dans `device/status` et `device/list` | Seule source de l'état en ligne |
+| Alarme | Aucun champ `alarm_status` dans la réponse | Alarme signalée seulement si un tel champ apparaît ; à compléter avec `report/event` (clé à étendre) |
+| Heure des mesures | `timestamp`, secondes Unix ; mesures de 1 à 8 s d'âge au relevé | Champ cherché en premier |
+| Numéro de série (`REW…`) | `device_sn` dans `device/list` ; `dev_sn` de `device/status` est un autre numéro (`S…`, onduleur) | `device_sn` cherché en premier |
+| Mesures | `grid_power` (mesurée), `load_power`, `solar_power`, `battery_power` en W ; `soc` ×0,1 ; tensions ×0,1 ; compteurs du jour et totaux en Wh | `grid_power` mesurée : meilleur repli que l'estimation du portail (lot 1, à brancher) |
+| Compteurs déclarés | `has_portal_meter` et `has_load_meter` à faux | Sens à éclaircir avec UCanPower (la pince CT est branchée) |
+| Champ sensible | `wifi_name` (nom du Wi-Fi) | Masqué dans les diagnostics |
 
 ## Lectures en attente d'extension de la clé « HA use »
 

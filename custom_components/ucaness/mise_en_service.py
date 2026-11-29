@@ -17,13 +17,16 @@ Quatre étapes confirmées l'une après l'autre (un statut chacune) :
     DETECTE           l'appareil est apparu dans device/list du compte installateur
     RATTACHE          il est rattaché au chantier
     EN_LIGNE          device/status répond sans perte de communication
-    PREMIERES_MESURES work_state normal et mesures de moins de 5 min : mise en service de base close
+    PREMIERES_MESURES appareil en ligne et mesures de moins de 5 min : mise en service de base close
 
 Hypothèses à qualifier sur l'appareil (docs/api-ucanpower.md § Mise en service) :
 - numéro de série : CONFIRMÉ le 29/11/2026, le QR porte le numéro seul (forme « REW… ») ;
-- champ de device/list qui porte ce numéro (CHAMPS_IDENTIFIANT) ;
-- champ de device/status qui porte l'heure des mesures (CHAMPS_HORODATAGE) ;
-- encodage de work_state dans l'API tierce (voir WORK_*).
+- champ de device/list qui porte ce numéro : CONFIRMÉ le 29/11/2026, `device_sn` ;
+- champ de device/status qui porte l'heure des mesures : CONFIRMÉ le 29/11/2026, `timestamp`
+  (secondes Unix) ;
+- en ligne : CONFIRMÉ le 29/11/2026, `is_online` dans device/status. `work_state` suit le codage
+  du portail (2 = « PV on grid », fonctionnement normal), pas celui de la documentation : il
+  n'est plus utilisé pour décider.
 """
 from __future__ import annotations
 
@@ -77,10 +80,10 @@ ACTIONS = {
     MESURES_ANCIENNES: "Les dernières mesures ont plus de 5 minutes. Connexion en cours.",
 }
 
-# work_state de /api/v1/device/status, selon la documentation de l'API tierce. ATTENTION : le
-# portail code work_state autrement (2 = « PV on grid », fonctionnement normal). Encodage de
-# l'API tierce à confirmer sur l'appareil avant l'essai terrain (docs/api-ucanpower.md).
-WORK_NORMAL, WORK_ALARME, WORK_DEFAUT, WORK_PERTE_COM = 0, 1, 2, 3
+# work_state de /api/v1/device/status : relevé le 29/11/2026 sur une UHome 6K en fonctionnement
+# normal, il vaut 2 (« PV on grid » au portail), alors que la documentation de l'API tierce donne
+# 2 = défaut. Il ne sert donc plus à décider : l'état en ligne vient de `is_online`, une alarme
+# d'un champ `alarm_status` s'il apparaît. work_state reste publié pour information.
 
 # Seuils par défaut (critères chiffrés du plan d'intégration ; réglables, voir criteres.py).
 FRAICHEUR_MAX_S = 300           # première mesure : données de moins de 5 min
@@ -91,8 +94,8 @@ CIBLE_PREMIERE_MESURE_S = 300
 
 # `sn` : le portail range dans device_info.sn le numéro de série (forme « REW… ») que l'application
 # UCANESS affiche et fait scanner (constat du 29/11/2026). Le premier champ présent sert de clé.
-CHAMPS_IDENTIFIANT = ("sn", "wifi_sn", "dongle_sn", "collector_sn", "dev_sn", "device_sn", "code", "device_id")
-CHAMPS_HORODATAGE = ("update_time", "last_update_time", "report_time", "data_time", "timestamp", "time")
+CHAMPS_IDENTIFIANT = ("device_sn", "sn", "wifi_sn", "dongle_sn", "collector_sn", "dev_sn", "code", "device_id")
+CHAMPS_HORODATAGE = ("timestamp", "update_time", "last_update_time", "report_time", "data_time", "time")
 # Mesures reconnues dans device/status, avec leur libellé pour le rapport.
 MESURES_CONNUES = {
     "grid_power": "Puissance réseau mesurée",
@@ -193,7 +196,7 @@ def mesures_disponibles(statut: dict[str, Any]) -> list[str]:
 class Remontee:
     """Lecture d'un device/status : ce qu'elle permet de confirmer."""
     en_ligne: bool
-    valide: bool                  # work_state normal et mesures fraîches : première mesure confirmée
+    valide: bool                  # en ligne et mesures fraîches : première mesure confirmée
     blocage: str | None
     horodatage: float | None
     mesures: tuple[str, ...]
@@ -203,15 +206,14 @@ def evaluer_remontee(statut: dict[str, Any] | None, maintenant: float,
                      fraicheur_max_s: float = FRAICHEUR_MAX_S) -> Remontee:
     if not statut:
         return Remontee(False, False, HORS_LIGNE, None, ())
-    try:
-        work_state = int(statut.get("work_state"))
-    except (TypeError, ValueError):
-        work_state = None
     heure = _horodatage(statut)
     mesures = tuple(mesures_disponibles(statut))
-    if work_state == WORK_PERTE_COM or work_state is None:
+    en_ligne = statut.get("is_online")
+    if not isinstance(en_ligne, bool):
+        en_ligne = statut.get("work_state") is not None      # repli : un état remonté vaut présence
+    if not en_ligne:
         return Remontee(False, False, HORS_LIGNE, heure, mesures)
-    if work_state in (WORK_ALARME, WORK_DEFAUT):
+    if statut.get("alarm_status") not in (None, 0, "0", False, ""):
         return Remontee(True, False, ALARME, heure, mesures)
     if heure is None:
         return Remontee(True, False, FRAICHEUR_INCONNUE, None, mesures)
@@ -220,7 +222,7 @@ def evaluer_remontee(statut: dict[str, Any] | None, maintenant: float,
     return Remontee(True, True, None, heure, mesures)
 
 
-CHAMPS_SENSIBLES = frozenset(CHAMPS_IDENTIFIANT) | {"mac", "ssid", "wifi_ssid", "ip", "user_id", "email", "token"}
+CHAMPS_SENSIBLES = frozenset(CHAMPS_IDENTIFIANT) | {"mac", "ssid", "wifi_ssid", "wifi_name", "ip", "user_id", "email", "token"}
 
 
 def masquer_identifiants(valeur: Any) -> Any:

@@ -24,7 +24,7 @@ spec.loader.exec_module(M)
 T0 = 1_796_000_000.0            # heure fictive
 SN = "REWZZ00X0001"             # numéro de série fictif
 DEVICE = "MA-ZZTEST01"
-ANCIEN = {"device_id": "MA-ZZANCIEN", "sn": "REWZZ00X0999", "inverter_model": "mr"}
+ANCIEN = {"device_id": "MA-ZZANCIEN", "device_sn": "REWZZ00X0999", "inverter_model": "mr"}
 
 
 def _registre():
@@ -38,11 +38,13 @@ def _registre():
 
 
 def _app(sn=SN, device_id=DEVICE):
-    return {"device_id": device_id, "sn": sn, "inverter_model": "mr"}
+    # Forme constatée le 29/11/2026 : numéro de série dans device_sn.
+    return {"device_id": device_id, "device_sn": sn, "inverter_model": "mr", "is_online": True}
 
 
-def _statut(t, work_state=0, **mesures):
-    return {"work_state": work_state, "update_time": int(t), "grid_power": 420, "soc": 55, **mesures}
+def _statut(t, work_state=2, is_online=True, **mesures):
+    # Forme constatée le 29/11/2026 : work_state 2 (« PV on grid ») en marche normale, is_online, timestamp.
+    return {"work_state": work_state, "is_online": is_online, "timestamp": int(t), "grid_power": 420, "soc": 55, **mesures}
 
 
 def _mes(r, sn=SN):
@@ -110,7 +112,7 @@ def test_appareil_deja_present_au_premier_releve_n_est_pas_pris_seul():
     r.mettre_en_service("site-a", "inst-1", T0)
     r.observer([ANCIEN], {}, T0 + 30)
     assert r.mises_en_service == {} and r.attentes["site-a"].blocage == M.ATTENTE_APPAREIL
-    res = r.choisir("site-a", ANCIEN["sn"], "inst-1", T0 + 40, [ANCIEN])   # choix explicite possible
+    res = r.choisir("site-a", ANCIEN["device_sn"], "inst-1", T0 + 40, [ANCIEN])   # choix explicite possible
     assert res.mise_en_service.site_id == "site-a" and not res.mise_en_service.automatique
 
 
@@ -233,10 +235,10 @@ def test_deja_rattache_site_non_accessible_rien_n_est_devoile():
 def test_hors_ligne_action_apres_le_delai_rapport_non_finalise():
     r = _registre()
     r.mettre_en_service("site-a", "inst-1", T0)
-    r.observer([_app()], {DEVICE: {"work_state": 3}}, T0 + 20)
+    r.observer([_app()], {DEVICE: {"work_state": 2, "is_online": False}}, T0 + 20)
     mes = _mes(r)
     assert mes.etape == M.RATTACHE and mes.blocage is None       # connexion en cours
-    r.observer([_app()], {DEVICE: {"work_state": 3}}, T0 + 20 + M.DELAI_HORS_LIGNE_S)
+    r.observer([_app()], {DEVICE: {"work_state": 2, "is_online": False}}, T0 + 20 + M.DELAI_HORS_LIGNE_S)
     assert mes.blocage == M.HORS_LIGNE
     rap = M.rapport(mes)
     assert rap["finalise"] is False and rap["actions_restantes"][0] == mes.action
@@ -249,9 +251,9 @@ def test_mesures_anciennes_sans_heure_ou_alarme_ne_closent_pas():
     r.observer([_app()], {DEVICE: _statut(T0 - 900)}, T0 + 30)
     mes = _mes(r)
     assert mes.etape == M.EN_LIGNE and mes.blocage == M.MESURES_ANCIENNES
-    r.observer([_app()], {DEVICE: {"work_state": 0, "grid_power": 300}}, T0 + 60)
+    r.observer([_app()], {DEVICE: {"work_state": 2, "is_online": True, "grid_power": 300}}, T0 + 60)
     assert mes.blocage == M.FRAICHEUR_INCONNUE
-    r.observer([_app()], {DEVICE: _statut(T0 + 90, work_state=1)}, T0 + 90)
+    r.observer([_app()], {DEVICE: _statut(T0 + 90, alarm_status=1)}, T0 + 90)
     assert mes.blocage == M.ALARME and not mes.terminee
 
 
@@ -266,8 +268,8 @@ def test_ajout_ucaness_pas_encore_fait_chantier_reprenable():
 # ------------------------------------------------------------------ remontée
 
 def test_horodatage_en_millisecondes_et_iso():
-    assert M.evaluer_remontee({"work_state": 0, "update_time": int(T0 * 1000)}, T0 + 10).valide
-    assert M.evaluer_remontee({"work_state": 0, "report_time": "2026-11-29T08:00:00Z"},
+    assert M.evaluer_remontee({"is_online": True, "update_time": int(T0 * 1000)}, T0 + 10).valide
+    assert M.evaluer_remontee({"is_online": True, "report_time": "2026-11-29T08:00:00Z"},
                               1_795_939_210.0).horodatage == 1_795_939_200.0
 
 
@@ -290,10 +292,23 @@ def test_diagnostic_work_state_meme_valeur_que_le_portail():
                                 {"work_state": 2, "work_state_str": "PV on grid"}, T0)
     assert d["work_state_api_tierce"] == d["work_state_portail"] == 2
     assert "encodage du portail" in d["conclusion"] and "PV on grid" in d["conclusion"]
-    assert d["lecture_selon_la_documentation"]["blocage"] == M.ALARME     # c'est l'écart à trancher
+    assert d["lecture_selon_la_documentation"]["blocage"] is None         # work_state 2 n'est plus une alarme
     assert d["champ_horodatage"] == "timestamp" and d["age_mesures_s"] == 30
 
 
 def test_diagnostic_work_state_absent_ou_different():
     assert "absent" in M.diagnostic_work_state({}, {"work_state": 2}, T0)["conclusion"]
     assert "différente" in M.diagnostic_work_state({"work_state": 0}, {"work_state": 2}, T0)["conclusion"]
+
+
+def test_statut_reel_du_29_11_marche_normale_valide():
+    """Forme relevée sur l'UHome 6K de Thomas le 29/11/2026 (valeurs inventées) : work_state 2 = normal."""
+    statut = {"work_state": 2, "is_online": True, "timestamp": int(T0 - 8), "grid_power": 2260,
+              "load_power": 1703, "solar_power": 2012, "battery_power": 2569, "soc": 120, "wifi_name": "Box-TEST"}
+    r = M.evaluer_remontee(statut, T0)
+    assert r.en_ligne and r.valide and r.blocage is None
+    assert M.masquer_identifiants(statut)["wifi_name"] == "••••TEST"
+
+
+def test_hors_ligne_par_is_online():
+    assert M.evaluer_remontee({"work_state": 2, "is_online": False, "timestamp": int(T0)}, T0).blocage == M.HORS_LIGNE
