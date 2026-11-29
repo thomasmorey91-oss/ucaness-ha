@@ -27,6 +27,7 @@ class Measure:
     state_class: str | None = None   # measurement, total_increasing
     precision: int | None = None
     diagnostic: bool = False
+    provenance: str = "mesure"       # mesure (par l'UHome), estime (calculé), simule
 
 
 def _get(*path: Any) -> Callable[[dict], Any]:
@@ -116,7 +117,7 @@ MEASURES: tuple[Measure, ...] = (
     Measure("pv2_power", _get(*PV, "PV2_power"), None, "W", "power", "measurement", 0),
     Measure("battery_power", _get(*S, "battery_power"), None, "W", "power", "measurement", 0),
     Measure("load_power", _get(*S, "load_power"), None, "W", "power", "measurement", 0),
-    Measure("grid_power", _grid_power, None, "W", "power", "measurement", 0),
+    Measure("grid_power", _grid_power, None, "W", "power", "measurement", 0, provenance="estime"),
     Measure("inverter_power", _get(*S, "inv_power"), None, "W", "power", "measurement", 0, True),
     # --- Batterie
     Measure("soc", _get(*S, "soc"), 0.1, "%", "battery", "measurement", 1),

@@ -171,7 +171,9 @@
   "s_hyp_batterie_pleine": "Batterie pleine, {kwh} kWh utiles",
   "s_hyp_conso_moyenne": "Consommation moyenne de la maison {kw} kW, sans solaire",
   "s_hyp_circuits": "Circuits secourus à définir avec l'installateur : l'autonomie réelle dépend de ce qui y est raccordé",
-  "b_section_titre": "**{titre}** :"
+  "b_section_titre": "**{titre}** :",
+  "prov_detail_grid_power": "Calculé : maison + batterie − solaire. L'installation n'a pas de mesure au point de raccordement.",
+  "prov_detail_portail": "Estimation du portail UCanPower, mise à jour toutes les 5 minutes : pas de mesure récente au point de raccordement."
  },
  "en": {
   "r_derogation": "User override until {fin}",
@@ -345,7 +347,9 @@
   "s_hyp_batterie_pleine": "Battery full, {kwh} kWh usable",
   "s_hyp_conso_moyenne": "Average home consumption {kw} kW, without solar",
   "s_hyp_circuits": "Backed-up circuits to be defined with the installer: actual autonomy depends on what is connected",
-  "b_section_titre": "**{titre}**:"
+  "b_section_titre": "**{titre}**:",
+  "prov_detail_grid_power": "Calculated: home + battery − solar. The installation has no measurement at the grid connection.",
+  "prov_detail_portail": "UCanPower portal estimate, updated every 5 minutes: no recent measurement at the grid connection."
  },
  "de": {
   "r_derogation": "Übersteuerung durch den Nutzer bis {fin}",
@@ -519,7 +523,9 @@
   "s_hyp_batterie_pleine": "Batterie voll, {kwh} kWh nutzbar",
   "s_hyp_conso_moyenne": "Durchschnittsverbrauch des Hauses {kw} kW, ohne Solar",
   "s_hyp_circuits": "Notstromkreise mit dem Installateur festzulegen: die tatsächliche Autonomie hängt davon ab, was angeschlossen ist",
-  "b_section_titre": "**{titre}**:"
+  "b_section_titre": "**{titre}**:",
+  "prov_detail_grid_power": "Berechnet: Haus + Batterie − Solar. Die Anlage hat keine Messung am Netzanschluss.",
+  "prov_detail_portail": "Schätzung des UCanPower-Portals, alle 5 Minuten aktualisiert: keine aktuelle Messung am Netzanschluss."
  },
  "es": {
   "r_derogation": "Imposición del usuario hasta las {fin}",
@@ -693,7 +699,9 @@
   "s_hyp_batterie_pleine": "Batería llena, {kwh} kWh útiles",
   "s_hyp_conso_moyenne": "Consumo medio de la casa {kw} kW, sin solar",
   "s_hyp_circuits": "Circuitos de respaldo a definir con el instalador: la autonomía real depende de lo que esté conectado",
-  "b_section_titre": "**{titre}**:"
+  "b_section_titre": "**{titre}**:",
+  "prov_detail_grid_power": "Calculado: casa + batería − solar. La instalación no tiene medición en el punto de conexión.",
+  "prov_detail_portail": "Estimación del portal UCanPower, actualizada cada 5 minutos: sin medición reciente en el punto de conexión."
  },
  "it": {
   "r_derogation": "Forzatura dell'utente fino alle {fin}",
@@ -867,7 +875,9 @@
   "s_hyp_batterie_pleine": "Batteria piena, {kwh} kWh utili",
   "s_hyp_conso_moyenne": "Consumo medio della casa {kw} kW, senza solare",
   "s_hyp_circuits": "Circuiti di emergenza da definire con l'installatore: l'autonomia reale dipende da ciò che vi è collegato",
-  "b_section_titre": "**{titre}**:"
+  "b_section_titre": "**{titre}**:",
+  "prov_detail_grid_power": "Calcolato: casa + batteria − solare. L'impianto non ha una misura al punto di connessione.",
+  "prov_detail_portail": "Stima del portale UCanPower, aggiornata ogni 5 minuti: nessuna misura recente al punto di connessione."
  },
  "pt": {
   "r_derogation": "Imposição do utilizador até às {fin}",
@@ -1041,7 +1051,9 @@
   "s_hyp_batterie_pleine": "Bateria cheia, {kwh} kWh úteis",
   "s_hyp_conso_moyenne": "Consumo médio da casa {kw} kW, sem solar",
   "s_hyp_circuits": "Circuitos de emergência a definir com o instalador: a autonomia real depende do que estiver ligado",
-  "b_section_titre": "**{titre}**:"
+  "b_section_titre": "**{titre}**:",
+  "prov_detail_grid_power": "Calculado: casa + bateria − solar. A instalação não tem medição no ponto de ligação.",
+  "prov_detail_portail": "Estimativa do portal UCanPower, atualizada a cada 5 minutos: sem medição recente no ponto de ligação."
  },
  "zh-Hans": {
   "r_derogation": "用户临时干预至 {fin}",
@@ -1215,6 +1227,8 @@
   "s_hyp_batterie_pleine": "电池充满，可用 {kwh} kWh",
   "s_hyp_conso_moyenne": "家庭平均用电 {kw} kW，不计太阳能",
   "s_hyp_circuits": "备用回路需与安装商确定：实际续航取决于所接负载",
-  "b_section_titre": "**{titre}**："
+  "b_section_titre": "**{titre}**：",
+  "prov_detail_grid_power": "计算值：家庭 + 电池 − 太阳能。本系统在并网点没有测量。",
+  "prov_detail_portail": "UCanPower 平台估算值，每 5 分钟更新：并网点没有最新测量。"
  }
 }

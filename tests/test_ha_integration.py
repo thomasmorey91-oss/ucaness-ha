@@ -1696,3 +1696,15 @@ async def test_motifs_publies_avec_leur_code(hass, fake_client):
     [ce] = hass.states.get("sensor.ucaness_routage").attributes["charges"]
     assert ce["motif_code"]["cle"] == "r_surplus_ok" and ce["motif"].startswith("Surplus disponible")
     assert type(ce["motif"]) is str and ce["prochaine_action_code"] == {"cle": "p_surplus", "params": {}}
+
+
+async def test_provenance_des_chiffres(hass, fake_client):
+    hass.states.async_set("switch.chauffe_eau", "off")
+    await _entry_with_options(hass, routage=CE_OPTIONS)
+    etats = {e.entity_id: e.attributes for e in hass.states.async_all("sensor")}
+    reseau = [a for a in etats.values() if a.get("provenance_detail_code", {}).get("cle") == "prov_detail_grid_power"]
+    assert len(reseau) == 1 and reseau[0]["provenance"] == "estime" and type(reseau[0]["provenance_detail"]) is str
+    mesures = [a for a in etats.values() if a.get("provenance") == "mesure"]
+    assert len(mesures) > 10
+    assert etats["sensor.ucaness_routage"]["provenance"] == "simule"
+    assert etats["sensor.ucan_recharge_recommandee"]["provenance"] == "estime"
