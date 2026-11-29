@@ -1,6 +1,8 @@
 """Actions (services) de pilotage de l'onduleur UHome.
 
-- ucaness.tester_api : lecture seule par l'API tierce signée (vérifie clé, appareil, réglages).
+- ucaness.tester_api : lecture seule par l'API tierce signée (vérifie clé, appareil, réglages) ;
+  donne aussi l'état lu par /api/v1/device/status, comparé à celui du portail (diagnostic de
+  work_state pour la mise en service, identifiants masqués).
 - ucaness.definir_plages_charge : programme jusqu'à 3 plages de charge du mode arbitrage
   horaire ; les autres plages de charge et toutes les plages de décharge sont vidées.
 - ucaness.definir_mode : autoconsommation ou arbitrage horaire (Backup refusé).
@@ -47,7 +49,7 @@ from .const import (
     READBACK_DELAY_S,
 )
 from .coordinator import UcanessConfigEntry, UcanessCoordinator
-from . import catalogue, optimiseur, reglages, tarifs
+from . import catalogue, mise_en_service, optimiseur, reglages, tarifs
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -274,7 +276,21 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             for key in sorted(settings)
             if key.startswith(("charge_time", "discharge_time"))
         }
+        # Diagnostic de mise en service : une lecture de plus, jamais bloquante.
+        coordinator = _coordinator(hass, entry)
+        portail = ((((coordinator.data or {}).get("raw") or {}).get("detail")) or {}).get("status") or {}
+        try:
+            fiche = next((a for a in await client.list_devices_v1() if a.get("device_id") == device_id), {})
+            statut = await client.get_status_v1(device_id)
+            etat = {
+                "fiche_liste": mise_en_service.masquer_identifiants(fiche),
+                "statut_brut": mise_en_service.masquer_identifiants(statut),
+                **mise_en_service.diagnostic_work_state(statut, portail, dt_util.utcnow().timestamp()),
+            }
+        except UcanessError as err:
+            etat = {"erreur": str(err)}
         return {
+            "etat_api_tierce": etat,
             "device_id": device_id,
             "inverter_model": model,
             "work_mode": read_back_value(settings, SET_WORK_MODE),

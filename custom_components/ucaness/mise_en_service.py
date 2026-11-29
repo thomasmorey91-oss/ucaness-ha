@@ -220,6 +220,53 @@ def evaluer_remontee(statut: dict[str, Any] | None, maintenant: float,
     return Remontee(True, True, None, heure, mesures)
 
 
+CHAMPS_SENSIBLES = frozenset(CHAMPS_IDENTIFIANT) | {"mac", "ssid", "wifi_ssid", "ip", "user_id", "email", "token"}
+
+
+def masquer_identifiants(valeur: Any) -> Any:
+    """Copie d'une réponse de l'API où chaque identifiant est masqué (diagnostic partageable)."""
+    if isinstance(valeur, dict):
+        return {k: (masquer(v) if k.lower() in CHAMPS_SENSIBLES and v not in (None, "")
+                    else masquer_identifiants(v)) for k, v in valeur.items()}
+    if isinstance(valeur, list):
+        return [masquer_identifiants(v) for v in valeur]
+    return valeur
+
+
+def diagnostic_work_state(statut_api: dict[str, Any] | None, statut_portail: dict[str, Any] | None,
+                          maintenant: float) -> dict[str, Any]:
+    """Compare work_state de l'API tierce et du portail, au même moment, sans rien écrire.
+
+    Sert à trancher l'encodage : la documentation de l'API tierce donne 2 = défaut, le portail
+    renvoie 2 avec « PV on grid » (fonctionnement normal).
+    """
+    statut_api = statut_api or {}
+    statut_portail = statut_portail or {}
+    lecture = evaluer_remontee(statut_api, maintenant)
+    heure = _horodatage(statut_api)
+    api, portail = statut_api.get("work_state"), statut_portail.get("work_state")
+    if api is None:
+        conclusion = "work_state absent de l'API tierce : encodage impossible à vérifier"
+    elif str(api) == str(portail):
+        conclusion = ("même valeur que le portail : l'API tierce suit probablement l'encodage du portail "
+                      f"(libellé portail « {statut_portail.get('work_state_str')} »)")
+    else:
+        conclusion = "valeur différente du portail : encodages distincts, à comparer sur plusieurs relevés"
+    return {
+        "work_state_api_tierce": api,
+        "work_state_portail": portail,
+        "libelle_portail": statut_portail.get("work_state_str"),
+        "conclusion": conclusion,
+        "lecture_selon_la_documentation": {
+            "en_ligne": lecture.en_ligne, "premiere_mesure_valide": lecture.valide, "blocage": lecture.blocage,
+        },
+        "champ_horodatage": next((c for c in CHAMPS_HORODATAGE if statut_api.get(c) not in (None, "")), None),
+        "age_mesures_s": None if heure is None else round(maintenant - heure),
+        "mesures_reconnues": list(lecture.mesures),
+        "champs_recus": sorted(statut_api),
+    }
+
+
 # ------------------------------------------------------------------------ données
 @dataclass
 class Site:

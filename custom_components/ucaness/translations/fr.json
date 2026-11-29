@@ -80,7 +80,7 @@
   "services": {
     "tester_api": {
       "name": "Tester l'API UCanpower",
-      "description": "Contrôle en lecture seule de l'API tierce signée : identifiant d'appareil, modèle d'onduleur, mode et plages. Rien n'est envoyé à l'onduleur.",
+      "description": "Contrôle en lecture seule de l'API tierce signée : identifiant d'appareil, modèle d'onduleur, mode, plages, et état de l'appareil comparé à celui du portail (identifiants masqués). Rien n'est envoyé à l'onduleur.",
       "fields": {
         "config_entry_id": {
           "name": "Appareil",

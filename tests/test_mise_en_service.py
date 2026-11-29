@@ -274,3 +274,26 @@ def test_horodatage_en_millisecondes_et_iso():
 def test_remontee_vide_ou_work_state_absent_hors_ligne():
     assert M.evaluer_remontee(None, T0).blocage == M.HORS_LIGNE
     assert M.evaluer_remontee({"grid_power": 10}, T0).en_ligne is False
+
+
+# ------------------------------------------------------------------ diagnostic de work_state (ucaness.tester_api)
+
+def test_masquer_identifiants_recursif():
+    brut = {"device_id": "MA-ZZTEST01", "sn": SN, "soc": 55, "liste": [{"mac": "AA:BB:CC:DD:EE:FF", "x": 1}]}
+    m = M.masquer_identifiants(brut)
+    assert m["sn"] == "••••0001" and m["soc"] == 55 and m["liste"][0]["x"] == 1
+    assert "ZZTEST" not in str(m) and "AA:BB" not in str(m)
+
+
+def test_diagnostic_work_state_meme_valeur_que_le_portail():
+    d = M.diagnostic_work_state({"work_state": 2, "timestamp": int(T0 - 30), "grid_power": 100},
+                                {"work_state": 2, "work_state_str": "PV on grid"}, T0)
+    assert d["work_state_api_tierce"] == d["work_state_portail"] == 2
+    assert "encodage du portail" in d["conclusion"] and "PV on grid" in d["conclusion"]
+    assert d["lecture_selon_la_documentation"]["blocage"] == M.ALARME     # c'est l'écart à trancher
+    assert d["champ_horodatage"] == "timestamp" and d["age_mesures_s"] == 30
+
+
+def test_diagnostic_work_state_absent_ou_different():
+    assert "absent" in M.diagnostic_work_state({}, {"work_state": 2}, T0)["conclusion"]
+    assert "différente" in M.diagnostic_work_state({"work_state": 0}, {"work_state": 2}, T0)["conclusion"]
