@@ -152,7 +152,8 @@
         "data": {
           "km_jour": "Kilometer pro Tag (Durchschnitt)",
           "presence": "Ist das Auto tagsüber zu Hause?",
-          "depart": "Übliche Abfahrtszeit"
+          "depart": "Übliche Abfahrtszeit",
+          "priorite": "Priorität gegenüber anderen Lasten (1 = höchste)"
         }
       },
       "routage_usage": {

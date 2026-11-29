@@ -53,6 +53,7 @@ class Profil:
     plafond_soutirage_w: float | None = None
     reprise_apres_coupure: bool | None = None   # la voiture reprend-elle seule après une remise sous tension ?
     branche: str | None = None                  # entité « véhicule branché » : borne ou véhicule (facultatif)
+    priorite: int = 2                           # rang face aux charges du routage (1 = la plus prioritaire)
     # habitudes déclarées (servent à la recommandation ; l'apprentissage les affinera)
     km_jour: float | None = None
     presence: str | None = None                  # journee, soir, variable

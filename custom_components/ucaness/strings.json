@@ -152,7 +152,8 @@
         "data": {
           "km_jour": "Kilometres per day (average)",
           "presence": "Is the car at home during the day?",
-          "depart": "Usual departure time"
+          "depart": "Usual departure time",
+          "priorite": "Priority over other loads (1 = highest)"
         }
       },
       "routage_usage": {

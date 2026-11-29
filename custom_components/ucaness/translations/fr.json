@@ -152,7 +152,8 @@
         "data": {
           "km_jour": "Kilomètres par jour (en moyenne)",
           "presence": "La voiture est-elle à la maison en journée ?",
-          "depart": "Heure de départ habituelle"
+          "depart": "Heure de départ habituelle",
+          "priorite": "Priorité face aux autres charges (1 = la plus prioritaire)"
         }
       },
       "routage_usage": {
