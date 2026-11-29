@@ -2,7 +2,15 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
-## 29/11/2026 (branche `lot-0bis-mise-en-service-qr`, non publiée)
+## 29/11/2026 (branche `lot-1-mesure-locale`)
+
+### Lot 1 : mesure au point de raccordement
+- Options > « Choisir le compteur au point de raccordement » : une entité de puissance totale, ou une par phase (3 au plus), et le sens de la mesure. Compteurs repérés et proposés (Shelly, TIC, P1…), l'UHome et la production écartées.
+- Nouvelles entités `sensor.ucaness_reseau_mesure` (puissance au point de raccordement, soutirage positif) et `sensor.ucaness_surplus` (surplus lissé sur 30 s). Attributs : source (locale ou UHome), âge, fraîcheur, « pilotable », détail par phase, anomalies.
+- Repli sur la puissance réseau de l'UHome quand le compteur manque ou se tait : suivi seulement, jamais de décision sur le surplus (mesure locale de plus de 30 s).
+- Réparations : compteur muet depuis plus de 5 min, sens inversé ou unité douteuse (comparaison passive avec l'UHome), unité inconnue (VA…). Lecture seule, aucune commande.
+
+## 29/11/2026 (PR #47)
 
 ### Lot 0 bis : mise en service (Python pur, pas encore branché dans Home Assistant)
 - `mise_en_service.py` : Ucan repère seul l'UHome ajoutée dans l'application UCANESS (aucun scan dans Ucan) et la rattache au chantier ; choix seulement si plusieurs appareils ou chantiers sont possibles. Quatre étapes confirmées (détectée, rattachée, en ligne, premières mesures), rattachement unique (double appui, relance, reprise), droits vérifiés à chaque geste, appareil déjà rattaché sans rien dévoiler d'un site non attribué, rapport de base avec identifiants masqués. Aucune écriture de réglage.

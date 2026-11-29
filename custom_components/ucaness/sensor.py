@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from . import assistant, installation, parser, vehicule_ha
+from . import assistant, installation, mesure_ha, parser, vehicule_ha
 from .const import CONF_DEVICE_CODE, DOMAIN, OBJECT_IDS
 from .coordinator import UcanessConfigEntry, UcanessCoordinator
 
@@ -49,7 +49,8 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     async_add_entities(
         [*(UcanessSensor(coordinator, entry, m) for m in parser.MEASURES), UcanessInstallation(coordinator, entry),
-         UcanessVehicule(coordinator, entry)]
+         UcanessVehicule(coordinator, entry), UcanessMesure(coordinator, entry, "reseau_mesure"),
+         UcanessMesure(coordinator, entry, "surplus")]
     )
 
 
@@ -152,3 +153,53 @@ class UcanessVehicule(CoordinatorEntity[UcanessCoordinator], SensorEntity):
         cles = ("nom", "marque", "modele", "gabarit", "couleur", "capacite_kwh", "ac_kw", "phases",
                 "conso_kwh_100km", "soc_cible", "puissance_borne_kw", "entite_soc", "image")
         return {c: cfg.get(c) for c in cles if c in cfg}
+
+
+class UcanessMesure(CoordinatorEntity[UcanessCoordinator], SensorEntity):
+    """Puissance au point de raccordement (soutirage positif) ou surplus lissé sur 30 s (mesure_ha.py).
+
+    Source : compteur choisi dans les options, sinon la puissance réseau de l'UHome (attribut
+    « source »). Lecture seule."""
+
+    _attr_has_entity_name = True
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = "W"
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, coordinator: UcanessCoordinator, entry: UcanessConfigEntry, cle: str) -> None:
+        super().__init__(coordinator)
+        self._cle = cle
+        self._attr_translation_key = cle
+        self._attr_icon = "mdi:transmission-tower" if cle == "reseau_mesure" else "mdi:solar-power-variant"
+        self._attr_unique_id = f"{entry.data[CONF_DEVICE_CODE]}_{cle}"
+        self._attr_device_info = device_info(entry, coordinator)
+        self.entity_id = f"sensor.ucaness_{cle}"
+
+    @property
+    def _suivi(self) -> mesure_ha.SuiviMesure:
+        return self.coordinator.suivi_mesure
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self._suivi.ecouter(self.async_write_ha_state))
+
+    @property
+    def available(self) -> bool:
+        m = self._suivi.mesure
+        return m.reseau_w is not None and m.fraiche
+
+    @property
+    def native_value(self) -> float | None:
+        if self._cle == "surplus":
+            return None if self._suivi.surplus_lisse is None else round(self._suivi.surplus_lisse)
+        m = self._suivi.mesure
+        return None if m.reseau_w is None else round(m.reseau_w)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        attributs = self._suivi.attributs()
+        if self._cle == "surplus":
+            attributs["surplus_instantane_w"] = (
+                None if self._suivi.mesure.surplus_w is None else round(self._suivi.mesure.surplus_w))
+        return attributs

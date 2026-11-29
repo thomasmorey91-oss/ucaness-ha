@@ -38,7 +38,8 @@
           "app_key": "Clé d'application UCanpower personnelle (facultative)",
           "app_secret": "Secret d'application UCanpower personnel (facultatif)",
           "write_enabled": "Écriture autorisée (mode et plages de charge seulement)",
-          "configurer_vehicule": "Configurer votre véhicule électrique à l'étape suivante"
+          "configurer_vehicule": "Configurer votre véhicule électrique à l'étape suivante",
+          "configurer_mesure": "Choisir le compteur au point de raccordement à l'étape suivante"
         }
       },
       "vehicule_marque": {
@@ -74,7 +75,18 @@
           "entite_soc": "Entité d'une intégration du constructeur qui donne le pourcentage de la batterie. Sans elle, l'état de charge se saisit au branchement.",
           "puissance_borne_kw": "7,4 kW pour une borne monophasée 32 A."
         }
+      },
+      "mesure_reseau": {
+        "title": "Compteur au point de raccordement",
+        "description": "Le compteur au point de raccordement sert de référence au pilotage : sans mesure fraîche (moins de 30 s), aucune décision n'est prise sur le surplus. Choisissez une entité de puissance totale, ou une par phase (3 au plus). Compteurs repérés : {candidats}. Sans compteur, la puissance réseau de l'UHome sert au suivi seulement.",
+        "data": {
+          "entites": "Entités de puissance du compteur",
+          "sens": "Sens de la mesure"
+        }
       }
+    },
+    "error": {
+      "trois_phases_au_plus": "Trois entités au plus (une par phase)."
     }
   },
   "services": {
@@ -359,6 +371,12 @@
         "1": "Monophasé",
         "3": "Triphasé"
       }
+    },
+    "sens_mesure": {
+      "options": {
+        "normal": "Soutirage en positif (injection en négatif)",
+        "inverse": "Inversé (soutirage en négatif)"
+      }
     }
   },
   "issues": {
@@ -462,6 +480,22 @@
           "entree_absente": "Cette batterie n'est plus configurée."
         }
       }
+    },
+    "mesure_mesure_perimee": {
+      "title": "UCANESS : le compteur ne répond plus",
+      "description": "Le compteur au point de raccordement ({entites}) n'envoie plus de mesure fraîche depuis plus de 5 minutes. Les décisions sur le surplus sont suspendues ; le suivi utilise la mesure de l'UHome.\n\nVérifiez le compteur et sa connexion au réseau Wi-Fi."
+    },
+    "mesure_sens_inverse": {
+      "title": "UCANESS : le compteur semble inversé",
+      "description": "Le compteur ({entites}) et l'UHome indiquent des sens opposés : le soutirage apparaît comme de l'injection. Les décisions sur le surplus sont suspendues.\n\nDans les options de l'intégration, choisissez le sens « Inversé » pour ce compteur, ou retournez la pince de mesure."
+    },
+    "mesure_echelle_douteuse": {
+      "title": "UCANESS : unité du compteur douteuse",
+      "description": "Le compteur ({entites}) donne des valeurs environ mille fois plus petites ou plus grandes que l'UHome : l'entité est peut-être en kW alors qu'elle se dit en W. Les décisions sur le surplus sont suspendues.\n\nVérifiez l'unité de l'entité choisie."
+    },
+    "mesure_unite_inconnue": {
+      "title": "UCANESS : unité du compteur inconnue",
+      "description": "L'entité du compteur ({entites}) n'est ni en W ni en kW (par exemple en VA). Elle ne peut pas servir au pilotage.\n\nChoisissez une entité de puissance active en W ou en kW."
     }
   },
   "entity": {
@@ -630,6 +664,12 @@
       },
       "vehicule": {
         "name": "Véhicule"
+      },
+      "reseau_mesure": {
+        "name": "Puissance au point de raccordement"
+      },
+      "surplus": {
+        "name": "Surplus solaire"
       }
     },
     "binary_sensor": {

@@ -38,7 +38,8 @@
           "app_key": "Chave de aplicação UCanpower pessoal (opcional)",
           "app_secret": "Secret de aplicação UCanpower pessoal (opcional)",
           "write_enabled": "Escrita permitida (apenas modo e períodos de carga)",
-          "configurer_vehicule": "Configurar o seu veículo elétrico no passo seguinte"
+          "configurer_vehicule": "Configurar o seu veículo elétrico no passo seguinte",
+          "configurer_mesure": "Escolher o contador do ponto de ligação no passo seguinte"
         }
       },
       "vehicule_marque": {
@@ -74,7 +75,18 @@
           "entite_soc": "Entidade de uma integração do fabricante que dá a percentagem da bateria. Sem ela, o estado de carga é introduzido ao ligar o carro.",
           "puissance_borne_kw": "7,4 kW para um carregador monofásico de 32 A."
         }
+      },
+      "mesure_reseau": {
+        "title": "Contador do ponto de ligação",
+        "description": "O contador do ponto de ligação é a referência do controlo: sem uma medição recente (menos de 30 s), nenhuma decisão é tomada sobre o excedente. Escolha uma entidade de potência total ou uma por fase (no máximo 3). Contadores encontrados: {candidats}. Sem contador, a potência de rede da UHome serve apenas para acompanhamento.",
+        "data": {
+          "entites": "Entidades de potência do contador",
+          "sens": "Sentido da medição"
+        }
       }
+    },
+    "error": {
+      "trois_phases_au_plus": "No máximo três entidades (uma por fase)."
     }
   },
   "services": {
@@ -359,6 +371,12 @@
         "1": "Monofásico",
         "3": "Trifásico"
       }
+    },
+    "sens_mesure": {
+      "options": {
+        "normal": "Consumo positivo (injeção negativa)",
+        "inverse": "Invertido (consumo negativo)"
+      }
     }
   },
   "issues": {
@@ -462,6 +480,22 @@
           "entree_absente": "Esta bateria já não está configurada."
         }
       }
+    },
+    "mesure_mesure_perimee": {
+      "title": "UCANESS: o contador deixou de responder",
+      "description": "O contador do ponto de ligação ({entites}) não envia uma medição recente há mais de 5 minutos. As decisões sobre o excedente ficam suspensas; o acompanhamento usa a medição da UHome.\n\nVerifique o contador e a sua ligação Wi-Fi."
+    },
+    "mesure_sens_inverse": {
+      "title": "UCANESS: o contador parece invertido",
+      "description": "O contador ({entites}) e a UHome indicam sentidos opostos: o consumo aparece como injeção. As decisões sobre o excedente ficam suspensas.\n\nNas opções da integração, escolha o sentido «Invertido» ou vire a pinça de medição."
+    },
+    "mesure_echelle_douteuse": {
+      "title": "UCANESS: unidade do contador duvidosa",
+      "description": "O contador ({entites}) dá valores cerca de mil vezes menores ou maiores do que a UHome: talvez a entidade esteja em kW embora declare W. As decisões sobre o excedente ficam suspensas.\n\nVerifique a unidade da entidade escolhida."
+    },
+    "mesure_unite_inconnue": {
+      "title": "UCANESS: unidade do contador desconhecida",
+      "description": "A entidade do contador ({entites}) não está em W nem em kW (por exemplo VA). Não pode servir para o controlo.\n\nEscolha uma entidade de potência ativa em W ou kW."
     }
   },
   "entity": {
@@ -630,6 +664,12 @@
       },
       "vehicule": {
         "name": "Veículo"
+      },
+      "reseau_mesure": {
+        "name": "Potência no ponto de ligação"
+      },
+      "surplus": {
+        "name": "Excedente solar"
       }
     },
     "binary_sensor": {

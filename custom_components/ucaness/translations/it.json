@@ -38,7 +38,8 @@
           "app_key": "Chiave applicativa UCanpower personale (facoltativa)",
           "app_secret": "Secret applicativo UCanpower personale (facoltativo)",
           "write_enabled": "Scrittura consentita (solo modalità e fasce di ricarica)",
-          "configurer_vehicule": "Configura il tuo veicolo elettrico al passaggio successivo"
+          "configurer_vehicule": "Configura il tuo veicolo elettrico al passaggio successivo",
+          "configurer_mesure": "Scegliere il contatore al punto di connessione nel passo successivo"
         }
       },
       "vehicule_marque": {
@@ -74,7 +75,18 @@
           "entite_soc": "Entità di un'integrazione del costruttore che fornisce la percentuale della batteria. Senza, lo stato di carica si inserisce al collegamento.",
           "puissance_borne_kw": "7,4 kW per una wallbox monofase da 32 A."
         }
+      },
+      "mesure_reseau": {
+        "title": "Contatore al punto di connessione",
+        "description": "Il contatore al punto di connessione è il riferimento del controllo: senza una misura recente (meno di 30 s) non viene presa alcuna decisione sul surplus. Scegliere un'entità di potenza totale o una per fase (al massimo 3). Contatori trovati: {candidats}. Senza contatore, la potenza di rete della UHome serve solo al monitoraggio.",
+        "data": {
+          "entites": "Entità di potenza del contatore",
+          "sens": "Verso della misura"
+        }
       }
+    },
+    "error": {
+      "trois_phases_au_plus": "Al massimo tre entità (una per fase)."
     }
   },
   "services": {
@@ -359,6 +371,12 @@
         "1": "Monofase",
         "3": "Trifase"
       }
+    },
+    "sens_mesure": {
+      "options": {
+        "normal": "Prelievo positivo (immissione negativa)",
+        "inverse": "Invertito (prelievo negativo)"
+      }
     }
   },
   "issues": {
@@ -462,6 +480,22 @@
           "entree_absente": "Questa batteria non è più configurata."
         }
       }
+    },
+    "mesure_mesure_perimee": {
+      "title": "UCANESS: il contatore non risponde più",
+      "description": "Il contatore al punto di connessione ({entites}) non invia una misura recente da oltre 5 minuti. Le decisioni sul surplus sono sospese; il monitoraggio usa la misura della UHome.\n\nVerificare il contatore e la sua connessione Wi-Fi."
+    },
+    "mesure_sens_inverse": {
+      "title": "UCANESS: il contatore sembra invertito",
+      "description": "Il contatore ({entites}) e la UHome indicano versi opposti: il prelievo appare come immissione. Le decisioni sul surplus sono sospese.\n\nNelle opzioni dell'integrazione, scegliere il verso «Invertito» o girare la pinza di misura."
+    },
+    "mesure_echelle_douteuse": {
+      "title": "UCANESS: unità del contatore dubbia",
+      "description": "Il contatore ({entites}) fornisce valori circa mille volte più piccoli o più grandi della UHome: forse l'entità è in kW pur dichiarando W. Le decisioni sul surplus sono sospese.\n\nVerificare l'unità dell'entità scelta."
+    },
+    "mesure_unite_inconnue": {
+      "title": "UCANESS: unità del contatore sconosciuta",
+      "description": "L'entità del contatore ({entites}) non è né in W né in kW (per esempio VA). Non può servire al controllo.\n\nScegliere un'entità di potenza attiva in W o kW."
     }
   },
   "entity": {
@@ -630,6 +664,12 @@
       },
       "vehicule": {
         "name": "Veicolo"
+      },
+      "reseau_mesure": {
+        "name": "Potenza al punto di connessione"
+      },
+      "surplus": {
+        "name": "Surplus solare"
       }
     },
     "binary_sensor": {

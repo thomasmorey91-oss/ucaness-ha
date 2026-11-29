@@ -38,7 +38,8 @@
           "app_key": "Persönlicher UCanpower-Anwendungsschlüssel (optional)",
           "app_secret": "Persönliches UCanpower-Anwendungs-Secret (optional)",
           "write_enabled": "Schreiben erlaubt (nur Betriebsmodus und Ladefenster)",
-          "configurer_vehicule": "Ihr Elektrofahrzeug im nächsten Schritt einrichten"
+          "configurer_vehicule": "Ihr Elektrofahrzeug im nächsten Schritt einrichten",
+          "configurer_mesure": "Im nächsten Schritt den Zähler am Netzanschlusspunkt wählen"
         }
       },
       "vehicule_marque": {
@@ -74,7 +75,18 @@
           "entite_soc": "Entität einer Hersteller-Integration, die den Batterie-Prozentsatz liefert. Ohne sie wird der Ladestand beim Anstecken eingegeben.",
           "puissance_borne_kw": "7,4 kW für eine einphasige 32-A-Wallbox."
         }
+      },
+      "mesure_reseau": {
+        "title": "Zähler am Netzanschlusspunkt",
+        "description": "Der Zähler am Netzanschlusspunkt ist die Referenz für die Steuerung: ohne aktuellen Messwert (unter 30 s) wird keine Entscheidung über den Überschuss getroffen. Wählen Sie eine Gesamtleistungs-Entität oder eine pro Phase (höchstens 3). Gefundene Zähler: {candidats}. Ohne Zähler dient die Netzleistung der UHome nur zur Überwachung.",
+        "data": {
+          "entites": "Leistungs-Entitäten des Zählers",
+          "sens": "Messrichtung"
+        }
       }
+    },
+    "error": {
+      "trois_phases_au_plus": "Höchstens drei Entitäten (eine pro Phase)."
     }
   },
   "services": {
@@ -359,6 +371,12 @@
         "1": "Einphasig",
         "3": "Dreiphasig"
       }
+    },
+    "sens_mesure": {
+      "options": {
+        "normal": "Bezug positiv (Einspeisung negativ)",
+        "inverse": "Umgekehrt (Bezug negativ)"
+      }
     }
   },
   "issues": {
@@ -462,6 +480,22 @@
           "entree_absente": "Diese Batterie ist nicht mehr eingerichtet."
         }
       }
+    },
+    "mesure_mesure_perimee": {
+      "title": "UCANESS: Der Zähler antwortet nicht mehr",
+      "description": "Der Zähler am Netzanschlusspunkt ({entites}) liefert seit über 5 Minuten keinen aktuellen Messwert. Entscheidungen über den Überschuss sind ausgesetzt; die Überwachung nutzt den Messwert der UHome.\n\nPrüfen Sie den Zähler und seine WLAN-Verbindung."
+    },
+    "mesure_sens_inverse": {
+      "title": "UCANESS: Der Zähler scheint umgekehrt",
+      "description": "Der Zähler ({entites}) und die UHome zeigen entgegengesetzte Richtungen: Bezug erscheint als Einspeisung. Entscheidungen über den Überschuss sind ausgesetzt.\n\nWählen Sie in den Optionen der Integration die Richtung „Umgekehrt“ oder drehen Sie die Stromzange um."
+    },
+    "mesure_echelle_douteuse": {
+      "title": "UCANESS: Zählereinheit zweifelhaft",
+      "description": "Der Zähler ({entites}) liefert etwa tausendmal kleinere oder größere Werte als die UHome: Die Entität ist vielleicht in kW, obwohl sie W angibt. Entscheidungen über den Überschuss sind ausgesetzt.\n\nPrüfen Sie die Einheit der gewählten Entität."
+    },
+    "mesure_unite_inconnue": {
+      "title": "UCANESS: Zählereinheit unbekannt",
+      "description": "Die Zähler-Entität ({entites}) ist weder in W noch in kW (zum Beispiel VA). Sie kann nicht für die Steuerung dienen.\n\nWählen Sie eine Wirkleistungs-Entität in W oder kW."
     }
   },
   "entity": {
@@ -630,6 +664,12 @@
       },
       "vehicule": {
         "name": "Fahrzeug"
+      },
+      "reseau_mesure": {
+        "name": "Leistung am Netzanschlusspunkt"
+      },
+      "surplus": {
+        "name": "Solarüberschuss"
       }
     },
     "binary_sensor": {
