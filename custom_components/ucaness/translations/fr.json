@@ -143,6 +143,15 @@
           "puissance": "Puissance de recharge mesurée",
           "energie": "Énergie de recharge (facultatif)"
         }
+      },
+      "recharge_usage": {
+        "title": "Recharge : vos habitudes",
+        "description": "Ces réponses servent à recommander la stratégie de recharge qui vous convient. Ucan les affinera ensuite par la mesure.",
+        "data": {
+          "km_jour": "Kilomètres par jour (en moyenne)",
+          "presence": "La voiture est-elle à la maison en journée ?",
+          "depart": "Heure de départ habituelle"
+        }
       }
     },
     "error": {
@@ -420,6 +429,16 @@
           "description": "Proposer de nouveau cette suggestion."
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "Recommander une stratégie de recharge",
+      "description": "Ucan propose la stratégie de recharge qui convient à votre équipement, votre véhicule et vos habitudes, avec ses raisons, ses hypothèses et les alternatives. Calcul seul : rien n'est commandé.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Appareil",
+          "description": "Entrée UCANESS à utiliser (facultatif s'il n'y a qu'un appareil)."
+        }
+      }
     }
   },
   "selector": {
@@ -505,6 +524,13 @@
         "oui": "Oui",
         "non": "Non",
         "inconnu": "Je ne sais pas"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "Oui, en journée la plupart des jours",
+        "soir": "Non, le soir et le week-end seulement",
+        "variable": "Ça dépend"
       }
     }
   },
@@ -808,6 +834,16 @@
       },
       "suggestions": {
         "name": "Suggestions"
+      },
+      "recharge_recommandee": {
+        "name": "Recharge recommandée",
+        "state": {
+          "observer": "Observer et apprendre",
+          "surplus_seul": "Au soleil, complément de sécurité",
+          "surplus_puis_creuses": "Soleil puis heures creuses",
+          "heures_creuses": "Heures creuses",
+          "surplus_puis_programme": "Soleil puis complément programmé"
+        }
       }
     },
     "binary_sensor": {

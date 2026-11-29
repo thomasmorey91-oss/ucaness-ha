@@ -143,6 +143,15 @@
           "puissance": "Potência de carregamento medida",
           "energie": "Energia de carregamento (opcional)"
         }
+      },
+      "recharge_usage": {
+        "title": "Carregamento: os seus hábitos",
+        "description": "Estas respostas servem para recomendar a estratégia de carregamento adequada. O Ucan afina-as depois com as medições.",
+        "data": {
+          "km_jour": "Quilómetros por dia (média)",
+          "presence": "O carro está em casa durante o dia?",
+          "depart": "Hora de partida habitual"
+        }
       }
     },
     "error": {
@@ -420,6 +429,16 @@
           "description": "Voltar a sugerir."
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "Recomendar uma estratégia de carregamento",
+      "description": "O Ucan propõe a estratégia de carregamento adequada ao seu equipamento, veículo e hábitos, com razões, hipóteses e alternativas. Apenas cálculo: nada é comandado.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Aparelho",
+          "description": "Entrada UCANESS a usar (opcional se houver apenas um aparelho)."
+        }
+      }
     }
   },
   "selector": {
@@ -505,6 +524,13 @@
         "oui": "Sim",
         "non": "Não",
         "inconnu": "Não sei"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "Sim, de dia na maioria dos dias",
+        "soir": "Não, só à noite e ao fim de semana",
+        "variable": "Depende"
       }
     }
   },
@@ -808,6 +834,16 @@
       },
       "suggestions": {
         "name": "Sugestões"
+      },
+      "recharge_recommandee": {
+        "name": "Carregamento recomendado",
+        "state": {
+          "observer": "Observar e aprender",
+          "surplus_seul": "Com o sol, complemento de segurança",
+          "surplus_puis_creuses": "Sol e depois horas de vazio",
+          "heures_creuses": "Horas de vazio",
+          "surplus_puis_programme": "Sol e depois complemento programado"
+        }
       }
     },
     "binary_sensor": {

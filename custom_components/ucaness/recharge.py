@@ -52,6 +52,10 @@ class Profil:
     puissance_souscrite_kva: float | None = None
     plafond_soutirage_w: float | None = None
     reprise_apres_coupure: bool | None = None   # la voiture reprend-elle seule après une remise sous tension ?
+    # habitudes déclarées (servent à la recommandation ; l'apprentissage les affinera)
+    km_jour: float | None = None
+    presence: str | None = None                  # journee, soir, variable
+    depart: str | None = None                    # « HH:MM »
     notes: list[str] = field(default_factory=list)
 
     # ------------------------------------------------------------------ capacités

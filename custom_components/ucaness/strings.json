@@ -143,6 +143,15 @@
           "puissance": "Measured charging power",
           "energie": "Charging energy (optional)"
         }
+      },
+      "recharge_usage": {
+        "title": "Charging: your habits",
+        "description": "These answers are used to recommend the charging strategy that suits you. Ucan then refines them from measurements.",
+        "data": {
+          "km_jour": "Kilometres per day (average)",
+          "presence": "Is the car at home during the day?",
+          "depart": "Usual departure time"
+        }
       }
     },
     "error": {
@@ -420,6 +429,16 @@
           "description": "Suggest it again."
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "Recommend a charging strategy",
+      "description": "Ucan suggests the charging strategy that suits your equipment, vehicle and habits, with its reasons, assumptions and alternatives. Calculation only: nothing is switched.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "UCANESS entry to use (optional if there is only one device)."
+        }
+      }
     }
   },
   "selector": {
@@ -505,6 +524,13 @@
         "oui": "Yes",
         "non": "No",
         "inconnu": "I don't know"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "Yes, during the day on most days",
+        "soir": "No, evenings and weekends only",
+        "variable": "It depends"
       }
     }
   },
@@ -808,6 +834,16 @@
       },
       "suggestions": {
         "name": "Suggestions"
+      },
+      "recharge_recommandee": {
+        "name": "Recommended charging",
+        "state": {
+          "observer": "Observe and learn",
+          "surplus_seul": "Solar, with a safety top-up",
+          "surplus_puis_creuses": "Solar then off-peak",
+          "heures_creuses": "Off-peak hours",
+          "surplus_puis_programme": "Solar then scheduled top-up"
+        }
       }
     },
     "binary_sensor": {

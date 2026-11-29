@@ -1445,10 +1445,13 @@ async def test_recharge_borne_reperee_sans_marque_puis_fonction_detectee(hass, f
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
         "intensite": "number.borne_courant", "commande": "switch.borne_pause", "puissance": "sensor.borne_puissance",
         "intensite_min_a": 6, "intensite_max_a": 32})
+    assert flow["step_id"] == "recharge_usage"
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"km_jour": 40, "presence": "soir", "depart": "07:30:00"})
     assert flow["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     profil = entry.options["recharge"]
     assert profil["type"] == "borne" and profil["intensite"] == "number.borne_courant" and profil["puissance_souscrite_kva"] == 12
+    assert (profil["km_jour"], profil["presence"], profil["depart"]) == (40, "soir", "07:30")
 
 
 async def test_recharge_prise_quelconque_et_erreur_sans_commande(hass, fake_client):
@@ -1462,6 +1465,7 @@ async def test_recharge_prise_quelconque_et_erreur_sans_commande(hass, fake_clie
     assert flow["errors"] == {"commande": "commande_requise"}
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
         "commande": "switch.prise_garage", "type_prise": "classique", "puissance_prise_w": 3200, "reprise": "oui"})
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {})
     assert flow["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     p = entry.options["recharge"]
@@ -1490,3 +1494,27 @@ async def test_profil_borne_debloque_la_recharge_sur_surplus(hass, fake_client):
     fonctions = {f["cle"]: f for f in hass.states.get("sensor.ucaness_fonctions").attributes["fonctions"]}
     assert fonctions["recharge_ve"]["statut"] == "detectee"
     assert fonctions["limite_phase"]["statut"] == "en_attente"     # mesure par phase absente
+
+
+
+async def test_recharge_recommandee_expliquee_sans_rien_commander(hass, fake_client):
+    from datetime import date as _d
+    hass.states.async_set("number.borne_courant", "16", {"unit_of_measurement": "A", "min": 6, "max": 32})
+    entry = await _entry_with_options(
+        hass,
+        recharge={"type": "borne", "intensite": "number.borne_courant", "phases": 1, "intensite_max_a": 32,
+                  "puissance_souscrite_kva": 9, "km_jour": 40, "presence": "journee", "depart": "07:30"},
+        vehicule={"nom": "Voiture essai", "capacite_kwh": 50, "ac_kw": 7.4, "phases": 1, "conso_kwh_100km": 16},
+        reglages={"type_tarif": "Heures pleines / heures creuses", "prix_hp": 0.25, "prix_hc": 0.18,
+                  "prix_injection": 0.04, "hc_debut": "23:00:00", "hc_fin": "07:00:00"})
+    fonctions = entry.runtime_data.fonctions
+
+    async def faux(entite, type_, n):
+        return {_d(2026, 11, 1) + timedelta(days=i): 3.0 for i in range(20)}
+    fonctions._par_jour = faux
+    r = await hass.services.async_call(DOMAIN, "recommander_recharge", {}, blocking=True, return_response=True)
+    assert r["strategie"] == "surplus_puis_creuses" and r["besoin_kwh_j"] == round(40 * 16 / 100 / 0.9, 1)
+    assert r["puissance_max_w"] == 7360 and r["seuil_demarrage_w"] == 1380
+    assert r["motifs"] and r["alternatives"] and r["depart"] == "07:30"
+    etat = hass.states.get("sensor.ucan_recharge_recommandee")
+    assert etat.state == "surplus_puis_creuses" and etat.attributes["titre"]

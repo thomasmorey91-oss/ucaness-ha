@@ -143,6 +143,15 @@
           "puissance": "Potencia de recarga medida",
           "energie": "Energía de recarga (opcional)"
         }
+      },
+      "recharge_usage": {
+        "title": "Recarga: sus hábitos",
+        "description": "Estas respuestas sirven para recomendar la estrategia de recarga que le conviene. Ucan las afinará después con las mediciones.",
+        "data": {
+          "km_jour": "Kilómetros por día (media)",
+          "presence": "¿Está el coche en casa durante el día?",
+          "depart": "Hora de salida habitual"
+        }
       }
     },
     "error": {
@@ -420,6 +429,16 @@
           "description": "Volver a sugerirla."
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "Recomendar una estrategia de recarga",
+      "description": "Ucan propone la estrategia de recarga adecuada a su equipo, su vehículo y sus hábitos, con sus razones, hipótesis y alternativas. Solo cálculo: no se acciona nada.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Aparato",
+          "description": "Entrada UCANESS que usar (opcional si solo hay un aparato)."
+        }
+      }
     }
   },
   "selector": {
@@ -505,6 +524,13 @@
         "oui": "Sí",
         "non": "No",
         "inconnu": "No lo sé"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "Sí, de día la mayoría de los días",
+        "soir": "No, solo por la tarde y el fin de semana",
+        "variable": "Depende"
       }
     }
   },
@@ -808,6 +834,16 @@
       },
       "suggestions": {
         "name": "Sugerencias"
+      },
+      "recharge_recommandee": {
+        "name": "Recarga recomendada",
+        "state": {
+          "observer": "Observar y aprender",
+          "surplus_seul": "Con el sol, complemento de seguridad",
+          "surplus_puis_creuses": "Sol y luego horas valle",
+          "heures_creuses": "Horas valle",
+          "surplus_puis_programme": "Sol y luego complemento programado"
+        }
       }
     },
     "binary_sensor": {

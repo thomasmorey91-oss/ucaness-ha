@@ -292,8 +292,27 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
         })
         return self.async_show_form(step_id="recharge_suivi", data_schema=schema, errors=errors)
 
-    async def _enregistrer_recharge(self):
+    async def async_step_recharge_usage(self, user_input: dict[str, Any] | None = None):
+        """Habitudes : kilomètres par jour, présence de la voiture en journée, heure de départ."""
         p = self._profil()
+        if user_input is not None:
+            p.km_jour = user_input.get("km_jour") or None
+            p.presence = user_input.get("presence") or None
+            p.depart = str(user_input["depart"])[:5] if user_input.get("depart") else None
+            return await self._enregistrer_recharge(usage_fait=True)
+        schema = vol.Schema({
+            vol.Optional("km_jour", description={"suggested_value": p.km_jour}): NumberSelector(NumberSelectorConfig(
+                min=0, max=500, step=1, unit_of_measurement="km", mode=NumberSelectorMode.BOX)),
+            vol.Optional("presence", description={"suggested_value": p.presence}): SelectSelector(SelectSelectorConfig(
+                options=["journee", "soir", "variable"], translation_key="presence_vehicule", mode=SelectSelectorMode.LIST)),
+            vol.Optional("depart", description={"suggested_value": f"{p.depart}:00" if p.depart else None}): TimeSelector(),
+        })
+        return self.async_show_form(step_id="recharge_usage", data_schema=schema)
+
+    async def _enregistrer_recharge(self, usage_fait: bool = False):
+        p = self._profil()
+        if p.type in (recharge.BORNE, recharge.PRISE, recharge.SUIVI) and not usage_fait:
+            return await self.async_step_recharge_usage()
         p.notes = recharge.remarques(p)
         self._data[CONF_RECHARGE] = p.vers_dict()
         return await self._suivante()

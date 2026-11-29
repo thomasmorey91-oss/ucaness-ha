@@ -53,6 +53,8 @@ jobs:
         run: pytest -p no:homeassistant -p no:socket tests/test_suggestions.py
       - name: Profil de recharge neutre (lot 3)
         run: pytest -p no:homeassistant -p no:socket tests/test_recharge.py
+      - name: Recharge recommandée (lot 3)
+        run: pytest -p no:homeassistant -p no:socket tests/test_recommandation.py
       - name: Évaluation des offres d'électricité
         run: pytest -p no:homeassistant -p no:socket tests/test_tarifs.py
       - name: Grilles et offres de référence par pays

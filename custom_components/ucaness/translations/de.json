@@ -143,6 +143,15 @@
           "puissance": "Gemessene Ladeleistung",
           "energie": "Ladeenergie (optional)"
         }
+      },
+      "recharge_usage": {
+        "title": "Laden: Ihre Gewohnheiten",
+        "description": "Mit diesen Antworten wird die passende Ladestrategie empfohlen. Ucan verfeinert sie anschließend durch Messungen.",
+        "data": {
+          "km_jour": "Kilometer pro Tag (Durchschnitt)",
+          "presence": "Ist das Auto tagsüber zu Hause?",
+          "depart": "Übliche Abfahrtszeit"
+        }
       }
     },
     "error": {
@@ -420,6 +429,16 @@
           "description": "Erneut vorschlagen."
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "Ladestrategie empfehlen",
+      "description": "Ucan schlägt die Ladestrategie vor, die zu Ihrer Ausrüstung, Ihrem Fahrzeug und Ihren Gewohnheiten passt, mit Gründen, Annahmen und Alternativen. Nur Berechnung: Es wird nichts geschaltet.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Gerät",
+          "description": "Zu verwendender UCANESS-Eintrag (optional bei nur einem Gerät)."
+        }
+      }
     }
   },
   "selector": {
@@ -505,6 +524,13 @@
         "oui": "Ja",
         "non": "Nein",
         "inconnu": "Weiß ich nicht"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "Ja, an den meisten Tagen tagsüber",
+        "soir": "Nein, nur abends und am Wochenende",
+        "variable": "Unterschiedlich"
       }
     }
   },
@@ -808,6 +834,16 @@
       },
       "suggestions": {
         "name": "Vorschläge"
+      },
+      "recharge_recommandee": {
+        "name": "Empfohlenes Laden",
+        "state": {
+          "observer": "Beobachten und lernen",
+          "surplus_seul": "Solar, mit Sicherheitsnachladung",
+          "surplus_puis_creuses": "Solar, dann Niedertarif",
+          "heures_creuses": "Niedertarif",
+          "surplus_puis_programme": "Solar, dann geplante Nachladung"
+        }
       }
     },
     "binary_sensor": {

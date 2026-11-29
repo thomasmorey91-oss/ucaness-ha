@@ -51,6 +51,11 @@ from .const import (
 from .coordinator import UcanessConfigEntry, UcanessCoordinator
 from . import catalogue, mise_en_service, optimiseur, reglages, tarifs
 
+
+def fonctions_ha_injection() -> str:
+    from .fonctions_ha import E_INJECTION
+    return E_INJECTION
+
 _LOGGER = logging.getLogger(__name__)
 
 SERVICE_TEST = "tester_api"
@@ -61,6 +66,7 @@ SERVICE_PLAN = "plages_depuis_plan"
 SERVICE_OFFRES = "evaluer_offres"
 SERVICE_SIMULER = "simuler"
 SERVICE_NE_PLUS_PROPOSER = "ne_plus_proposer"
+SERVICE_RECOMMANDER = "recommander_recharge"
 
 ATTR_ENTRY = "config_entry_id"
 HHMM = vol.All(cv.string, vol.Match(r"^([01]\d|2[0-3]):?[0-5]\d$"))
@@ -530,6 +536,19 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         await _coordinator(hass, entry).fonctions.ne_plus_proposer(fonction, call.data["retablir"])
 
     hass.services.async_register(DOMAIN, SERVICE_NE_PLUS_PROPOSER, ne_plus_proposer, schema=NE_PLUS_PROPOSER_SCHEMA)
+
+    async def recommander_recharge(call: ServiceCall) -> ServiceResponse:
+        """Stratégie de recharge recommandée pour ce foyer, expliquée. Calcul seul, rien n'est commandé."""
+        entry = _entry(hass, call)
+        fonctions = _coordinator(hass, entry).fonctions
+        injection = await fonctions._par_jour(fonctions_ha_injection(), "change", 30)
+        r = fonctions.recommander(injection)
+        fonctions.recommandation = r
+        fonctions._notifier()
+        return r.vers_dict()
+
+    hass.services.async_register(DOMAIN, SERVICE_RECOMMANDER, recommander_recharge, schema=TEST_SCHEMA,
+                                 supports_response=SupportsResponse.ONLY)
     hass.services.async_register(
         DOMAIN, SERVICE_WINDOWS, definir_plages_charge, schema=WINDOWS_SCHEMA, supports_response=SupportsResponse.OPTIONAL
     )

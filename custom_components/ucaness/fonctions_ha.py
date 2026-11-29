@@ -21,7 +21,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_chang
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from . import capacites as cap, reglages, suggestions as sug
+from . import capacites as cap, recommandation as reco, reglages, suggestions as sug, vehicule_ha
 from .const import CONF_DEVICE_CODE, DOMAIN
 from .coordinator import UcanessConfigEntry
 from .routage_ha import CONF_ROUTAGE, JOURS_SIMULATION
@@ -49,6 +49,7 @@ class Fonctions:
         self.derniere_analyse: str | None = None
         self.jours_historique = 0
         self.manques: list[str] = []
+        self.recommandation: reco.Recommandation | None = None
         self._ecouteurs: list[Callable[[], None]] = []
 
     # ------------------------------------------------------------------ cycle de vie
@@ -187,9 +188,40 @@ class Fonctions:
         self.a_annoncer = [s.fonction for s in annonces]
         for s in annonces:
             self.annoncees[s.fonction] = s.valeur_reference
+        self.recommandation = self.recommander(injection)
         self.derniere_analyse = dt_util.now().isoformat(timespec="minutes")
         await self._store.async_save({"refusees": self.refusees, "annoncees": self.annoncees})
         self._notifier()
+
+    def recommander(self, injection: dict[date, float] | None = None) -> reco.Recommandation:
+        """Stratégie de recharge recommandée pour ce foyer (recommandation.py). Calcul seul."""
+        valeur = lambda cle: reglages.valeur(self.hass, self.entry, cle)  # noqa: E731
+        profil = recharge_profil(self.entry)
+        v = vehicule_ha.config(self.entry) or {}
+        injection = injection or {}
+
+        def heure(texte: Any):
+            try:
+                h, m = str(texte).split(":")[:2]
+                return dt_util.parse_time(f"{int(h):02d}:{int(m):02d}")
+            except (TypeError, ValueError):
+                return None
+        creuses = None
+        if valeur("type_tarif") != reglages.TARIF_BASE and heure(valeur("hc_debut")) and heure(valeur("hc_fin")):
+            creuses = (heure(valeur("hc_debut")), heure(valeur("hc_fin")))
+        nombre = lambda x: x if isinstance(x, (int, float)) else None  # noqa: E731
+        maison = reco.Maison(
+            surplus_kwh_j=(sum(injection.values()) / len(injection)) if injection else None,
+            jours_mesures=len(injection), heures_creuses=creuses, prix_hp=nombre(valeur("prix_hp")),
+            prix_hc=nombre(valeur("prix_hc")) if creuses else None, prix_injection=nombre(valeur("prix_injection")),
+            batterie_maison=True,
+        )
+        vehicule = reco.Vehicule(v.get("capacite_kwh"), v.get("ac_kw"), v.get("phases"), v.get("conso_kwh_100km"))
+        usage = reco.Usage(profil.km_jour, profil.presence, heure(profil.depart) if profil.depart else None)
+        r = reco.recommander(profil, vehicule, usage, maison)
+        if not v:
+            r.manquants.insert(0, "véhicule (Options > Votre véhicule)")
+        return r
 
     async def ne_plus_proposer(self, fonction: str, retablir: bool = False) -> None:
         if retablir:
@@ -203,6 +235,10 @@ class Fonctions:
     # ------------------------------------------------------------------ publication
     def attributs_fonctions(self) -> dict[str, Any]:
         return {"fonctions": cap.vers_dict(self.etats())}
+
+    def attributs_recommandation(self) -> dict[str, Any]:
+        r = self.recommandation or self.recommander()
+        return {**r.vers_dict(), "derniere_analyse": self.derniere_analyse}
 
     def attributs_suggestions(self) -> dict[str, Any]:
         return {

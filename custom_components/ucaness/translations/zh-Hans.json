@@ -143,6 +143,15 @@
           "puissance": "实测充电功率",
           "energie": "充电电量（可选）"
         }
+      },
+      "recharge_usage": {
+        "title": "充电：您的习惯",
+        "description": "这些回答用于推荐适合您的充电策略。之后 Ucan 会根据测量结果加以完善。",
+        "data": {
+          "km_jour": "每天行驶公里数（平均）",
+          "presence": "白天车辆在家吗？",
+          "depart": "通常出发时间"
+        }
       }
     },
     "error": {
@@ -420,6 +429,16 @@
           "description": "重新建议。"
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "推荐充电策略",
+      "description": "Ucan 根据您的设备、车辆和习惯推荐合适的充电策略，并说明理由、假设和备选方案。仅计算：不会控制任何设备。",
+      "fields": {
+        "config_entry_id": {
+          "name": "设备",
+          "description": "要使用的 UCANESS 条目（只有一台设备时可选）。"
+        }
+      }
     }
   },
   "selector": {
@@ -505,6 +524,13 @@
         "oui": "是",
         "non": "否",
         "inconnu": "不知道"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "是，大多数日子白天在家",
+        "soir": "否，只有晚上和周末在家",
+        "variable": "不一定"
       }
     }
   },
@@ -808,6 +834,16 @@
       },
       "suggestions": {
         "name": "建议"
+      },
+      "recharge_recommandee": {
+        "name": "推荐的充电方式",
+        "state": {
+          "observer": "观察并学习",
+          "surplus_seul": "光伏充电，出发前安全补充",
+          "surplus_puis_creuses": "先光伏，后谷电",
+          "heures_creuses": "谷电时段",
+          "surplus_puis_programme": "先光伏，后定时补充"
+        }
       }
     },
     "binary_sensor": {
