@@ -126,4 +126,59 @@ def test_ce_qu_ucan_peut_piloter(pg):
     assert got["titres"] == ["Recharge de nuit", "Piscine sur surplus"]
     assert got["statuts"] == ["Activé", "Non activé"]
     assert got["manque"] == "Il manque : un relais sur la pompe de piscine"
-    assert got["lien"] == "Activer dans les options d'Ucan" and got["vers"] == "/config/integrations/integration/ucaness"
+    assert got["lien"] == "Paramètres avancés de l'intégration" and got["vers"] == "/config/integrations/integration/ucaness"
+
+
+def test_fenetre_activation_deroule_le_questionnaire(pg):
+    got = pg.evaluate("""async () => {
+        const m = await import('/www/ucaness/ucaness-cards.js');
+        const appels = [];
+        const reponses = {
+          start: { flow_id: 'f1', type: 'form', step_id: 'init', data_schema: [
+            { name: 'scan_interval', required: true, default: 60, type: 'integer' },
+            { name: 'app_key', default: 'cle', type: 'string' },
+            { name: 'app_secret', default: '', selector: { text: { type: 'password' } } },
+            { name: 'write_enabled', required: true, default: false, type: 'boolean' },
+            { name: 'configurer_mesure', default: false, type: 'boolean' },
+            { name: 'configurer_routage', default: false, type: 'boolean' },
+            { name: 'configurer_recharge', default: false, type: 'boolean' } ] },
+          init: { flow_id: 'f1', type: 'form', step_id: 'routage_usage', data_schema: [
+            { name: 'usage', required: true, default: 'chauffe_eau', selector: { select: { options: ['chauffe_eau', 'piscine'], mode: 'list' } } } ] },
+          routage_usage: { flow_id: 'f1', type: 'form', step_id: 'routage_ballon', data_schema: [
+            { name: 'technologie', required: true, default: 'inconnu', selector: { select: { options: ['resistif', 'thermodynamique', 'inconnu'], mode: 'list', translation_key: 'technologie_ballon' } } },
+            { name: 'puissance_w', selector: { number: { min: 100, max: 6000, step: 50, unit_of_measurement: 'W' } } },
+            { name: 'sonde', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } } ] },
+          routage_ballon: { type: 'create_entry' },
+        };
+        let etape = 'start';
+        const hass = { states: { 'sensor.t': { entity_id: 'sensor.t', state: '50', attributes: { device_class: 'temperature', friendly_name: 'Ballon' } } },
+          language: 'fr', locale: { language: 'fr' }, localize: (k) => k === 'component.ucaness.selector.technologie_ballon.options.thermodynamique' ? 'Thermodynamique' : '',
+          callWS: async () => [{ entry_id: 'e1', state: 'loaded' }],
+          callApi: async (meth, chemin, data) => { appels.push([meth, chemin, data]); if (meth === 'DELETE') return {}; const r = reponses[etape]; etape = r.step_id || 'fin'; return r; } };
+        const el = m.ucActiver(hass, { cle: 'chauffe_eau', titre: 'Chauffe-eau sur surplus', manque: ['un relais sur le chauffe-eau'], manquants: ['relais_chauffe_eau'] });
+        const r = el.shadowRoot;
+        const intro = { titre: r.querySelector('h2').textContent, mq: r.querySelector('.mq').textContent };
+        r.querySelector('[data-a="go"]').click();
+        for (let i = 0; i < 20 && !r.querySelector('input[name="technologie"]'); i++) await new Promise((ok) => setTimeout(ok, 20));
+        const libelles = [...r.querySelectorAll('.ra label')].map((x) => x.textContent.trim());
+        const sondes = [...r.querySelectorAll('select[name="sonde"] option')].map((x) => x.textContent);
+        r.querySelector('input[name="technologie"][value="thermodynamique"]').checked = true;
+        r.querySelector('input[name="puissance_w"]').value = '700';
+        r.querySelector('select[name="sonde"]').value = 'sensor.t';
+        r.querySelector('[data-a="ok"]').click();
+        for (let i = 0; i < 20 && !r.querySelector('.ok'); i++) await new Promise((ok) => setTimeout(ok, 20));
+        const fini = r.querySelector('.ok').textContent;
+        el.remove();
+        return { intro, libelles, sondes, fini, appels };
+    }""")
+    assert got["intro"]["titre"] == "Chauffe-eau sur surplus" and "un relais sur le chauffe-eau" in got["intro"]["mq"]
+    assert got["libelles"] == ["resistif", "Thermodynamique", "inconnu"] and got["sondes"] == ["", "Ballon"]
+    assert "7 jours" in got["fini"]
+    appels = got["appels"]
+    assert appels[0] == ["POST", "config/config_entries/options/flow", {"handler": "e1", "show_advanced_options": False}]
+    # écran technique : valeurs actuelles, seule la case du routage cochée, secret non envoyé (vide = gardé)
+    assert appels[1][2] == {"scan_interval": 60, "app_key": "cle", "write_enabled": False, "configurer_mesure": False,
+                            "configurer_routage": True, "configurer_recharge": False}
+    assert appels[2][2] == {"usage": "chauffe_eau"}                       # usage déjà connu : question passée
+    assert appels[3][2] == {"technologie": "thermodynamique", "puissance_w": 700, "sonde": "sensor.t"}
+    assert len(appels) == 4                                                 # terminé : pas de suppression du flux

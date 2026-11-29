@@ -2,6 +2,15 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `carte-activation`)
+
+### Cartes 0.17.0 : activer une fonction sans quitter le tableau de bord
+- Bouton « Activer » sur chaque fonction « Non activé » de la carte Commandes. La fenêtre UCANESS explique la fonction et ce qu'il faut installer, puis déroule le questionnaire des options de l'intégration (API `config_entries/options/flow`), une étape à la fois.
+- L'écran technique de départ (fréquence, clé d'application) est rempli avec les valeurs actuelles et passé ; seule la case de la fonction est cochée (plus « compteur » s'il manque). L'usage déjà connu (chauffe-eau, piscine, PAC) n'est pas redemandé.
+- Champs : choix (boutons ou liste), nombres, heures, cases, textes, entités (liste des entités qui conviennent, par domaine et classe). Libellés, descriptions et erreurs repris des traductions de l'intégration.
+- Fonctions sans questionnaire (recharge de nuit, mode alerte) : explication et « raccordement par votre installateur ».
+- Le lien vers la page de l'intégration reste en secours (« Paramètres avancés de l'intégration »).
+
 ## 29/11/2026 (branche `carte-commandes-titre`)
 
 ### Cartes 0.16.0 et intégration 0.16.1 : ce qu'Ucan peut piloter
