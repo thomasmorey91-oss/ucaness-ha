@@ -2,6 +2,12 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `lot-4-bilans`)
+
+### Cartes 0.20.0 : bilan par période (lot 4)
+- `custom:ucaness-bilan-periode-card` : bilan du jour, de la semaine (lundi à dimanche), du mois ou d'une période choisie, avec navigation vers les périodes précédentes. Source : statistiques longues de Home Assistant des compteurs totaux de l'UHome (variation horaire jusqu'à 62 jours, journalière au-delà), entités trouvées seules.
+- Autoproduction (1 − achat / maison) et autoconsommation (1 − revente / solaire) distinctes ; solaire, maison, achat, revente, batterie chargée (dont part venue du réseau, estimée heure par heure, exacte la nuit) et déchargée séparés ; barres solaire / achat par pas ; contrôle du bilan (écart signalé au-delà de 5 %). Sept langues.
+
 ## 29/11/2026 (branche `lot-4-provenance`)
 
 ### Intégration 0.18.0 et cartes 0.19.0 : provenance des chiffres (lot 4)
