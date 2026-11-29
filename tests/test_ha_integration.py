@@ -1577,3 +1577,25 @@ async def test_recharge_simulee_suit_la_strategie_et_ne_commande_rien(hass, fake
 async def test_recharge_simulee_indisponible_sans_equipement(hass, fake_client):
     await _entry_with_options(hass, scan_interval=60)
     assert hass.states.get("sensor.ucan_recharge_simulee").state == "unavailable"
+
+
+async def test_recharge_simulee_lit_l_entite_branche(hass, fake_client):
+    hass.states.async_set("number.borne_courant", "16", {"unit_of_measurement": "A", "min": 6, "max": 32})
+    hass.states.async_set("sensor.borne_statut", "Ready")
+    hass.states.async_set("sensor.em", "-3000", {"device_class": "power", "unit_of_measurement": "W"})
+    entry = await _entry_with_options(
+        hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1},
+        recharge={"type": "borne", "intensite": "number.borne_courant", "phases": 1, "intensite_max_a": 32,
+                  "branche": "sensor.borne_statut"})
+    from custom_components.ucaness import recommandation as _r
+    entry.runtime_data.fonctions.recommandation = _r.Recommandation(_r.SURPLUS_SEUL, "t", "r")
+    sim = entry.runtime_data.recharge_sim
+    sim.decider("essai")
+    await hass.async_block_till_done()
+    etat = hass.states.get("sensor.ucan_recharge_simulee")
+    assert etat.state == "0" and etat.attributes["branche"] is False and etat.attributes["source_branche"] == "entite"
+    hass.states.async_set("sensor.borne_statut", "Connected: waiting for car demand")
+    sim.decider("essai")
+    await hass.async_block_till_done()
+    etat = hass.states.get("sensor.ucan_recharge_simulee")
+    assert etat.attributes["branche"] is True and etat.state == str(13 * 230)

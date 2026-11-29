@@ -121,7 +121,8 @@
           "puissance": "Potencia de recarga medida (opcional)",
           "energie": "Energía de recarga (opcional)",
           "intensite_min_a": "Intensidad mínima aceptada",
-          "intensite_max_a": "Intensidad máxima permitida"
+          "intensite_max_a": "Intensidad máxima permitida",
+          "branche": "Vehículo enchufado (opcional: estado del cargador o del vehículo)"
         }
       },
       "recharge_prise": {
@@ -133,7 +134,8 @@
           "type_prise": "Tipo de toma",
           "intensite_vehicule": "Intensidad ajustable por el vehículo (opcional)",
           "puissance_prise_w": "Potencia de recarga",
-          "reprise": "¿Reanuda el coche la carga solo tras un corte?"
+          "reprise": "¿Reanuda el coche la carga solo tras un corte?",
+          "branche": "Vehículo enchufado (opcional: estado del cargador o del vehículo)"
         }
       },
       "recharge_suivi": {

@@ -33,7 +33,7 @@ from .routage_ha import CONF_ROUTAGE
 from .routage import MODES as MODES_ROUTAGE
 from . import ballon, recharge
 from .reglages import valeur as valeur_reglage
-from .recharge_ha import CONF_RECHARGE, reperer as reperer_recharge
+from .recharge_ha import CONF_RECHARGE, reperer as reperer_recharge, reperer_branche
 from .vehicule_ha import CONF_VEHICULE, DEFAUTS as DEFAUTS_VEHICULE, couleur_hex, couleur_rgb
 from .const import (
     CONF_APP_KEY,
@@ -221,6 +221,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
             p.commande = user_input.get("commande") or None
             p.puissance = user_input.get("puissance") or None
             p.energie = user_input.get("energie") or None
+            p.branche = user_input.get("branche") or None
             p.intensite_min_a = int(user_input["intensite_min_a"])
             p.intensite_max_a = int(user_input["intensite_max_a"])
             errors = recharge.valider(p)
@@ -235,6 +236,8 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 EntitySelectorConfig(domain="sensor", device_class="power")),
             vol.Optional("energie", description={"suggested_value": p.energie}): EntitySelector(
                 EntitySelectorConfig(domain="sensor", device_class="energy")),
+            vol.Optional("branche", description={"suggested_value": p.branche or next(iter(reperer_branche(self.hass)), None)}): EntitySelector(
+                EntitySelectorConfig(domain=["binary_sensor", "sensor", "select"])),
             vol.Required("intensite_min_a", default=p.intensite_min_a): NumberSelector(NumberSelectorConfig(
                 min=recharge.INTENSITE_MIN_A, max=recharge.INTENSITE_MAX_A, step=1, unit_of_measurement="A", mode=NumberSelectorMode.BOX)),
             vol.Required("intensite_max_a", default=p.intensite_max_a): NumberSelector(NumberSelectorConfig(
@@ -254,6 +257,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
             if p.type_prise != ancien_type and p.puissance_prise_w == recharge.PRISE_DEFAUT_W.get(ancien_type):
                 p.puissance_prise_w = recharge.PRISE_DEFAUT_W[p.type_prise]    # valeur par défaut du nouveau type
             p.intensite_vehicule = user_input.get("intensite_vehicule") or None
+            p.branche = user_input.get("branche") or None
             p.reprise_apres_coupure = {"oui": True, "non": False}.get(user_input.get("reprise"))
             errors = recharge.valider(p)
             if not errors:
@@ -268,6 +272,8 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 options=list(recharge.TYPES_PRISE), translation_key="type_prise", mode=SelectSelectorMode.LIST)),
             vol.Optional("intensite_vehicule", description={"suggested_value": p.intensite_vehicule}): EntitySelector(
                 EntitySelectorConfig(domain="number")),
+            vol.Optional("branche", description={"suggested_value": p.branche or next(iter(reperer_branche(self.hass)), None)}): EntitySelector(
+                EntitySelectorConfig(domain=["binary_sensor", "sensor", "select"])),
             vol.Required("puissance_prise_w", default=p.puissance_prise_w): NumberSelector(NumberSelectorConfig(
                 min=500, max=3700, step=50, unit_of_measurement="W", mode=NumberSelectorMode.BOX)),
             vol.Required("reprise", default=reprise): SelectSelector(SelectSelectorConfig(

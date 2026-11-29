@@ -121,7 +121,8 @@
           "puissance": "Puissance de recharge mesurée (facultatif)",
           "energie": "Énergie de recharge (facultatif)",
           "intensite_min_a": "Intensité minimale acceptée",
-          "intensite_max_a": "Intensité maximale autorisée"
+          "intensite_max_a": "Intensité maximale autorisée",
+          "branche": "Véhicule branché (facultatif : état de la borne ou du véhicule)"
         }
       },
       "recharge_prise": {
@@ -133,7 +134,8 @@
           "type_prise": "Type de prise",
           "intensite_vehicule": "Intensité réglable par le véhicule (facultatif)",
           "puissance_prise_w": "Puissance de recharge",
-          "reprise": "La voiture reprend-elle la charge seule après une coupure ?"
+          "reprise": "La voiture reprend-elle la charge seule après une coupure ?",
+          "branche": "Véhicule branché (facultatif : état de la borne ou du véhicule)"
         }
       },
       "recharge_suivi": {

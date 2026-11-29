@@ -21,7 +21,7 @@ from homeassistant.util import dt as dt_util
 from . import journal, recharge_sim, recommandation, reglages, vehicule_ha
 from .const import CONF_DEVICE_CODE, DOMAIN
 from .coordinator import UcanessConfigEntry
-from .recharge_ha import profil as profil_recharge
+from .recharge_ha import branche as branche_vehicule, profil as profil_recharge
 
 INTERVALLE = timedelta(seconds=30)
 JOURS_SIMULATION = 7
@@ -55,6 +55,7 @@ class RechargeSimulee:
         self.simulation_depuis: float | None = None
         self._store = Store(hass, VERSION_STOCKAGE, f"{DOMAIN}.recharge.{entry.data[CONF_DEVICE_CODE]}")
         self._ecouteurs: list[Callable[[], None]] = []
+        self.vehicule_branche: bool | None = None
 
     @property
     def active(self) -> bool:
@@ -85,8 +86,10 @@ class RechargeSimulee:
 
     def _vehicule(self, local: Any) -> recharge_sim.Vehicule:
         cfg = vehicule_ha.config(self.entry) or {}
-        puissance = _nombre(self.hass, self.profil.puissance)
-        branche = True if puissance is not None and puissance > SEUIL_BRANCHE_W else None
+        branche = branche_vehicule(self.hass, self.profil)
+        if branche is None:     # repli : la recharge consomme, le véhicule est donc branché
+            puissance = _nombre(self.hass, self.profil.puissance)
+            branche = True if puissance is not None and puissance > SEUIL_BRANCHE_W else None
         capacite = cfg.get("capacite_kwh")
         return recharge_sim.Vehicule(
             soc=vehicule_ha.soc_mesure(self.hass, cfg) if cfg else None,
@@ -110,7 +113,9 @@ class RechargeSimulee:
         self.strategie = reco.strategie if reco is not None else recommandation.OBSERVER
         m = self.entry.runtime_data.suivi_mesure.mesure
         maintenant, local = time.time(), dt_util.now()
-        d = recharge_sim.decider(self.profil, self.strategie, self.etat, self._vehicule(local), m.reseau_w,
+        vehicule = self._vehicule(local)
+        self.vehicule_branche = vehicule.branche
+        d = recharge_sim.decider(self.profil, self.strategie, self.etat, vehicule, m.reseau_w,
                                  m.pilotable, m.pilotable_lent, maintenant, local, self._heures_creuses())
         self.decision = d
         if d.changement:
@@ -136,6 +141,8 @@ class RechargeSimulee:
             "strategie": self.strategie,
             "equipement": self.profil.type,
             "modulable": self.profil.modulable,
+            "branche": self.vehicule_branche,
+            "source_branche": "entite" if self.profil.branche else "puissance",
             "en_charge_simule": bool(d and d.en_charge),
             "intensite_a": d.intensite_a if d else None,
             "motif": d.motif if d else None,

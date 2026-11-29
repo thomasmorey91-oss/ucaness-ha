@@ -121,7 +121,8 @@
           "puissance": "Measured charging power (optional)",
           "energie": "Charging energy (optional)",
           "intensite_min_a": "Minimum accepted current",
-          "intensite_max_a": "Maximum allowed current"
+          "intensite_max_a": "Maximum allowed current",
+          "branche": "Vehicle plugged in (optional: charger or vehicle status)"
         }
       },
       "recharge_prise": {
@@ -133,7 +134,8 @@
           "type_prise": "Socket type",
           "intensite_vehicule": "Current set by the vehicle (optional)",
           "puissance_prise_w": "Charging power",
-          "reprise": "Does the car resume charging by itself after a power cut?"
+          "reprise": "Does the car resume charging by itself after a power cut?",
+          "branche": "Vehicle plugged in (optional: charger or vehicle status)"
         }
       },
       "recharge_suivi": {

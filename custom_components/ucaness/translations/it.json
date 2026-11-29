@@ -121,7 +121,8 @@
           "puissance": "Potenza di ricarica misurata (facoltativo)",
           "energie": "Energia di ricarica (facoltativo)",
           "intensite_min_a": "Corrente minima accettata",
-          "intensite_max_a": "Corrente massima consentita"
+          "intensite_max_a": "Corrente massima consentita",
+          "branche": "Veicolo collegato (facoltativo: stato della colonnina o del veicolo)"
         }
       },
       "recharge_prise": {
@@ -133,7 +134,8 @@
           "type_prise": "Tipo di presa",
           "intensite_vehicule": "Corrente regolabile dal veicolo (facoltativo)",
           "puissance_prise_w": "Potenza di ricarica",
-          "reprise": "L'auto riprende la carica da sola dopo un'interruzione?"
+          "reprise": "L'auto riprende la carica da sola dopo un'interruzione?",
+          "branche": "Veicolo collegato (facoltativo: stato della colonnina o del veicolo)"
         }
       },
       "recharge_suivi": {
