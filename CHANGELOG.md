@@ -2,7 +2,18 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
-## 29/11/2026 (branche `fonctions-suggestions`)
+## 29/11/2026 (branche `lot-3-profil-recharge`)
+
+### Intégration 0.12.0 : profil de recharge neutre, par questionnaire (lot 3)
+- Options > « Configurer la recharge du véhicule » : questionnaire qui ne pose que les questions utiles. Équipement (repéré ou décrit) : borne pilotable, prise commandée, recharge observée seulement, ou pas de recharge ; raccordement mono ou triphasé ; puissance souscrite.
+- **Aucune marque supposée** (décision de Thomas, 29/11/2026) : les bornes sont repérées par leurs capacités (réglage d'intensité en A, interrupteur, mesures sur un même appareil), les prises par un interrupteur et une mesure dont le nom évoque la recharge. L'utilisateur confirme ou corrige.
+- Borne : consigne d'intensité et/ou marche-arrêt, mesures, intensités minimale et maximale (6 à 32 A).
+- Prise : type (renforcée, classique, autre) avec puissance par défaut modifiable, commande par n'importe quel interrupteur, mesure, intensité réglable par l'intégration du véhicule (facultatif), reprise de la charge après une coupure.
+- Le profil débloque les fonctions de recharge dans `sensor.ucaness_fonctions` (borne ou prise modulable, prise tout-ou-rien). Remarques enregistrées sans bloquer (pas de mesure, reprise à vérifier, plafond inconnu, borne au-dessus de l'abonnement…).
+- Les options cochées s'enchaînent dans l'ordre : compteur, charge sur le surplus, recharge, véhicule.
+- Rien n'est commandé : les stratégies de recharge (tout-ou-rien, modulation) viennent ensuite, en simulation.
+
+## 29/11/2026 (PR #53)
 
 ### Intégration 0.11.0 : fonctions disponibles et suggestions chiffrées
 - `sensor.ucaness_fonctions` : chaque fonction d'Ucan et son statut, calculé par le registre des capacités à partir de ce qui est présent (UHome, mesure réseau, contrat, prévision, charges déclarées). Une fonction en attente dit ce qui lui manque (« Chauffe-eau sur surplus · en attente d'un relais sur le chauffe-eau »).

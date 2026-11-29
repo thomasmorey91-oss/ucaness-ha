@@ -25,6 +25,7 @@ from . import capacites as cap, reglages, suggestions as sug
 from .const import CONF_DEVICE_CODE, DOMAIN
 from .coordinator import UcanessConfigEntry
 from .routage_ha import CONF_ROUTAGE, JOURS_SIMULATION
+from .recharge_ha import profil as recharge_profil
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -96,6 +97,11 @@ class Fonctions:
             out.append(cap.Module("contrat", "tarif", frozenset({cap.TARIF})))
         if self.hass.states.get(E_PREVISION) is not None:
             out.append(cap.Module(E_PREVISION, "prevision_solaire", frozenset({cap.PREVISION_SOLAIRE})))
+        profil = recharge_profil(self.entry)
+        if profil.pilotable:
+            apport = cap.BORNE_MODULABLE if profil.modulable else cap.PRISE_PILOTEE
+            out.append(cap.Module(profil.intensite or profil.commande or "recharge", "recharge", frozenset({apport}),
+                                  disponible=self.hass.states.get(profil.intensite or profil.commande or "") is not None))
         for charge in (self.entry.options.get(CONF_ROUTAGE) or {}).get("charges") or []:
             apport = USAGES.get(charge.get("usage"))
             if apport:

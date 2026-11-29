@@ -40,7 +40,8 @@
           "write_enabled": "Escrita permitida (apenas modo e períodos de carga)",
           "configurer_vehicule": "Configurar o seu veículo elétrico no passo seguinte",
           "configurer_mesure": "Escolher o contador do ponto de ligação no passo seguinte",
-          "configurer_routage": "Configurar uma carga com o excedente solar (simulação) no passo seguinte"
+          "configurer_routage": "Configurar uma carga com o excedente solar (simulação) no passo seguinte",
+          "configurer_recharge": "Configurar o carregamento do veículo no passo seguinte"
         }
       },
       "vehicule_marque": {
@@ -101,10 +102,58 @@
           "retirer": "Retirar esta carga",
           "usage": "Utilização"
         }
+      },
+      "recharge_equipement": {
+        "title": "Carregamento do veículo: equipamento",
+        "description": "Como é carregado o veículo em casa? O Ucan deteta os equipamentos cujas entidades o permitem, seja qual for a marca: {reperes}. Escolha um ou descreva o seu. Nada é comandado: o perfil serve primeiro para a simulação.",
+        "data": {
+          "equipement": "Equipamento de carregamento",
+          "phases": "Ligação",
+          "puissance_souscrite_kva": "Potência contratada (opcional)"
+        }
+      },
+      "recharge_borne": {
+        "title": "Carregamento: carregador controlável",
+        "description": "Indique o que o carregador expõe no Home Assistant. A corrente ajustável permite seguir o excedente; sem ela, o carregador é ligado e desligado.",
+        "data": {
+          "intensite": "Consigna de corrente (A)",
+          "commande": "Ligar/desligar (opcional)",
+          "puissance": "Potência de carregamento medida (opcional)",
+          "energie": "Energia de carregamento (opcional)",
+          "intensite_min_a": "Corrente mínima aceite",
+          "intensite_max_a": "Corrente máxima permitida"
+        }
+      },
+      "recharge_prise": {
+        "title": "Carregamento: tomada comandada",
+        "description": "Tomada reforçada, normal ou outra, comandada por qualquer interruptor (módulo, contactor, tomada inteligente). Se a integração do seu veículo permitir ajustar a corrente de carga, indique-a: o carregamento poderá seguir o excedente.",
+        "data": {
+          "commande": "Interruptor da tomada ou do circuito",
+          "puissance": "Potência medida (opcional)",
+          "type_prise": "Tipo de tomada",
+          "intensite_vehicule": "Corrente ajustável pelo veículo (opcional)",
+          "puissance_prise_w": "Potência de carregamento",
+          "reprise": "O carro retoma o carregamento sozinho após um corte?"
+        }
+      },
+      "recharge_suivi": {
+        "title": "Carregamento: apenas acompanhamento",
+        "description": "O carregamento é observado, nunca comandado.",
+        "data": {
+          "puissance": "Potência de carregamento medida",
+          "energie": "Energia de carregamento (opcional)"
+        }
       }
     },
     "error": {
-      "trois_phases_au_plus": "No máximo três entidades (uma por fase)."
+      "trois_phases_au_plus": "No máximo três entidades (uma por fase).",
+      "phases_invalides": "Apenas monofásico ou trifásico.",
+      "commande_requise": "Escolha o interruptor que comanda a tomada.",
+      "commande_ou_intensite_requise": "Indique a consigna de corrente ou o interruptor do carregador.",
+      "intensites_invalides": "Correntes incoerentes: 6 A ≤ mínimo ≤ máximo ≤ 32 A.",
+      "mesure_requise": "Escolha a medição da potência de carregamento.",
+      "puissance_prise_invalide": "Potência de uma tomada: entre 500 e 3700 W.",
+      "type_prise_invalide": "Tipo de tomada desconhecido."
     }
   },
   "services": {
@@ -434,6 +483,28 @@
         "piscine": "Bomba da piscina",
         "pac": "Bomba de calor",
         "autre": "Outro"
+      }
+    },
+    "equipement_recharge": {
+      "options": {
+        "borne": "Outro carregador controlável",
+        "prise": "Tomada comandada",
+        "suivi": "Apenas acompanhamento",
+        "aucun": "Sem carregamento em casa"
+      }
+    },
+    "type_prise": {
+      "options": {
+        "renforcee": "Tomada reforçada (16 A)",
+        "classique": "Tomada normal (8 a 10 A)",
+        "autre": "Outra"
+      }
+    },
+    "reprise_recharge": {
+      "options": {
+        "oui": "Sim",
+        "non": "Não",
+        "inconnu": "Não sei"
       }
     }
   },

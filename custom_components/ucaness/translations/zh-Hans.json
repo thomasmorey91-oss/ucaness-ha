@@ -40,7 +40,8 @@
           "write_enabled": "允许写入（仅限工作模式和充电时段）",
           "configurer_vehicule": "在下一步设置您的电动汽车",
           "configurer_mesure": "在下一步选择并网点电表",
-          "configurer_routage": "在下一步配置一个使用光伏余电的负载（模拟）"
+          "configurer_routage": "在下一步配置一个使用光伏余电的负载（模拟）",
+          "configurer_recharge": "在下一步配置车辆充电"
         }
       },
       "vehicule_marque": {
@@ -101,10 +102,58 @@
           "retirer": "移除此负载",
           "usage": "用途"
         }
+      },
+      "recharge_equipement": {
+        "title": "车辆充电：设备",
+        "description": "车辆在家如何充电？Ucan 会根据实体的能力找出可用的充电设备，不限品牌：{reperes}。请选择一个，或描述您的设备。不会控制任何设备：该配置首先用于模拟。",
+        "data": {
+          "equipement": "充电设备",
+          "phases": "接线",
+          "puissance_souscrite_kva": "签约功率（可选）"
+        }
+      },
+      "recharge_borne": {
+        "title": "充电：可控充电桩",
+        "description": "请填写充电桩在 Home Assistant 中提供的实体。可调电流可让充电跟随余电；没有可调电流时，只能开关控制。",
+        "data": {
+          "intensite": "电流设定值（A）",
+          "commande": "开/关（可选）",
+          "puissance": "实测充电功率（可选）",
+          "energie": "充电电量（可选）",
+          "intensite_min_a": "可接受的最小电流",
+          "intensite_max_a": "允许的最大电流"
+        }
+      },
+      "recharge_prise": {
+        "title": "充电：受控插座",
+        "description": "加强型、普通或其他插座，由任意开关控制（智能模块、接触器、智能插座）。如果车辆集成可以调节充电电流，请选择它：充电即可跟随余电。",
+        "data": {
+          "commande": "插座或回路的开关",
+          "puissance": "实测功率（可选）",
+          "type_prise": "插座类型",
+          "intensite_vehicule": "车辆可调电流（可选）",
+          "puissance_prise_w": "充电功率",
+          "reprise": "断电后车辆会自动恢复充电吗？"
+        }
+      },
+      "recharge_suivi": {
+        "title": "充电：仅监测",
+        "description": "只观察充电，从不控制。",
+        "data": {
+          "puissance": "实测充电功率",
+          "energie": "充电电量（可选）"
+        }
       }
     },
     "error": {
-      "trois_phases_au_plus": "最多三个实体（每相一个）。"
+      "trois_phases_au_plus": "最多三个实体（每相一个）。",
+      "phases_invalides": "仅支持单相或三相。",
+      "commande_requise": "请选择控制插座的开关。",
+      "commande_ou_intensite_requise": "请填写电流设定值或充电桩开关。",
+      "intensites_invalides": "电流不一致：6 A ≤ 最小值 ≤ 最大值 ≤ 32 A。",
+      "mesure_requise": "请选择充电功率测量实体。",
+      "puissance_prise_invalide": "插座功率：500 至 3700 W。",
+      "type_prise_invalide": "未知的插座类型。"
     }
   },
   "services": {
@@ -434,6 +483,28 @@
         "piscine": "泳池泵",
         "pac": "热泵",
         "autre": "其他"
+      }
+    },
+    "equipement_recharge": {
+      "options": {
+        "borne": "其他可控充电桩",
+        "prise": "受控插座",
+        "suivi": "仅监测",
+        "aucun": "家中不充电"
+      }
+    },
+    "type_prise": {
+      "options": {
+        "renforcee": "加强型插座（16 A）",
+        "classique": "普通插座（8 至 10 A）",
+        "autre": "其他"
+      }
+    },
+    "reprise_recharge": {
+      "options": {
+        "oui": "是",
+        "non": "否",
+        "inconnu": "不知道"
       }
     }
   },

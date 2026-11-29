@@ -1416,3 +1416,77 @@ async def test_suggestions_aucune_avant_14_jours(hass, fake_client):
     await fonctions.analyser()
     etat = hass.states.get("sensor.ucan_suggestions")
     assert etat.state == "0" and etat.attributes["jours_historique"] == 10
+
+
+# ------------------------------------------------------------------ profil de recharge neutre (lot 3)
+
+async def _options_recharge(hass, entry, **cases):
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    return await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "scan_interval": 60, "app_key": "", "app_secret": "", "write_enabled": False, **cases})
+
+
+async def test_recharge_borne_reperee_sans_marque_puis_fonction_detectee(hass, fake_client):
+    from homeassistant.helpers import device_registry as dr
+    entry = await _entry_with_options(hass)
+    appareil = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("test", "borne")}, name="Borne essai")
+    registre = er.async_get(hass)
+    for dom, uid, attrs in (("number", "courant", {"unit_of_measurement": "A", "min": 6, "max": 32}),
+                            ("switch", "pause", {}),
+                            ("sensor", "puissance", {"unit_of_measurement": "W", "device_class": "power"})):
+        e = registre.async_get_or_create(dom, "test", uid, device_id=appareil.id, suggested_object_id=f"borne_{uid}")
+        hass.states.async_set(e.entity_id, "0", attrs)
+    flow = await _options_recharge(hass, entry, configurer_recharge=True)
+    assert flow["step_id"] == "recharge_equipement"
+    choix = flow["data_schema"].schema["equipement"].config["options"][0]["value"]
+    assert choix.startswith("repere_")
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"equipement": choix, "phases": "1", "puissance_souscrite_kva": 12})
+    assert flow["step_id"] == "recharge_borne"
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "intensite": "number.borne_courant", "commande": "switch.borne_pause", "puissance": "sensor.borne_puissance",
+        "intensite_min_a": 6, "intensite_max_a": 32})
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    profil = entry.options["recharge"]
+    assert profil["type"] == "borne" and profil["intensite"] == "number.borne_courant" and profil["puissance_souscrite_kva"] == 12
+
+
+async def test_recharge_prise_quelconque_et_erreur_sans_commande(hass, fake_client):
+    entry = await _entry_with_options(hass)
+    hass.states.async_set("switch.prise_garage", "off")
+    flow = await _options_recharge(hass, entry, configurer_recharge=True)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"equipement": "prise", "phases": "1"})
+    assert flow["step_id"] == "recharge_prise"
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "type_prise": "renforcee", "puissance_prise_w": 3200, "reprise": "inconnu"})
+    assert flow["errors"] == {"commande": "commande_requise"}
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "commande": "switch.prise_garage", "type_prise": "classique", "puissance_prise_w": 3200, "reprise": "oui"})
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    p = entry.options["recharge"]
+    assert p["type"] == "prise" and p["type_prise"] == "classique" and p["puissance_prise_w"] == 1800   # défaut du type
+    assert p["reprise_apres_coupure"] is True
+
+
+async def test_recharge_aucune_et_etapes_enchainees(hass, fake_client):
+    entry = await _entry_with_options(hass)
+    hass.states.async_set("sensor.em", "0", {"device_class": "power", "unit_of_measurement": "W"})
+    flow = await _options_recharge(hass, entry, configurer_mesure=True, configurer_recharge=True)
+    assert flow["step_id"] == "mesure_reseau"
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"entites": ["sensor.em"], "sens": "normal"})
+    assert flow["step_id"] == "recharge_equipement"
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"equipement": "aucun", "phases": "1"})
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options["recharge"]["type"] == "aucun" and entry.options["mesure_reseau"]["entites"] == ["sensor.em"]
+
+
+async def test_profil_borne_debloque_la_recharge_sur_surplus(hass, fake_client):
+    hass.states.async_set("sensor.em", "0", {"device_class": "power", "unit_of_measurement": "W"})
+    hass.states.async_set("number.borne_courant", "16", {"unit_of_measurement": "A", "min": 6, "max": 32})
+    await _entry_with_options(hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1},
+                              recharge={"type": "borne", "intensite": "number.borne_courant", "phases": 1})
+    fonctions = {f["cle"]: f for f in hass.states.get("sensor.ucaness_fonctions").attributes["fonctions"]}
+    assert fonctions["recharge_ve"]["statut"] == "detectee"
+    assert fonctions["limite_phase"]["statut"] == "en_attente"     # mesure par phase absente

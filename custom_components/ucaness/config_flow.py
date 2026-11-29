@@ -31,6 +31,8 @@ from .reglages import CONF_REGLAGES
 from .mesure_ha import CONF_MESURE, candidats as candidats_compteur, config as config_mesure
 from .routage_ha import CONF_ROUTAGE
 from .routage import MODES as MODES_ROUTAGE
+from . import recharge
+from .recharge_ha import CONF_RECHARGE, reperer as reperer_recharge
 from .vehicule_ha import CONF_VEHICULE, DEFAUTS as DEFAUTS_VEHICULE, couleur_hex, couleur_rgb
 from .const import (
     CONF_APP_KEY,
@@ -136,20 +138,18 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 CONF_WRITE_ENABLED: bool(user_input.get(CONF_WRITE_ENABLED, False)),
             }
             # Les réglages du pilotage (reglages.py) et le véhicule vivent aussi dans les options : on les garde.
-            for cle in (CONF_REGLAGES, CONF_VEHICULE, CONF_MESURE, CONF_ROUTAGE):
+            for cle in (CONF_REGLAGES, CONF_VEHICULE, CONF_MESURE, CONF_ROUTAGE, CONF_RECHARGE):
                 if cle in options:
                     data[cle] = options[cle]
-            self._vehicule_ensuite = bool(user_input.get("configurer_vehicule"))
-            if user_input.get("configurer_routage"):
-                self._data = data
-                return await self.async_step_routage_charge()
-            if user_input.get("configurer_mesure"):
-                self._data = data
-                return await self.async_step_mesure_reseau()
-            if user_input.get("configurer_vehicule"):
-                self._data = data
-                return await self.async_step_vehicule_marque()
-            return self.async_create_entry(title="", data=data)
+            self._data = data
+            # Étapes cochées, dans cet ordre ; le véhicule (qui crée l'entrée) vient toujours en dernier.
+            self._etapes = [etape for case, etape in (
+                ("configurer_mesure", self.async_step_mesure_reseau),
+                ("configurer_routage", self.async_step_routage_charge),
+                ("configurer_recharge", self.async_step_recharge_equipement),
+                ("configurer_vehicule", self.async_step_vehicule_marque),
+            ) if user_input.get(case)]
+            return await self._suivante()
         schema = vol.Schema(
             {
                 vol.Required(
@@ -162,10 +162,141 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 vol.Required(CONF_WRITE_ENABLED, default=options.get(CONF_WRITE_ENABLED, False)): bool,
                 vol.Optional("configurer_mesure", default=False): bool,
                 vol.Optional("configurer_routage", default=False): bool,
+                vol.Optional("configurer_recharge", default=False): bool,
                 vol.Optional("configurer_vehicule", default=False): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
+
+    async def _suivante(self):
+        """Étape cochée suivante, ou enregistrement des options."""
+        etapes = getattr(self, "_etapes", [])
+        if etapes:
+            return await etapes.pop(0)()
+        return self.async_create_entry(title="", data=self._data)
+
+    # ---------------------------------------------------------------- recharge du véhicule (profil neutre)
+
+    def _profil(self) -> recharge.Profil:
+        if not hasattr(self, "_profil_recharge"):
+            self._profil_recharge = recharge.Profil.depuis_dict(self._data.get(CONF_RECHARGE))
+        return self._profil_recharge
+
+    async def async_step_recharge_equipement(self, user_input: dict[str, Any] | None = None):
+        """Question 1 : comment le véhicule est-il rechargé ? Les équipements repérés sont proposés."""
+        candidats = {f"repere_{i}": c for i, c in enumerate(reperer_recharge(self.hass))}
+        p = self._profil()
+        if user_input is not None:
+            choix = user_input["equipement"]
+            p.phases = int(user_input.get("phases", p.phases))
+            p.puissance_souscrite_kva = user_input.get("puissance_souscrite_kva") or None
+            if choix in candidats:
+                self._profil_recharge = p = recharge.depuis_candidat(candidats[choix], p)
+            else:
+                p.type = choix
+            if p.type == recharge.AUCUN:
+                return await self._enregistrer_recharge()
+            return await getattr(self, f"async_step_recharge_{p.type}")()
+        options = [{"value": cle, "label": f"{c.nom} ({c.type})"} for cle, c in candidats.items()]
+        options += [{"value": t, "label": t} for t in (recharge.BORNE, recharge.PRISE, recharge.SUIVI, recharge.AUCUN)]
+        defaut = next(iter(candidats), None) or (p.type if p.type != recharge.AUCUN else recharge.BORNE)
+        schema = vol.Schema({
+            vol.Required("equipement", default=defaut): SelectSelector(SelectSelectorConfig(
+                options=options, translation_key="equipement_recharge", mode=SelectSelectorMode.LIST)),
+            vol.Required("phases", default=str(p.phases)): SelectSelector(SelectSelectorConfig(
+                options=["1", "3"], translation_key="phases", mode=SelectSelectorMode.LIST)),
+            vol.Optional("puissance_souscrite_kva", description={"suggested_value": p.puissance_souscrite_kva}): NumberSelector(
+                NumberSelectorConfig(min=3, max=36, step=1, unit_of_measurement="kVA", mode=NumberSelectorMode.BOX)),
+        })
+        return self.async_show_form(step_id="recharge_equipement", data_schema=schema, description_placeholders={
+            "reperes": ", ".join(c.nom for c in candidats.values()) or "—"})
+
+    async def async_step_recharge_borne(self, user_input: dict[str, Any] | None = None):
+        """Borne pilotable : consigne d'intensité (et/ou marche-arrêt), mesures, plage d'intensité."""
+        p = self._profil()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            p.intensite = user_input.get("intensite") or None
+            p.commande = user_input.get("commande") or None
+            p.puissance = user_input.get("puissance") or None
+            p.energie = user_input.get("energie") or None
+            p.intensite_min_a = int(user_input["intensite_min_a"])
+            p.intensite_max_a = int(user_input["intensite_max_a"])
+            errors = recharge.valider(p)
+            if not errors:
+                return await self._enregistrer_recharge()
+        schema = vol.Schema({
+            vol.Optional("intensite", description={"suggested_value": p.intensite}): EntitySelector(
+                EntitySelectorConfig(domain="number")),
+            vol.Optional("commande", description={"suggested_value": p.commande}): EntitySelector(
+                EntitySelectorConfig(domain=["switch", "button", "input_boolean"])),
+            vol.Optional("puissance", description={"suggested_value": p.puissance}): EntitySelector(
+                EntitySelectorConfig(domain="sensor", device_class="power")),
+            vol.Optional("energie", description={"suggested_value": p.energie}): EntitySelector(
+                EntitySelectorConfig(domain="sensor", device_class="energy")),
+            vol.Required("intensite_min_a", default=p.intensite_min_a): NumberSelector(NumberSelectorConfig(
+                min=recharge.INTENSITE_MIN_A, max=recharge.INTENSITE_MAX_A, step=1, unit_of_measurement="A", mode=NumberSelectorMode.BOX)),
+            vol.Required("intensite_max_a", default=p.intensite_max_a): NumberSelector(NumberSelectorConfig(
+                min=recharge.INTENSITE_MIN_A, max=recharge.INTENSITE_MAX_A, step=1, unit_of_measurement="A", mode=NumberSelectorMode.BOX)),
+        })
+        return self.async_show_form(step_id="recharge_borne", data_schema=schema, errors=errors)
+
+    async def async_step_recharge_prise(self, user_input: dict[str, Any] | None = None):
+        """Prise ou circuit en tout-ou-rien : commande, mesure, puissance, reprise après coupure."""
+        p = self._profil()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            p.commande = user_input.get("commande") or None
+            p.puissance = user_input.get("puissance") or None
+            ancien_type, p.type_prise = p.type_prise, user_input["type_prise"]
+            p.puissance_prise_w = float(user_input["puissance_prise_w"])
+            if p.type_prise != ancien_type and p.puissance_prise_w == recharge.PRISE_DEFAUT_W.get(ancien_type):
+                p.puissance_prise_w = recharge.PRISE_DEFAUT_W[p.type_prise]    # valeur par défaut du nouveau type
+            p.intensite_vehicule = user_input.get("intensite_vehicule") or None
+            p.reprise_apres_coupure = {"oui": True, "non": False}.get(user_input.get("reprise"))
+            errors = recharge.valider(p)
+            if not errors:
+                return await self._enregistrer_recharge()
+        reprise = {True: "oui", False: "non"}.get(p.reprise_apres_coupure, "inconnu")
+        schema = vol.Schema({
+            vol.Optional("commande", description={"suggested_value": p.commande}): EntitySelector(
+                EntitySelectorConfig(domain=["switch", "input_boolean"])),
+            vol.Optional("puissance", description={"suggested_value": p.puissance}): EntitySelector(
+                EntitySelectorConfig(domain="sensor", device_class="power")),
+            vol.Required("type_prise", default=p.type_prise): SelectSelector(SelectSelectorConfig(
+                options=list(recharge.TYPES_PRISE), translation_key="type_prise", mode=SelectSelectorMode.LIST)),
+            vol.Optional("intensite_vehicule", description={"suggested_value": p.intensite_vehicule}): EntitySelector(
+                EntitySelectorConfig(domain="number")),
+            vol.Required("puissance_prise_w", default=p.puissance_prise_w): NumberSelector(NumberSelectorConfig(
+                min=500, max=3700, step=50, unit_of_measurement="W", mode=NumberSelectorMode.BOX)),
+            vol.Required("reprise", default=reprise): SelectSelector(SelectSelectorConfig(
+                options=["oui", "non", "inconnu"], translation_key="reprise_recharge", mode=SelectSelectorMode.LIST)),
+        })
+        return self.async_show_form(step_id="recharge_prise", data_schema=schema, errors=errors)
+
+    async def async_step_recharge_suivi(self, user_input: dict[str, Any] | None = None):
+        """Recharge observée seulement : mesure de puissance (et d'énergie)."""
+        p = self._profil()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            p.puissance = user_input.get("puissance") or None
+            p.energie = user_input.get("energie") or None
+            errors = recharge.valider(p)
+            if not errors:
+                return await self._enregistrer_recharge()
+        schema = vol.Schema({
+            vol.Optional("puissance", description={"suggested_value": p.puissance}): EntitySelector(
+                EntitySelectorConfig(domain="sensor", device_class="power")),
+            vol.Optional("energie", description={"suggested_value": p.energie}): EntitySelector(
+                EntitySelectorConfig(domain="sensor", device_class="energy")),
+        })
+        return self.async_show_form(step_id="recharge_suivi", data_schema=schema, errors=errors)
+
+    async def _enregistrer_recharge(self):
+        p = self._profil()
+        p.notes = recharge.remarques(p)
+        self._data[CONF_RECHARGE] = p.vers_dict()
+        return await self._suivante()
 
     # ---------------------------------------------------------------- routage du surplus (simulation)
 
@@ -189,9 +320,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                     "part_solaire": float(user_input["part_solaire"]) / 100, "plage": plage,
                 })
             self._data[CONF_ROUTAGE] = {"charges": sorted(reste, key=lambda c: (c["priorite"], c["id"]))}
-            if getattr(self, "_vehicule_ensuite", False):
-                return await self.async_step_vehicule_marque()
-            return self.async_create_entry(title="", data=self._data)
+            return await self._suivante()
         actuelle = existantes[0] if len(existantes) == 1 else {}
 
         def nombre(mini, maxi, pas, unite=None):
@@ -234,9 +363,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 errors["entites"] = "trois_phases_au_plus"
             else:
                 self._data[CONF_MESURE] = {"entites": entites, "sens": -1 if user_input.get("sens") == "inverse" else 1}
-                if getattr(self, "_vehicule_ensuite", False):
-                    return await self.async_step_vehicule_marque()
-                return self.async_create_entry(title="", data=self._data)
+                return await self._suivante()
         proposees = actuel["entites"] or candidats_compteur(self.hass)[:1]
         schema = vol.Schema({
             vol.Optional("entites", description={"suggested_value": proposees}): EntitySelector(
