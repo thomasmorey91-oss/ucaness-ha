@@ -448,7 +448,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
         return self.async_show_form(step_id="routage_charge", data_schema=schema,
                                     description_placeholders={
                                         "charges": ", ".join(c.get("nom", c.get("id")) for c in existantes) or "—",
-                                        "conseil": conseil.texte() if conseil is not None else ""})
+                                        "conseil": conseil.texte(self.hass.config.language) if conseil is not None else ""})
 
     # ---------------------------------------------------------------- compteur au point de raccordement
 

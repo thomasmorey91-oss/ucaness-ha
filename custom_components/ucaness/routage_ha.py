@@ -21,6 +21,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from . import criteres, eau_chaude, journal, routage
+from .textes import code as code_texte, simple
 from .const import CONF_DEVICE_CODE, DOMAIN
 from .coordinator import UcanessConfigEntry
 
@@ -164,9 +165,9 @@ class RoutageSimule:
         for d in self.decisions:
             if d.changement:
                 self.journal.ecrire(journal.Decision(
-                    maintenant, self.entry.data[CONF_DEVICE_CODE], d.charge, journal.SIMULATION, d.motif,
+                    maintenant, self.entry.data[CONF_DEVICE_CODE], d.charge, journal.SIMULATION, simple(d.motif),
                     {"etat": "on" if d.allumer else "off"},
-                    details={"contrainte": d.contrainte, "declencheur": declencheur,
+                    details={"contrainte": d.contrainte, "motif_code": code_texte(d.motif), "declencheur": declencheur,
                              "reseau_w": None if m.reseau_w is None else round(m.reseau_w),
                              "reseau_simule_w": None if reseau_w is None else round(reseau_w)},
                 ))
@@ -306,7 +307,8 @@ class RoutageSimule:
                     "id": c.id, "nom": c.nom, "usage": self._brut(c.id).get("usage"), "priorite": c.priorite,
                     "mode": c.mode, "puissance_w": c.puissance_w,
                     "en_marche_simule": self.etats.get(c.id, routage.EtatCharge()).allumee,
-                    "motif": par_charge[c.id].motif if c.id in par_charge else None,
+                    "motif": simple(par_charge[c.id].motif) if c.id in par_charge else None,
+                    "motif_code": code_texte(par_charge[c.id].motif) if c.id in par_charge else None,
                     "contrainte": par_charge[c.id].contrainte if c.id in par_charge else None,
                     "jours_de_simulation": round((maintenant - self.simulation_depuis.get(c.id, maintenant)) / 86400, 1),
                     "simulation_suffisante": maintenant - self.simulation_depuis.get(c.id, maintenant) >= JOURS_SIMULATION * 86400,
@@ -314,7 +316,8 @@ class RoutageSimule:
                     "puissance_mesuree_w": self.mesures.get(c.id),
                     "derogation": _derogation(self.etats.get(c.id, routage.EtatCharge()).derogation),
                     "derogation_fin": _iso(self.etats.get(c.id, routage.EtatCharge()).derogation_jusqu_a),
-                    "prochaine_action": routage.prochaine_action(c, self.etats.get(c.id, routage.EtatCharge()), dt_util.now()),
+                    "prochaine_action": simple(pa := routage.prochaine_action(c, self.etats.get(c.id, routage.EtatCharge()), dt_util.now())),
+                    "prochaine_action_code": code_texte(pa),
                     "chauffe_cumulee_h": round(self.etats.get(c.id, routage.EtatCharge()).marche_cumul_s / 3600, 2),
                     "complement": list(c.complement) if c.complement else None,
                     "eau_chaude": self.profils_eau[c.id].vers_dict() if c.id in self.profils_eau else None,
@@ -323,7 +326,8 @@ class RoutageSimule:
             ],
             "journal": [
                 {"heure": dt_util.utc_from_timestamp(d.horodatage).isoformat(timespec="seconds"),
-                 "charge": d.equipement, "etat": d.consigne.get("etat"), "motif": d.motif}
+                 "charge": d.equipement, "etat": d.consigne.get("etat"), "motif": d.motif,
+                 "motif_code": (d.details or {}).get("motif_code")}
                 for d in self.journal.lire()[-20:]
             ],
         }

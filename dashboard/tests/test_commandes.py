@@ -188,3 +188,32 @@ def test_fenetre_activation_deroule_le_questionnaire(pg):
     assert appels[2][2] == {"usage": "chauffe_eau"}                       # usage déjà connu : question passée
     assert appels[3][2] == {"technologie": "thermodynamique", "puissance_w": 700, "sonde": "sensor.t"}
     assert len(appels) == 4                                                 # terminé : pas de suppression du flux
+
+
+def test_textes_de_l_integration_traduits(pg):
+    etats = {
+        "sensor.ucaness_routage": {"state": "1", "attributes": {"mode": "simulation", "charges": [
+            {"id": "switch.ballon", "nom": "Ballon", "priorite": 1, "mode": "surplus", "puissance_w": 700, "en_marche_simule": True,
+             "motif": "Surplus disponible 1240 W, besoin 700 W (priorité 1)",
+             "motif_code": {"cle": "r_surplus_ok", "params": {"dispo": 1240, "besoin": 700, "priorite": 1}},
+             "prochaine_action": "Suit le surplus solaire", "prochaine_action_code": {"cle": "p_surplus", "params": {}}}]}},
+        "sensor.ucaness_fonctions": {"state": "1", "attributes": {"fonctions": [
+            {"cle": "recharge_ve", "titre": "Recharge du véhicule sur surplus", "statut": "en_attente", "commande": True,
+             "manquants": ["borne_modulable|prise_pilotee"], "il_manque": ["une borne ou une prise"]}]}},
+    }
+    got = pg.evaluate("""async (etats) => {
+        await import('/www/ucaness/ucaness-cards.js');
+        const el = document.createElement('ucaness-commandes-card');
+        el.setConfig({});
+        el.hass = { states: etats, language: 'en', locale: { language: 'en' } };
+        document.body.appendChild(el);
+        const r = el.shadowRoot;
+        const out = { motif: r.querySelector('.mo').textContent, pr: r.querySelector('.pr').textContent,
+                      fn: r.querySelector('.cp .nm').textContent, manque: r.querySelector('.cp .pr').textContent };
+        el.remove();
+        return out;
+    }""", etats)
+    assert got["motif"] == "Available surplus 1,240 W, need 700 W (priority 1)"
+    assert got["pr"] == "Next: Follows the solar surplus"
+    assert got["fn"] == "Vehicle charging on surplus"
+    assert got["manque"] == "Missing: a controllable charger or a controlled reinforced socket"

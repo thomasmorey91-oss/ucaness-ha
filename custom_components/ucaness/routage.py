@@ -25,6 +25,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, time as dtime, timedelta
 from typing import Iterable
 
+from .textes import Texte, t
+
 ARRET = "arret"
 MANUEL = "manuel"
 SURPLUS = "surplus"
@@ -143,14 +145,14 @@ def _souhait(charge: Charge, etat: EtatCharge, maintenant: float, local: datetim
             lever_derogation(etat)
         else:
             fin = datetime.fromtimestamp(etat.derogation_jusqu_a or maintenant, local.tzinfo).strftime("%H:%M")
-            return etat.derogation, C_DEROGATION, f"Dérogation de l'utilisateur jusqu'à {fin}"
+            return etat.derogation, C_DEROGATION, t("r_derogation", fin=fin)
     if charge.mode == ARRET:
-        return False, C_UTILISATEUR, "Mode Arrêt"
+        return False, C_UTILISATEUR, t("r_mode_arret")
     if charge.mode == MANUEL:
-        return etat.allumee, C_UTILISATEUR, "Mode Manuel : état laissé à l'utilisateur"
+        return etat.allumee, C_UTILISATEUR, t("r_mode_manuel")
     if charge.mode == PROGRAMME:
         actif = any(dans_plage(local, d, f) for d, f in charge.programme)
-        return actif, C_PROGRAMME, "Dans le programme horaire" if actif else "Hors du programme horaire"
+        return actif, C_PROGRAMME, t("r_programme_dans" if actif else "r_programme_hors")
     if charge.complement:
         dedans = dans_plage(local, *charge.complement)
         if etat.en_complement and not dedans:
@@ -158,22 +160,21 @@ def _souhait(charge: Charge, etat: EtatCharge, maintenant: float, local: datetim
         etat.en_complement = dedans
         if dedans:
             if etat.satisfaite(charge):
-                return False, C_COMPLEMENT, "Complément : ballon chaud (thermostat coupé)"
+                return False, C_COMPLEMENT, t("r_complement_chaud")
             besoin = etat.besoin_complement
             if besoin is None:
                 besoin = etat.marche_cumul_s < charge.objectif_s
-                motif = (f"Complément en heures creuses : {etat.marche_cumul_s / 3600:.1f} h de chauffe sur "
-                         f"{charge.objectif_s / 3600:.1f} h visées")
+                motif = t("r_complement_objectif", fait=round(etat.marche_cumul_s / 3600, 1),
+                          vise=round(charge.objectif_s / 3600, 1))
             else:
-                motif = ("Complément en heures creuses : l'eau chaude prévue ne couvre pas les besoins à venir"
-                         if besoin else "Pas de complément : l'eau chaude prévue couvre les besoins à venir")
+                motif = t("r_complement_besoin" if besoin else "r_complement_couvert")
             if besoin:
                 return True, C_COMPLEMENT, motif
-            return False, C_COMPLEMENT, motif if etat.besoin_complement is not None else "Pas de complément : objectif de chauffe atteint"
+            return False, C_COMPLEMENT, motif if etat.besoin_complement is not None else t("r_complement_atteint")
     if charge.plage and not dans_plage(local, *charge.plage):
-        return False, C_PLAGE, f"Hors du créneau autorisé {charge.plage[0]}–{charge.plage[1]}"
+        return False, C_PLAGE, t("r_hors_creneau", debut=charge.plage[0], fin=charge.plage[1])
     if not mesure_ok:
-        return False, C_MESURE, "Mesure au point de raccordement indisponible ou périmée : repli, charge coupée"
+        return False, C_MESURE, t("r_mesure_absente")
     return None, C_SURPLUS, ""
 
 
@@ -183,11 +184,11 @@ def _contraintes_materiel(charge: Charge, etat: EtatCharge, voulu: bool, mainten
         return None
     duree = maintenant - etat.depuis
     if etat.allumee and duree < charge.marche_min_s:
-        return f"Marche minimale de {int(charge.marche_min_s // 60)} min non atteinte"
+        return t("r_marche_min", min=int(charge.marche_min_s // 60))
     if not etat.allumee and etat.bascules and duree < charge.arret_min_s:
-        return f"Arrêt minimal de {int(charge.arret_min_s // 60)} min non atteint"
+        return t("r_arret_min", min=int(charge.arret_min_s // 60))
     if etat.bascules_derniere_heure(maintenant) >= charge.bascules_max_h:
-        return f"{charge.bascules_max_h} bascules dans l'heure : état maintenu"
+        return t("r_bascules", n=charge.bascules_max_h)
     return None
 
 
@@ -232,11 +233,11 @@ def decider(charges: Iterable[Charge], etats: dict[str, EtatCharge], reseau_w: f
             voulu = budget >= seuil
             if voulu and etat.satisfaite(c):
                 budget += c.puissance_w          # rendu ci-dessous : la charge ne prend rien
-                motif_satisfait = "Ballon chaud (thermostat coupé) : surplus laissé aux charges suivantes"
+                motif_satisfait = t("r_thermostat")
             else:
                 motif_satisfait = None
-            motif = motif_satisfait or (f"Surplus disponible {budget:.0f} W, besoin {besoin:.0f} W (priorité {c.priorite})"
-                     if voulu else f"Surplus disponible {budget:.0f} W insuffisant pour {besoin:.0f} W (priorité {c.priorite})")
+            motif = motif_satisfait or t("r_surplus_ok" if voulu else "r_surplus_insuffisant",
+                                         dispo=round(budget), besoin=round(besoin), priorite=c.priorite)
         # Le matériel passe en premier, y compris avant un arrêt ou une dérogation : la demande de
         # l'utilisateur s'applique dès que la durée minimale est atteinte (quelques minutes).
         veto = _contraintes_materiel(c, etat, voulu, maintenant)
@@ -251,19 +252,19 @@ def decider(charges: Iterable[Charge], etats: dict[str, EtatCharge], reseau_w: f
     return decisions
 
 
-def prochaine_action(charge: Charge, etat: EtatCharge, local: datetime) -> str | None:
+def prochaine_action(charge: Charge, etat: EtatCharge, local: datetime) -> Texte | None:
     """Prochain changement prévu, en clair (affichage) ; None si rien de prévu."""
     if etat.derogation is not None and etat.derogation_jusqu_a is not None:
         fin = datetime.fromtimestamp(etat.derogation_jusqu_a, local.tzinfo).strftime("%H:%M")
-        return f"Fin de la dérogation à {fin}, retour au mode {charge.mode}"
+        return t("p_fin_derogation", fin=fin)
     if charge.mode == PROGRAMME and charge.programme:
         bornes = sorted({b for p in charge.programme for b in p})
         prochaine = next((b for b in bornes if _heure(b) > local.time()), bornes[0])
-        return f"Programme : changement à {prochaine}"
+        return t("p_programme", heure=prochaine)
     if charge.mode != SURPLUS:
         return None
     if charge.complement and not dans_plage(local, *charge.complement):
-        return f"Complément en heures creuses à {charge.complement[0]} si besoin"
+        return t("p_complement", heure=charge.complement[0])
     if charge.plage and not dans_plage(local, *charge.plage):
-        return f"Créneau autorisé à partir de {charge.plage[0]}"
-    return "Suit le surplus solaire"
+        return t("p_creneau", heure=charge.plage[0])
+    return t("p_surplus")

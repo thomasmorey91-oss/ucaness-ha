@@ -2,6 +2,14 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `textes-traduits`)
+
+### Intégration 0.17.0 et cartes 0.18.0 : textes de l'intégration traduits
+- `textes.py` et `donnees/textes.json` : les phrases produites par l'intégration sont des codes avec leurs valeurs, en sept langues (mêmes clés, mêmes paramètres ; nombres avec la virgule décimale en français, allemand, espagnol, italien, portugais). Une phrase se comporte comme le texte français (journal, Ucan) et garde son code.
+- Traduits : motifs du routage et de la recharge simulée, prochaine action, conseil du questionnaire du ballon (dans la langue du système), calcul de l'eau chaude ; noms des fonctions et ce qui leur manque (côté cartes).
+- Attributs `motif_code` et `prochaine_action_code` (routage, recharge simulée, journal) ; les cartes traduisent avec les clés `t_…`, copie exacte du catalogue vérifiée par un test.
+- Reste en français : la recommandation de recharge et les hypothèses des suggestions (lues par Ucan, pas encore affichées par les cartes) ; prochaine PR.
+
 ## 29/11/2026 (branche `activation-libelles`)
 
 ### Cartes 0.17.1
