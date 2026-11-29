@@ -119,6 +119,17 @@ class EtatFonction:
             return " ou ".join(LIBELLES_APPORTS.get(a, a) for a in manquant.split("|"))
         return f"{self.titre} · en attente " + ", ".join(libelle(m) for m in self.manquants)
 
+    @property
+    def il_manque(self) -> list[str]:
+        """Ce qui manque, en clair (« un relais sur le chauffe-eau »…), sans le « d' » de liaison."""
+        def nu(texte: str) -> str:
+            for prefixe in ("d'un ", "d'une ", "du ", "de la ", "des ", "d'"):
+                if texte.startswith(prefixe):
+                    article = {"d'un ": "un ", "d'une ": "une ", "du ": "le ", "de la ": "la ", "des ": "les ", "d'": ""}[prefixe]
+                    return article + texte[len(prefixe):]
+            return texte
+        return [" ou ".join(nu(LIBELLES_APPORTS.get(a, a)) for a in m.split("|")) for m in self.manquants]
+
 
 def evaluer(modules: Iterable[Module], essais: Mapping[str, str] | None = None,
             modules_essayes: Mapping[str, Mapping[str, str]] | None = None) -> list[EtatFonction]:
@@ -165,4 +176,5 @@ def en_attente(etats: Iterable[EtatFonction]) -> list[EtatFonction]:
 
 def vers_dict(etats: Iterable[EtatFonction]) -> list[dict[str, Any]]:
     return [{"cle": e.cle, "titre": e.titre, "statut": e.statut, "manquants": e.manquants,
-             "modules": e.modules, "message": e.message} for e in etats]
+             "modules": e.modules, "message": e.message, "il_manque": e.il_manque,
+             "commande": PAR_CLE[e.cle].commande if e.cle in PAR_CLE else False} for e in etats]
