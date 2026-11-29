@@ -86,7 +86,7 @@ Le QR code identifie le dongle Wi-Fi UCanPower qui relie l'UHome au réseau. L'a
 
 | Hypothèse du code | Valeur retenue | À qualifier sur dongle réel |
 |---|---|---|
-| Contenu du QR code | Numéro de série nu (forme `REW…`, constaté le 29/11) ; sont aussi acceptés une URL portant `sn`, `id`, `code` ou `device_id`, ou un texte `SN:…` | Contenu brut du QR (le lire avec un lecteur de QR générique) |
+| Contenu du QR code | **Confirmé le 29/11/2026** (lecteur de QR générique) : le numéro de série seul, forme `REW…`. Les formes URL et `SN:…` restent acceptées par tolérance | — |
 | Champ de `device/list` portant l'identifiant | Comparaison sur `sn`, `wifi_sn`, `dongle_sn`, `collector_sn`, `dev_sn`, `device_sn`, `code`, `device_id` | Champ réel de l'API tierce, et visibilité depuis un compte installateur |
 | Champ de `device/status` portant l'heure des mesures | Premier présent parmi `update_time`, `last_update_time`, `report_time`, `data_time`, `timestamp`, `time` (secondes, millisecondes ou ISO) | Champ réel ; sans horodatage, la première mesure n'est pas confirmée |
 | Délai scan → apparition dans `device/list` | Inconnu ; l'action « hors ligne » s'affiche 5 min après l'association | Chronométrer |

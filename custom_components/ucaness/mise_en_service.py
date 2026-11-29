@@ -17,7 +17,8 @@ Quatre étapes confirmées l'une après l'autre (un statut chacune) :
     PREMIERES_MESURES work_state = 0 et mesures de moins de 5 min : mise en service de base close
 
 Hypothèses à qualifier sur dongle réel (docs/api-ucanpower.md § Mise en service par QR code) :
-- contenu du QR code (lire_qr accepte un identifiant nu, une URL ou des paires clé:valeur) ;
+- contenu du QR code : CONFIRMÉ le 29/11/2026, le numéro de série seul (forme « REW… ») ;
+  lire_qr accepte aussi une URL ou des paires clé:valeur, par tolérance ;
 - champ de device/list qui porte l'identifiant du dongle (CHAMPS_IDENTIFIANT) ;
 - champ de device/status qui porte l'horodatage des mesures (CHAMPS_HORODATAGE).
 """
@@ -115,7 +116,7 @@ def normaliser(identifiant: Any) -> str:
 def lire_qr(texte: str | None) -> str | None:
     """Identifiant du dongle contenu dans le QR code, ou None si illisible.
 
-    Formes acceptées (le format réel est à confirmer) : identifiant nu (« WF2301A9F3 »),
+    Forme réelle (constatée le 29/11/2026) : le numéro de série seul (« REW… »). Par tolérance :
     URL portant un paramètre sn, id, code ou device_id, ou texte « SN:…;… ».
     """
     texte = (texte or "").strip()
