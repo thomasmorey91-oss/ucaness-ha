@@ -879,6 +879,9 @@
           "heures_creuses": "Niedertarif",
           "surplus_puis_programme": "Solar, dann geplante Nachladung"
         }
+      },
+      "recharge_simulee": {
+        "name": "Fahrzeugladung (Simulation)"
       }
     },
     "binary_sensor": {

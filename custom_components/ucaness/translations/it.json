@@ -879,6 +879,9 @@
           "heures_creuses": "Fasce economiche",
           "surplus_puis_programme": "Sole poi integrazione programmata"
         }
+      },
+      "recharge_simulee": {
+        "name": "Ricarica del veicolo (simulazione)"
       }
     },
     "binary_sensor": {

@@ -1544,3 +1544,36 @@ async def test_recharge_recommandee_expliquee_sans_rien_commander(hass, fake_cli
     assert r["motifs"] and r["alternatives"] and r["depart"] == "07:30"
     etat = hass.states.get("sensor.ucan_recharge_recommandee")
     assert etat.state == "surplus_puis_creuses" and etat.attributes["titre"]
+
+
+async def test_recharge_simulee_suit_la_strategie_et_ne_commande_rien(hass, fake_client):
+    from homeassistant.core import callback as _cb
+    appels = []
+    hass.states.async_set("number.borne_courant", "16", {"unit_of_measurement": "A", "min": 6, "max": 32})
+    hass.states.async_set("sensor.em", "-3000", {"device_class": "power", "unit_of_measurement": "W"})
+
+    @_cb
+    def _espion(event):
+        if event.data.get("domain") in ("number", "switch", "homeassistant"):
+            appels.append(event.data)
+    hass.bus.async_listen("call_service", _espion)
+    entry = await _entry_with_options(
+        hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1},
+        recharge={"type": "borne", "intensite": "number.borne_courant", "phases": 1, "intensite_max_a": 32,
+                  "puissance_souscrite_kva": 9, "km_jour": 40, "presence": "journee", "depart": "07:30"},
+        vehicule={"nom": "Voiture essai", "capacite_kwh": 50, "ac_kw": 7.4, "phases": 1, "conso_kwh_100km": 16})
+    sim = entry.runtime_data.recharge_sim
+    from custom_components.ucaness import recommandation as _r
+    entry.runtime_data.fonctions.recommandation = _r.Recommandation(_r.SURPLUS_SEUL, "t", "r")
+    sim.decider("essai")
+    await hass.async_block_till_done()
+    etat = hass.states.get("sensor.ucan_recharge_simulee")
+    assert etat.state == str(13 * 230)                                    # 3 000 W de surplus → 13 A
+    assert etat.attributes["intensite_a"] == 13 and etat.attributes["mode"] == "simulation"
+    assert etat.attributes["journal"][-1]["puissance_w"] == 13 * 230
+    assert hass.states.get("number.borne_courant").state == "16" and appels == []
+
+
+async def test_recharge_simulee_indisponible_sans_equipement(hass, fake_client):
+    await _entry_with_options(hass, scan_interval=60)
+    assert hass.states.get("sensor.ucan_recharge_simulee").state == "unavailable"

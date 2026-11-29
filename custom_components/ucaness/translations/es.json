@@ -879,6 +879,9 @@
           "heures_creuses": "Horas valle",
           "surplus_puis_programme": "Sol y luego complemento programado"
         }
+      },
+      "recharge_simulee": {
+        "name": "Recarga del vehículo (simulación)"
       }
     },
     "binary_sensor": {
