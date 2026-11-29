@@ -265,3 +265,10 @@ def test_horodatage_en_millisecondes_et_iso():
 def test_remontee_vide_ou_work_state_absent_hors_ligne():
     assert M.evaluer_remontee(None, T0).blocage == M.HORS_LIGNE
     assert M.evaluer_remontee({"grid_power": 10}, T0).en_ligne is False
+
+
+def test_numero_de_serie_de_l_application_ucaness():
+    """Forme du numéro de série affiché et demandé par l'application UCANESS (valeur inventée)."""
+    assert M.lire_qr("REWZZ00X0000") == "REWZZ00X0000"
+    appareils = [{"device_id": "MA-ZZTEST", "sn": "REWZZ00X0000", "inverter_model": "mr"}]
+    assert M.trouver_appareil("rewzz00x0000", appareils)["device_id"] == "MA-ZZTEST"

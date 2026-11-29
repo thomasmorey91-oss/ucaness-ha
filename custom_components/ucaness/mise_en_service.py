@@ -58,18 +58,24 @@ MESURES_ANCIENNES = "mesures_anciennes"       # en ligne, mesures de plus de 5 m
 
 # Textes destinés à l'installateur : une action, pas de jargon d'API.
 ACTIONS = {
-    QR_ILLISIBLE: "QR code illisible. Réessayez, ou saisissez l'identifiant imprimé sous le QR code.",
+    QR_ILLISIBLE: "QR code illisible. Réessayez, ou saisissez le numéro de série imprimé sous le QR code.",
     DROITS_INSUFFISANTS: "Ce chantier ne vous est pas attribué. Demandez l'accès au responsable du parc.",
     SITE_A_CHOISIR: "Choisissez le chantier auquel rattacher ce dongle.",
     DEJA_ASSOCIE: "Ce dongle est déjà rattaché à un autre chantier.",
-    ATTENTE_ASSOCIATION: "Terminez l'association dans l'application UCanPower. Le chantier se met à jour seul ensuite.",
+    ATTENTE_ASSOCIATION: (
+        "Terminez l'ajout dans l'application UCANESS : « + », puis « Ajouter un appareil » "
+        "(« Configuration réseau » d'abord si le dongle n'est pas encore sur le Wi-Fi). "
+        "Le chantier se met à jour seul ensuite."
+    ),
     HORS_LIGNE: "L'UHome ne communique pas encore. Vérifiez qu'elle est sous tension et que le dongle capte le Wi-Fi.",
     ALARME: "L'UHome remonte une alarme ou un défaut. Consultez son écran avant de clore le chantier.",
     FRAICHEUR_INCONNUE: "Mesures reçues sans heure de relevé. Confirmation au prochain relevé.",
     MESURES_ANCIENNES: "Les dernières mesures ont plus de 5 minutes. Connexion en cours.",
 }
 
-# work_state de /api/v1/device/status (docs/api-ucanpower.md)
+# work_state de /api/v1/device/status, selon la documentation de l'API tierce. ATTENTION : le
+# portail code work_state autrement (2 = « PV on grid », fonctionnement normal). Encodage de
+# l'API tierce à confirmer sur l'appareil avant l'essai terrain (docs/api-ucanpower.md).
 WORK_NORMAL, WORK_ALARME, WORK_DEFAUT, WORK_PERTE_COM = 0, 1, 2, 3
 
 # Seuils par défaut (critères chiffrés du plan d'intégration ; réglables, voir criteres.py).
@@ -80,7 +86,9 @@ CIBLE_PREMIERE_MESURE_S = 300
 
 # Hypothèses (à qualifier) : champs de device/list pouvant porter l'identifiant du dongle, et de
 # device/status pouvant porter l'heure des mesures. Le premier champ présent est retenu.
-CHAMPS_IDENTIFIANT = ("wifi_sn", "dongle_sn", "collector_sn", "sn", "dev_sn", "device_sn", "device_id")
+# `sn` : le portail range dans device_info.sn le numéro de série (forme « REW… ») que l'application
+# UCANESS affiche dans sa liste et demande à l'ajout d'un appareil (constat du 29/11/2026).
+CHAMPS_IDENTIFIANT = ("sn", "wifi_sn", "dongle_sn", "collector_sn", "dev_sn", "device_sn", "code", "device_id")
 CHAMPS_HORODATAGE = ("update_time", "last_update_time", "report_time", "data_time", "timestamp", "time")
 # Mesures reconnues dans device/status, avec leur libellé pour le rapport.
 MESURES_CONNUES = {

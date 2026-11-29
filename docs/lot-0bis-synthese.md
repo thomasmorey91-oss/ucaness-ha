@@ -25,7 +25,9 @@ Aucune écriture de réglage n'est ajoutée. Les règles du dépôt sont inchang
 | Point | Dépend de |
 |---|---|
 | Visibilité des UHome d'un chantier dans `device/list` depuis un compte installateur, délai après le scan | Réponse UCanPower (question 2 du 29/11) |
-| Format du QR code, champ de `device/list` qui porte l'identifiant du dongle, champ d'horodatage de `device/status` | Essai sur un dongle réel (hypothèses listées dans `docs/api-ucanpower.md`) |
+| Contenu brut du QR, nom du champ du numéro de série dans `device/list` de l'API tierce, champ d'horodatage de `device/status` | Essai sur un dongle réel (parcours UCANESS observé le 29/11, voir `docs/api-ucanpower.md`) |
+| Encodage de `work_state` dans l'API tierce : le portail renvoie 2 pour un fonctionnement normal, la documentation 2 pour un défaut | Lecture de `/api/v1/device/status` sur l'UHome de Thomas |
+| Double scan : l'application UCANESS fait déjà scanner le numéro de série ; un scan Ucan en plus compte dans les 3 gestes | Décision de Thomas sur le parcours |
 | Où vit l'app installateur : application autonome, espace dans l'app Ucan, ou intégration au parc UCanPower | Décision de Thomas et point d'intégration avec UCanPower (question 3) |
 | Branchement dans Home Assistant (service, capteur d'état, stockage) et écran d'options des critères | Décision ci-dessus |
 | Essai terrain chronométré (gestes, délai jusqu'à la première mesure) | Accès compte installateur et dongle |

@@ -101,8 +101,8 @@ function scanner(k){
 
 function lire(k){
   const s = SCENARIOS[sc];
-  if (s.illisible){ vue("Scanner un dongle", `<div class="action bloque">QR code illisible. Réessayez, ou saisissez l'identifiant imprimé sous le QR code.</div>
-      <button class="bouton" onclick="SCENARIOS.illisible.illisible=false;lire('${k}')">Réessayer</button><button class="bouton second">Saisir l'identifiant</button>`, () => ficheSite(k)); return; }
+  if (s.illisible){ vue("Scanner un dongle", `<div class="action bloque">QR code illisible. Réessayez, ou saisissez le numéro de série imprimé sous le QR code.</div>
+      <button class="bouton" onclick="SCENARIOS.illisible.illisible=false;lire('${k}')">Réessayer</button><button class="bouton second">Saisir le numéro de série</button>`, () => ficheSite(k)); return; }
   if (s.deja){ vue("Dongle déjà rattaché", `<div class="action bloque">Ce dongle ••••7F31 est déjà rattaché à un autre chantier.</div>
       <button class="bouton" onclick="geste();ficheSite('b')">Ouvrir le Chantier Martin</button>
       <p class="petit">Si le dongle doit changer de chantier, la demande suit le parcours de transfert. Un chantier qui ne vous est pas attribué n'est jamais nommé.</p>`, () => ficheSite(k)); return; }
@@ -128,7 +128,7 @@ function dessinerSuivi(){
     return;
   }
   let action = "";
-  if (s.attente) action = `<div class="action">Terminez l'association dans l'application UCanPower. Le chantier se met à jour seul ensuite.</div>`;
+  if (s.attente) action = `<div class="action">Terminez l'ajout dans l'application UCANESS : « + », puis « Ajouter un appareil ». Le chantier se met à jour seul ensuite.</div>`;
   if (etat.hors) action = `<div class="action bloque">L'UHome ne communique pas encore. Vérifiez qu'elle est sous tension et que le dongle capte le Wi-Fi.</div>`;
   vue(SITES[k].nom, `<div class="carte"><b>Dongle reconnu. Connexion en cours.</b>
       <p class="petit">Vous pouvez fermer cet écran : l'état reste sur la fiche du chantier.</p>
