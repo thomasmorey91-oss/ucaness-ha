@@ -217,3 +217,15 @@ def test_textes_de_l_integration_traduits(pg):
     assert got["pr"] == "Next: Follows the solar surplus"
     assert got["fn"] == "Vehicle charging on surplus"
     assert got["manque"] == "Missing: a controllable charger or a controlled reinforced socket"
+
+
+def test_texte_imbrique_et_nombre_fixe(pg):
+    got = pg.evaluate("""async () => {
+        const m = await import('/www/ucaness/ucaness-cards.js');
+        const h = (l) => ({ language: l, locale: { language: l } });
+        const resume = { cle: 'rc_resume_depart', params: { titre: { cle: 'rc_titre_heures_creuses', params: {} }, kwh: 7, cible: 80, depart: '07:30' } };
+        const ecart = { cle: 's_hyp_ecart', params: { ecart: { n: 0.1312, d: 4 } } };
+        return [m.ucTexte(h('de'), resume, ''), m.ucTexte(h('fr'), ecart, ''), m.ucTexte(h('fr'), { cle: 'inconnu' }, 'repli')];
+    }""")
+    assert got[0].startswith("Im Niedertarif laden: etwa 7 kWh pro Tag")
+    assert got[1] == "Écart de prix 0,1312 €/kWh" and got[2] == "repli"

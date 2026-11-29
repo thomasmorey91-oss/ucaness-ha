@@ -10,10 +10,16 @@ from datetime import date, timedelta
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("ucaness_suggestions", ROOT / "custom_components" / "ucaness" / "suggestions.py")
-S = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = S
-spec.loader.exec_module(S)
+import types
+_pkg = types.ModuleType("ucsg")
+_pkg.__path__ = [str(ROOT / "custom_components" / "ucaness")]
+sys.modules["ucsg"] = _pkg
+for _nom in ("textes", "suggestions"):
+    spec = importlib.util.spec_from_file_location(f"ucsg.{_nom}", ROOT / "custom_components" / "ucaness" / f"{_nom}.py")
+    _m = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = _m
+    spec.loader.exec_module(_m)
+S = sys.modules["ucsg.suggestions"]
 
 D0 = date(2026, 11, 1)
 
@@ -72,10 +78,10 @@ def test_besoin_ballon_selon_type_declare():
     assert S.besoin_ballon("pac") == (2.0, 2.0, "thermodynamique")
     assert S.besoin_ballon("resistif") == (6.0, 6.0, "resistif")
     bas, haut, libelle = S.besoin_ballon(None)
-    assert (bas, haut) == (2.0, 6.0) and "non déclaré" in libelle
+    assert (bas, haut) == (2.0, 6.0) and libelle == "inconnu"
 
 
 def test_chauffe_eau_fourchette_si_type_inconnu():
-    s = S.chauffe_eau(jours([4] * 20), (2.0, 6.0), 0.17, 0.04, "type de ballon non déclaré")
+    s = S.chauffe_eau(jours([4] * 20), (2.0, 6.0), 0.17, 0.04, "inconnu")
     assert s.kwh_an == (2.0 * 365, 4.0 * 365)
     assert "2 à 6 kWh" in s.hypotheses[0]

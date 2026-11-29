@@ -40,8 +40,26 @@ def langue(code: str | None) -> str:
 VIRGULE = ("fr", "de", "es", "it", "pt")
 
 
+class Nombre(float):
+    """Nombre affiché avec un nombre fixe de décimales (prix au kWh : 4)."""
+
+    def __new__(cls, valeur: float, decimales: int) -> "Nombre":
+        obj = super().__new__(cls, valeur)
+        obj.decimales = decimales
+        return obj
+
+    def __getnewargs__(self) -> tuple[float, int]:
+        return float(self), self.decimales
+
+
 def _format(valeur: Any, lang: str = REFERENCE) -> str:
-    """Nombres : entiers tels quels, décimaux à une décimale au plus (virgule en français…)."""
+    """Nombres : entiers tels quels, décimaux à une décimale au plus (virgule en français…). Un texte en
+    paramètre (titre de stratégie, technologie…) est rendu dans la même langue."""
+    if isinstance(valeur, Texte):
+        return valeur.en(lang)
+    if isinstance(valeur, Nombre):
+        texte = f"{float(valeur):.{valeur.decimales}f}"
+        return texte.replace(".", ",") if langue(lang) in VIRGULE else texte
     if isinstance(valeur, bool) or not isinstance(valeur, (int, float)):
         return str(valeur)
     if isinstance(valeur, float):
@@ -77,10 +95,18 @@ class Texte(str):
     @property
     def code(self) -> dict[str, Any]:
         """Pour les cartes : nombres laissés en nombres (formatés dans la langue de l'écran)."""
-        return {"cle": self.cle, "params": {k: (round(v, 1) if isinstance(v, float) else v) for k, v in self.params.items()}}
+        return {"cle": self.cle, "params": {k: _code_param(v) for k, v in self.params.items()}}
 
     def en(self, lang: str) -> str:
         return formater(self.cle, self.params, lang)
+
+
+def _code_param(v: Any) -> Any:
+    if isinstance(v, Texte):
+        return v.code                       # texte imbriqué : traduit à son tour par les cartes
+    if isinstance(v, Nombre):
+        return {"n": float(v), "d": v.decimales}
+    return round(v, 1) if isinstance(v, float) else v
 
 
 def t(cle: str, **params: Any) -> Texte:
@@ -96,6 +122,31 @@ def code(texte: Any) -> dict[str, Any] | None:
     return texte.code if isinstance(texte, Texte) else None
 
 
+def a_plat(valeur: Any) -> Any:
+    """Copie sans Texte (chaînes ordinaires), pour les attributs d'entité ; listes et dictionnaires compris."""
+    if isinstance(valeur, Texte):
+        return str.__str__(valeur)
+    if isinstance(valeur, dict):
+        return {k: a_plat(v) for k, v in valeur.items()}
+    if isinstance(valeur, (list, tuple)):
+        return [a_plat(v) for v in valeur]
+    return valeur
+
+
+def codes(valeur: Any) -> Any:
+    """Même structure que la valeur, avec le code de chaque Texte (None pour le reste)."""
+    if isinstance(valeur, Texte):
+        return valeur.code
+    if isinstance(valeur, dict):
+        return {k: codes(v) for k, v in valeur.items()}
+    if isinstance(valeur, (list, tuple)):
+        return [codes(v) for v in valeur]
+    return None
+
+
 def simple(texte: Any) -> str | None:
     """Chaîne ordinaire (attributs d'entité, journal) : le code se publie à part, avec code()."""
     return None if texte is None else str.__str__(texte)
+
+
+catalogue()   # lu à l'import (fait hors de la boucle d'événements par Home Assistant), jamais pendant une décision

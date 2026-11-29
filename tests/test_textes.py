@@ -61,5 +61,17 @@ def test_texte_garde_son_code_et_se_traduit():
 @pytest.mark.parametrize("lang,attendu", [("fr", "Câblage"), ("en", "Wiring"), ("de", "Verkabelung"), ("zh-Hans", "接线")])
 def test_conseil_du_ballon_dans_la_langue(lang, attendu):
     texte = B.conseiller(B.RESISTIF, B.HEURES_CREUSES, 2400).texte(lang)
-    assert f"{attendu} :" in texte
+    assert f"**{attendu}**" in texte
     assert "PARALLÈLE" in B.conseiller(B.RESISTIF, B.HEURES_CREUSES, 2400).texte("fr")
+
+
+def test_texte_imbrique_et_nombre_a_decimales():
+    titre = T.t("rc_titre_heures_creuses")
+    resume = T.t("rc_resume_depart", titre=titre, kwh=7, cible=80, depart="07:30")
+    assert resume.startswith("Recharger en heures creuses : environ 7 kWh")
+    assert T.rendre(resume, "en").startswith("Charge off-peak: about 7 kWh")
+    assert resume.code["params"]["titre"] == {"cle": "rc_titre_heures_creuses", "params": {}}
+    ecart = T.t("s_hyp_ecart", ecart=T.Nombre(0.1312, 4))
+    assert ecart == "Écart de prix 0,1312 €/kWh" and T.rendre(ecart, "en") == "Price difference 0.1312 €/kWh"
+    assert ecart.code["params"]["ecart"] == {"n": 0.1312, "d": 4}
+    assert T.a_plat({"a": [resume], "b": 1}) == {"a": [str(resume)], "b": 1} and type(T.a_plat(resume)) is str

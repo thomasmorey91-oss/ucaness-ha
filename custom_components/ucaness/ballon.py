@@ -58,7 +58,8 @@ class Conseil:
                             ("b_section_reglages", self.reglages), ("b_section_valider", self.a_valider),
                             ("b_section_plus_loin", self.plus_loin), ("b_section_completer", self.manquants)):
             if lignes:
-                blocs.append(f"{rendre(t(cle), lang)} :\n" + "\n".join(f"- {rendre(l, lang)}" for l in lignes))
+                blocs.append(rendre(t("b_section_titre", titre=t(cle)), lang) + "\n"
+                             + "\n".join(f"- {rendre(l, lang)}" for l in lignes))
         return "\n\n".join(blocs)
 
 
