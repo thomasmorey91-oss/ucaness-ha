@@ -27,6 +27,8 @@ CRITERES: tuple[Critere, ...] = (
     Critere("fraicheur_locale_s", 30, 5, 300, "s", "Mesure locale périmée au-delà de"),
     Critere("fraicheur_cloud_decision_s", 300, 60, 1800, "s", "Télémétrie UHome trop ancienne pour décider"),
     Critere("fraicheur_cloud_alerte_s", 900, 300, 7200, "s", "Télémétrie UHome : alerte au-delà de"),
+    Critere("fraicheur_cloud_mesure_s", 60, 20, 300, "s", "Pince UHome (API) : trop ancienne pour une charge lente"),
+    Critere("intervalle_mesure_uhome_s", 15, 10, 120, "s", "Pince UHome (API) : intervalle de lecture"),
     Critere("soutirage_ac_max_w", 50, 0, 500, "W", "Couplage AC : soutirage moyen maximal sur 10 min"),
     Critere("soutirage_ac_part_max_pct", 2, 0, 20, "%", "Couplage AC : part d'énergie chargée prise au réseau"),
     Critere("bascules_par_heure_max", 6, 1, 30, "", "Bascules par heure et par charge"),

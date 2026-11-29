@@ -2,7 +2,15 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
-## 29/11/2026 (branche `fix-work-state-api`)
+## 29/11/2026 (branche `mesure-uhome-rapide`)
+
+### Intégration 0.10.0 : pince de l'UHome pour les charges lentes (choix B de Thomas)
+- Sans compteur local, la puissance réseau **mesurée** par la pince de l'UHome est lue toutes les 15 s par l'API tierce (`/api/v1/device/status`, lecture seule). Elle suffit aux charges lentes (marche et arrêt minimaux d'au moins 10 min, comme le chauffe-eau thermodynamique) si elle a moins de 60 s ; jamais aux autres charges.
+- Contrôle de sens de la pince contre l'estimation du portail ; anomalie : la pince n'est plus utilisée.
+- Nouveaux attributs de `sensor.ucaness_reseau_mesure` : `pilotable_charges_lentes`, `pince_uhome` (âge, contrôle de sens, erreurs).
+- Toujours en simulation : aucun relais commandé.
+
+## 29/11/2026 (PR #50)
 
 ### Intégration 0.9.1 : état de l'UHome par l'API tierce
 - Relevé sur l'UHome 6K : `work_state` vaut 2 en marche normale (codage du portail, pas celui de la documentation). La mise en service s'appuie désormais sur `is_online` et l'heure `timestamp` ; `work_state` n'est plus lu comme une alarme.

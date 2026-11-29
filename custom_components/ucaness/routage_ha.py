@@ -123,6 +123,7 @@ class RoutageSimule:
         self.decisions = routage.decider(
             self.charges, self.etats, m.reseau_w, m.pilotable, maintenant, dt_util.now(),
             hysteresis_w=self.seuils["variation_surplus_w"], appliquer=True,   # état SIMULÉ
+            pilotable_lent=m.pilotable_lent,
         )
         self._reference_w, self._variation_depuis = m.reseau_w, None
         for d in self.decisions:

@@ -1,7 +1,9 @@
 """Mesure au point de raccordement, côté Home Assistant (lot 1).
 
-Lit les entités du compteur choisies dans les options (une totale, ou une par phase), en repli
-la puissance réseau de l'UHome, et publie la mesure consolidée (mesure.py) aux entités de
+Lit les entités du compteur choisies dans les options (une totale, ou une par phase). Sans
+compteur local (ou s'il se tait), lit toutes les 15 s la puissance réseau MESURÉE par la pince de
+l'UHome (/api/v1/device/status), suffisante pour les charges lentes ; en dernier repli,
+l'estimation du portail. Publie la mesure consolidée (mesure.py) aux entités de
 l'intégration. Contrôle passif du sens et de l'échelle par comparaison avec l'UHome ; une
 anomalie durable est signalée dans Paramètres > Système > Réparations.
 
@@ -14,12 +16,17 @@ from datetime import timedelta
 import time
 from typing import Any, Callable
 
+import logging
+
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 
 from . import criteres, mesure
-from .const import DOMAIN
+from .api import UcanessError
+from .const import CONF_DEVICE_CODE, DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
 from .coordinator import UcanessConfigEntry
 
 CONF_MESURE = "mesure_reseau"      # options : {"entites": [...], "sens": 1 | -1}
@@ -63,6 +70,12 @@ class SuiviMesure:
         self._controle: str | None = None           # INVERSEE ou ECHELLE, tant qu'il est constaté
         self._perimee_depuis: float | None = None
         self._ecouteurs: list[Callable[[], None]] = []
+        # Pince de l'UHome par l'API tierce : dernière lecture, contrôle de sens contre l'estimation.
+        self._pince: mesure.Lecture | None = None
+        self._pince_en_cours = False
+        self._pince_paires: deque[tuple[float, float]] = deque(maxlen=ECHANTILLONS)
+        self._pince_controle: str | None = None
+        self.pince_erreur: str | None = None
 
     # ------------------------------------------------------------------ cycle de vie
     @callback
@@ -71,6 +84,10 @@ class SuiviMesure:
         if self.cfg["entites"]:
             arrets.append(async_track_state_change_event(self.hass, self.cfg["entites"], self._sur_changement))
         arrets.append(self.entry.runtime_data.async_add_listener(self._sur_uhome))
+        if self.entry.runtime_data.client.has_app_key:
+            arrets.append(async_track_time_interval(
+                self.hass, self._sur_minuterie_pince, timedelta(seconds=self.seuils["intervalle_mesure_uhome_s"])))
+            self._sur_minuterie_pince(None)
         self.recalculer()
 
         @callback
@@ -111,6 +128,42 @@ class SuiviMesure:
             heure = 0.0
         return mesure.Lecture("uhome", valeur, "W", heure, mesure.CLOUD)
 
+    # ------------------------------------------------------------------ pince de l'UHome (API tierce)
+    @callback
+    def _sur_minuterie_pince(self, _now: Any) -> None:
+        if self._pince_en_cours:
+            return                                   # lecture précédente pas terminée : on n'empile pas
+        self._pince_en_cours = True
+        self.entry.async_create_background_task(self.hass, self._lire_pince(), "ucaness_mesure_pince")
+
+    async def _lire_pince(self) -> None:
+        client = self.entry.runtime_data.client
+        try:
+            device_id, _ = await client.resolve_device_v1(self.entry.data[CONF_DEVICE_CODE])
+            statut = await client.get_status_v1(device_id)
+        except UcanessError as err:
+            if self.pince_erreur != str(err):
+                _LOGGER.debug("Pince UHome illisible par l'API tierce : %s", err)
+            self.pince_erreur = str(err)
+            return
+        finally:
+            self._pince_en_cours = False
+        self.pince_erreur = None
+        if statut.get("is_online") is False or statut.get("grid_power") is None:
+            return
+        try:
+            heure = float(statut.get("timestamp") or 0)
+        except (TypeError, ValueError):
+            return
+        self._pince = mesure.Lecture("uhome_pince", statut.get("grid_power"), "W", heure, mesure.CLOUD_MESURE)
+        estimee = self._lecture_uhome()
+        if estimee is not None:
+            a, b = mesure.en_watts(self._pince.valeur, "W"), mesure.en_watts(estimee.valeur, "W")
+            if a is not None and b is not None and abs(heure - estimee.mise_a_jour) <= 120:
+                self._pince_paires.append((a, b))
+                self._pince_controle = mesure.comparer_sens(*zip(*self._pince_paires))
+        self.recalculer()
+
     # ------------------------------------------------------------------ calcul
     @callback
     def recalculer(self) -> None:
@@ -119,6 +172,8 @@ class SuiviMesure:
         self.mesure = mesure.consolider(
             self._lectures_locales(), self._lecture_uhome(), maintenant, self.cfg["sens"],
             self.seuils["fraicheur_locale_s"], self.seuils["fraicheur_cloud_decision_s"], connues,
+            cloud_mesure=self._pince, fraicheur_cloud_mesure_s=self.seuils["fraicheur_cloud_mesure_s"],
+            anomalies_uhome=[self._pince_controle] if self._pince_controle else [],
         )
         self.surplus_lisse = self.lisseur.ajouter(maintenant, self.mesure.surplus_w if self.mesure.fraiche else None)
         self._signaler(maintenant)
@@ -180,6 +235,13 @@ class SuiviMesure:
             "age_s": None if m.age_s is None else round(m.age_s, 1),
             "fraiche": m.fraiche,
             "pilotable": m.pilotable,
+            "pilotable_charges_lentes": m.pilotable_lent,
+            "pince_uhome": {
+                "derniere_lecture_age_s": None if self._pince is None else round(time.time() - self._pince.mise_a_jour),
+                "controle_sens": self._pince_controle or "ok" if len(self._pince_paires) >= 10 else "en_cours",
+                "releves": len(self._pince_paires),
+                "erreur": self.pince_erreur,
+            },
             "phases_w": {k: round(v) for k, v in m.phases.items()},
             "anomalies": list(m.anomalies),
             "sens": self.cfg["sens"],

@@ -117,3 +117,31 @@ def test_proposer_compteurs():
     p = M.proposer_compteurs(entites)
     assert p[0] == "sensor.shellyproem50_puissance" and "sensor.tic_sinsts" in p
     assert not {"sensor.uhome_puissance_reseau", "sensor.shelly_pv", "sensor.linky_papp", "sensor.temperature"} & set(p)
+
+
+def test_pince_uhome_pour_les_charges_lentes():
+    pince = L("uhome_pince", -1500, age=20, nature=M.CLOUD_MESURE)
+    m = M.consolider([], L("uhome", -900, age=60, nature=M.CLOUD), T, cloud_mesure=pince)
+    assert m.nature == M.CLOUD_MESURE and m.surplus_w == 1500
+    assert not m.pilotable and m.pilotable_lent
+
+
+def test_pince_uhome_trop_ancienne_ou_douteuse():
+    vieille = L("uhome_pince", -1500, age=90, nature=M.CLOUD_MESURE)
+    m = M.consolider([], L("uhome", -900, age=60, nature=M.CLOUD), T, cloud_mesure=vieille)
+    assert m.nature == M.CLOUD and not m.pilotable_lent
+    pince = L("uhome_pince", 1500, age=5, nature=M.CLOUD_MESURE)
+    m = M.consolider([], None, T, cloud_mesure=pince, anomalies_uhome=[M.INVERSEE])
+    assert m.nature == M.CLOUD_MESURE and not m.pilotable_lent
+
+
+def test_compteur_local_passe_avant_la_pince():
+    m = M.consolider([L("sensor.em", -800)], None, T, cloud_mesure=L("uhome_pince", -1500, age=5, nature=M.CLOUD_MESURE))
+    assert m.nature == M.LOCALE and m.surplus_w == 800 and m.pilotable and m.pilotable_lent
+
+
+def test_pince_en_valeur_absolue_ne_cree_jamais_de_surplus():
+    """Si l'API renvoyait une valeur sans signe, l'injection apparaîtrait comme du soutirage :
+    aucun surplus, donc aucune charge allumée à tort (échec sûr), visible pendant la simulation."""
+    m = M.consolider([], None, T, cloud_mesure=L("uhome_pince", abs(-1500), age=5, nature=M.CLOUD_MESURE))
+    assert m.surplus_w == 0

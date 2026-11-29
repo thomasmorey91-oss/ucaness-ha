@@ -8,9 +8,11 @@ la puissance injectée, donc max(0, −réseau).
 
 Sources, dans l'ordre de préférence (interchangeables sans reconfigurer) :
 1. compteur local choisi par l'utilisateur (Shelly EM / Pro 3EM, prise TIC, port P1…), une
-   entité par phase ou une entité totale ; fraîcheur 30 s ;
-2. UHome par le cloud (puissance réseau du portail) ; fraîcheur 5 min ; jamais pour une
-   décision rapide, seulement pour le suivi et en repli signalé.
+   entité par phase ou une entité totale ; fraîcheur 30 s ; toutes les charges ;
+2. pince de mesure de l'UHome lue par l'API tierce (`grid_power` de /api/v1/device/status, lue
+   toutes les 15 s) ; fraîcheur 60 s ; **charges lentes seulement** (marche et arrêt minimaux
+   d'au moins 10 min, ex. chauffe-eau thermodynamique) : `pilotable_lent` ;
+3. estimation du portail ; fraîcheur 5 min ; suivi seulement, jamais de décision.
 
 Rien ici ne commande un appareil : les contrôles de sens et d'unité sont passifs (comparaison
 avec la mesure de l'UHome), sauf l'essai guidé où c'est l'utilisateur qui allume la charge.
@@ -22,11 +24,13 @@ from dataclasses import dataclass, field
 from typing import Iterable
 
 LOCALE = "locale"
-CLOUD = "cloud"
+CLOUD_MESURE = "cloud_mesure"    # puissance réseau MESURÉE par la pince de l'UHome, API tierce
+CLOUD = "cloud"                  # puissance réseau ESTIMÉE par le portail (maison + batterie − solaire)
 
 # Fraîcheur (critères chiffrés, réglables : criteres.py).
 FRAICHEUR_LOCALE_S = 30
 FRAICHEUR_CLOUD_S = 300
+FRAICHEUR_CLOUD_MESURE_S = 60   # mesure de la pince UHome lue toutes les 15 s (choix B du 29/11/2026)
 
 UNITES_W = {"w": 1.0, "kw": 1000.0, "mw": 1_000_000.0}
 
@@ -69,7 +73,7 @@ class Mesure:
     """Puissance réseau consolidée (W, soutirage positif) et ce qu'on peut en faire."""
     reseau_w: float | None
     surplus_w: float | None
-    nature: str | None               # LOCALE, CLOUD ou None
+    nature: str | None               # LOCALE, CLOUD_MESURE, CLOUD ou None
     age_s: float | None
     fraiche: bool                    # assez récente pour décider (sur le surplus si LOCALE)
     phases: dict[str, float] = field(default_factory=dict)
@@ -81,16 +85,26 @@ class Mesure:
         """Décisions fondées sur le surplus autorisées : mesure locale fraîche et sans anomalie bloquante."""
         return self.fraiche and self.nature == LOCALE and not set(self.anomalies) & {UNITE, INVERSEE, ECHELLE}
 
+    @property
+    def pilotable_lent(self) -> bool:
+        """Décisions sur le surplus autorisées pour une charge lente : mesure locale, ou pince UHome fraîche."""
+        return (self.fraiche and self.nature in (LOCALE, CLOUD_MESURE)
+                and not set(self.anomalies) & {UNITE, INVERSEE, ECHELLE})
+
 
 def consolider(locales: Iterable[Lecture], cloud: Lecture | None, maintenant: float, sens: int = 1,
                fraicheur_locale_s: float = FRAICHEUR_LOCALE_S, fraicheur_cloud_s: float = FRAICHEUR_CLOUD_S,
-               anomalies_connues: Iterable[str] = ()) -> Mesure:
+               anomalies_connues: Iterable[str] = (), cloud_mesure: Lecture | None = None,
+               fraicheur_cloud_mesure_s: float = FRAICHEUR_CLOUD_MESURE_S,
+               anomalies_uhome: Iterable[str] = ()) -> Mesure:
     """Puissance réseau à partir des entités locales (somme des phases) ou, à défaut, de l'UHome.
 
     sens : +1 si l'entité locale compte le soutirage en positif, −1 si elle est inversée (réglage
     de l'utilisateur ou correction proposée après détection).
     Une phase illisible rend toute la mesure locale inutilisable (on ne somme pas des phases
     partielles). Une mesure locale périmée bascule sur l'UHome, signalée.
+    anomalies_uhome : anomalies propres à la pince de l'UHome (sens contrôlé contre l'estimation),
+    appliquées seulement quand c'est elle qui sert.
     """
     locales = list(locales)
     anomalies = list(dict.fromkeys(anomalies_connues))
@@ -116,6 +130,11 @@ def consolider(locales: Iterable[Lecture], cloud: Lecture | None, maintenant: fl
             anomalies.append(PERIMEE)
         elif UNITE not in anomalies:
             anomalies.append(PERIMEE)
+    if cloud_mesure is not None:
+        w = en_watts(cloud_mesure.valeur, cloud_mesure.unite)
+        if w is not None and maintenant - cloud_mesure.mise_a_jour <= fraicheur_cloud_mesure_s:
+            return Mesure(w, max(0.0, -w), CLOUD_MESURE, maintenant - cloud_mesure.mise_a_jour, True, {},
+                          tuple(dict.fromkeys([*anomalies, *anomalies_uhome])), (cloud_mesure.source,))
     if cloud is not None:
         w = en_watts(cloud.valeur, cloud.unite)
         if w is not None:
