@@ -82,3 +82,14 @@ def test_carte(pg):
     assert got["demande"]["type"] == "recorder/statistics_during_period" and got["demande"]["period"] == "hour"
     assert got["demande"]["types"] == ["change"] and len(got["demande"]["statistic_ids"]) == 6
     assert got["mois"] == "hour"
+
+
+def test_barres_par_jour(pg):
+    got = pg.evaluate("""async () => {
+        const m = await import('/www/ucaness/ucaness-cards.js');
+        const debut = new Date(2026, 10, 23, 0, 0).getTime();
+        const pas = Array.from({ length: 7 * 24 }, (_, i) => ({ start: debut + i * 3600e3, solaire: i % 24 === 12 ? 2 : 0, achat: 0.5 }));
+        const j = m.ucBilanParJour(pas, 48);
+        return { n: j.length, solaire: j[0].solaire, achat: j[0].achat, jour: m.ucBilanParJour(pas.slice(0, 24), 0).length };
+    }""")
+    assert got == {"n": 7, "solaire": 2, "achat": 12, "jour": 24}

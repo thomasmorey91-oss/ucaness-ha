@@ -2,6 +2,11 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `bilan-barres-jour`)
+
+### Cartes 0.20.1
+- Bilan par période : en semaine, en mois et sur une période de plus de deux jours, les barres solaire / achat sont regroupées par jour (elles n'apparaissaient pas au-delà de 62 pas horaires).
+
 ## 29/11/2026 (branche `lot-4-bilans`)
 
 ### Cartes 0.20.0 : bilan par période (lot 4)

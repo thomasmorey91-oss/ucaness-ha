@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.20.0';
+const UC_VERSION = '0.20.1';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -8548,6 +8548,21 @@ function ucBilanCalcul(series) {
   return b;
 }
 
+/* Barres : au-delà de `seuil` pas horaires (semaine, mois), regroupées par jour local ; seuil 0 : jamais. */
+function ucBilanParJour(pas, seuil) {
+  if (!seuil || pas.length <= seuil) return pas;
+  const jours = new Map();
+  for (const x of pas) {
+    const d = new Date(Number(x.start) || x.start);
+    const cle = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const j = jours.get(cle) || { start: cle, solaire: 0, achat: 0 };
+    j.solaire += x.solaire;
+    j.achat += x.achat;
+    jours.set(cle, j);
+  }
+  return [...jours.values()];
+}
+
 class UcanessBilanPeriodeCard extends HTMLElement {
   setConfig(config) {
     this._config = Object.assign({ periode: 'jour' }, config || {});
@@ -8630,8 +8645,9 @@ class UcanessBilanPeriodeCard extends HTMLElement {
     if (this._erreur) corps = `<p class="er" role="alert">${esc(this._erreur)}</p>`;
     else if (!b) corps = `<p class="vi">${esc(ucT(h, 'bp_chargement'))}</p>`;
     else {
-      const max = Math.max(0.001, ...b.pas.map((x) => Math.max(x.solaire, x.achat)));
-      const barres = b.pas.length > 1 && b.pas.length <= 62 ? `<div class="gr" role="img" aria-label="${esc(ucT(h, 'bp_graphique'))}">${b.pas.map((x) =>
+      const pas = ucBilanParJour(b.pas, this._type === 'jour' ? 0 : 48);
+      const max = Math.max(0.001, ...pas.map((x) => Math.max(x.solaire, x.achat)));
+      const barres = pas.length > 1 && pas.length <= 62 ? `<div class="gr" role="img" aria-label="${esc(ucT(h, 'bp_graphique'))}">${pas.map((x) =>
         `<div class="co"><i class="so" style="height:${(x.solaire / max) * 100}%"></i><i class="ac" style="height:${(x.achat / max) * 100}%"></i></div>`).join('')}</div>
         <div class="lg"><span><i class="so"></i>${esc(ucT(h, 'bp_solaire'))}</span><span><i class="ac"></i>${esc(ucT(h, 'bp_achat'))}</span></div>` : '';
       corps = `<div class="ta">
@@ -8732,4 +8748,4 @@ for (const [tag, cls, name, description] of UC_CARDS) {
 
 console.info(`%c UCANESS HOME ASSISTANT %c ${UC_VERSION} `, 'background:#0B4F8F;color:#fff;font-weight:700', 'background:#00D1D6;color:#06203F');
 
-export { UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
+export { ucBilanParJour, UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
