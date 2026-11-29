@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.16.0';
+const UC_VERSION = '0.17.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -360,7 +360,27 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_active": "Activé",
   "cmd_non_active": "Non activé",
   "cmd_il_manque": "Il manque : {liste}",
-  "cmd_activer": "Activer dans les options d'Ucan"
+  "cmd_activer": "Activer",
+  "act_fermer": "Fermer",
+  "act_avance": "Paramètres avancés de l'intégration",
+  "act_il_faut": "Il faut d'abord installer :",
+  "act_suite": "Ucan vous pose ensuite quelques questions sur votre équipement. Tout reste en simulation 7 jours : rien n'est commandé avant votre accord.",
+  "act_installateur": "Cette fonction demande un raccordement par votre installateur. Ucan l'activera dès que l'équipement sera détecté.",
+  "act_commencer": "Commencer",
+  "act_plus_tard": "Plus tard",
+  "act_chargement": "Ouverture du questionnaire…",
+  "act_introuvable": "Intégration UCANESS introuvable.",
+  "act_erreur": "Le questionnaire n'a pas pu continuer : {message}",
+  "act_fini": "C'est enregistré. Ucan simule le pilotage pendant 7 jours avant toute commande ; suivez-le dans cette page.",
+  "act_annuler": "Annuler",
+  "act_valider": "Continuer",
+  "act_chauffe_eau": "Ucan chauffe l'eau avec le surplus solaire au lieu de l'acheter au réseau, et garde de l'eau chaude pour vos besoins.",
+  "act_piscine": "Ucan fait tourner la pompe de la piscine quand le soleil produit plus que la maison ne consomme.",
+  "act_pac": "Ucan décale la pompe à chaleur vers les heures de soleil, dans les limites de votre confort.",
+  "act_recharge_ve": "Ucan recharge la voiture avec le soleil d'abord, puis en heures creuses si besoin, pour qu'elle soit prête au départ.",
+  "act_limite_phase": "Ucan règle la puissance de la borne phase par phase pour ne jamais dépasser votre abonnement.",
+  "act_pilotage_nuit": "Ucan recharge la batterie la nuit au meilleur prix quand le soleil du lendemain ne suffira pas.",
+  "act_mode_alerte": "Avant une coupure annoncée, Ucan remplit la batterie pour que la maison reste alimentée."
  },
  "en": {
   "meteo": "Weather: {etat}",
@@ -647,7 +667,27 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_active": "Enabled",
   "cmd_non_active": "Not enabled",
   "cmd_il_manque": "Missing: {liste}",
-  "cmd_activer": "Enable in Ucan's options"
+  "cmd_activer": "Enable",
+  "act_fermer": "Close",
+  "act_avance": "Advanced integration settings",
+  "act_il_faut": "First install:",
+  "act_suite": "Ucan then asks a few questions about your equipment. Everything stays in simulation for 7 days: nothing is commanded without your approval.",
+  "act_installateur": "This feature needs a connection by your installer. Ucan enables it as soon as the equipment is detected.",
+  "act_commencer": "Start",
+  "act_plus_tard": "Later",
+  "act_chargement": "Opening the questionnaire…",
+  "act_introuvable": "UCANESS integration not found.",
+  "act_erreur": "The questionnaire could not continue: {message}",
+  "act_fini": "Saved. Ucan simulates control for 7 days before any command; follow it on this page.",
+  "act_annuler": "Cancel",
+  "act_valider": "Continue",
+  "act_chauffe_eau": "Ucan heats water with the solar surplus instead of buying it from the grid, and keeps hot water for your needs.",
+  "act_piscine": "Ucan runs the pool pump when the sun produces more than the house uses.",
+  "act_pac": "Ucan shifts the heat pump to sunny hours, within your comfort limits.",
+  "act_recharge_ve": "Ucan charges the car with sunshine first, then off-peak if needed, so it is ready to leave.",
+  "act_limite_phase": "Ucan sets the charger power phase by phase so you never exceed your subscription.",
+  "act_pilotage_nuit": "Ucan charges the battery at night at the best price when tomorrow's sun will not be enough.",
+  "act_mode_alerte": "Before an announced outage, Ucan fills the battery so the house stays powered."
  },
  "zh-Hans": {
   "meteo": "天气：{etat}",
@@ -934,7 +974,27 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_active": "已启用",
   "cmd_non_active": "未启用",
   "cmd_il_manque": "缺少：{liste}",
-  "cmd_activer": "在 Ucan 选项中启用"
+  "cmd_activer": "启用",
+  "act_fermer": "关闭",
+  "act_avance": "集成的高级设置",
+  "act_il_faut": "需要先安装：",
+  "act_suite": "随后 Ucan 会询问几个关于您设备的问题。前 7 天全部为模拟：未经您同意不会控制任何设备。",
+  "act_installateur": "此功能需要安装商进行接线。一旦检测到设备，Ucan 将自动启用。",
+  "act_commencer": "开始",
+  "act_plus_tard": "稍后",
+  "act_chargement": "正在打开问卷…",
+  "act_introuvable": "未找到 UCANESS 集成。",
+  "act_erreur": "问卷无法继续：{message}",
+  "act_fini": "已保存。Ucan 会先模拟控制 7 天，之后才会下达指令；可在本页查看。",
+  "act_annuler": "取消",
+  "act_valider": "继续",
+  "act_chauffe_eau": "Ucan 用太阳能剩余电力加热热水，而不是从电网购电，并为您保留所需的热水。",
+  "act_piscine": "当太阳能发电超过家庭用电时，Ucan 启动泳池水泵。",
+  "act_pac": "在您的舒适范围内，Ucan 将热泵运行移到有阳光的时段。",
+  "act_recharge_ve": "Ucan 先用太阳能为汽车充电，必要时再用谷电，确保出发时已充好。",
+  "act_limite_phase": "Ucan 逐相调节充电桩功率，确保绝不超过您的签约容量。",
+  "act_pilotage_nuit": "当明天的阳光不够时，Ucan 在夜间以最优价格为电池充电。",
+  "act_mode_alerte": "在预告停电之前，Ucan 会充满电池，让家里保持供电。"
  },
  "de": {
   "meteo": "Wetter: {etat}",
@@ -1221,7 +1281,27 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_active": "Aktiviert",
   "cmd_non_active": "Nicht aktiviert",
   "cmd_il_manque": "Es fehlt: {liste}",
-  "cmd_activer": "In den Ucan-Optionen aktivieren"
+  "cmd_activer": "Aktivieren",
+  "act_fermer": "Schließen",
+  "act_avance": "Erweiterte Einstellungen der Integration",
+  "act_il_faut": "Zuerst installieren:",
+  "act_suite": "Ucan stellt dann einige Fragen zu Ihrer Ausstattung. Alles bleibt 7 Tage in der Simulation: ohne Ihre Zustimmung wird nichts geschaltet.",
+  "act_installateur": "Diese Funktion erfordert einen Anschluss durch Ihren Installateur. Ucan aktiviert sie, sobald das Gerät erkannt wird.",
+  "act_commencer": "Starten",
+  "act_plus_tard": "Später",
+  "act_chargement": "Fragebogen wird geöffnet…",
+  "act_introuvable": "UCANESS-Integration nicht gefunden.",
+  "act_erreur": "Der Fragebogen konnte nicht fortgesetzt werden: {message}",
+  "act_fini": "Gespeichert. Ucan simuliert die Steuerung 7 Tage lang vor jedem Befehl; verfolgen Sie sie auf dieser Seite.",
+  "act_annuler": "Abbrechen",
+  "act_valider": "Weiter",
+  "act_chauffe_eau": "Ucan erwärmt das Wasser mit dem Solarüberschuss statt mit Netzstrom und hält Warmwasser für Ihren Bedarf bereit.",
+  "act_piscine": "Ucan lässt die Poolpumpe laufen, wenn die Sonne mehr erzeugt, als das Haus verbraucht.",
+  "act_pac": "Ucan verschiebt die Wärmepumpe in sonnige Stunden, innerhalb Ihrer Komfortgrenzen.",
+  "act_recharge_ve": "Ucan lädt das Auto zuerst mit Sonne, dann bei Bedarf im Niedertarif, damit es zur Abfahrt bereit ist.",
+  "act_limite_phase": "Ucan regelt die Ladeleistung pro Phase, damit Ihr Anschluss nie überschritten wird.",
+  "act_pilotage_nuit": "Ucan lädt die Batterie nachts zum besten Preis, wenn die Sonne morgen nicht reicht.",
+  "act_mode_alerte": "Vor einem angekündigten Ausfall füllt Ucan die Batterie, damit das Haus versorgt bleibt."
  },
  "it": {
   "meteo": "Meteo: {etat}",
@@ -1508,7 +1588,27 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_active": "Attivato",
   "cmd_non_active": "Non attivato",
   "cmd_il_manque": "Manca: {liste}",
-  "cmd_activer": "Attiva nelle opzioni di Ucan"
+  "cmd_activer": "Attiva",
+  "act_fermer": "Chiudi",
+  "act_avance": "Impostazioni avanzate dell'integrazione",
+  "act_il_faut": "Prima occorre installare:",
+  "act_suite": "Ucan le farà poi alcune domande sulla sua attrezzatura. Tutto resta in simulazione per 7 giorni: nulla viene comandato senza il suo consenso.",
+  "act_installateur": "Questa funzione richiede un collegamento da parte del suo installatore. Ucan la attiverà appena rileva l'apparecchio.",
+  "act_commencer": "Inizia",
+  "act_plus_tard": "Più tardi",
+  "act_chargement": "Apertura del questionario…",
+  "act_introuvable": "Integrazione UCANESS non trovata.",
+  "act_erreur": "Il questionario non è potuto proseguire: {message}",
+  "act_fini": "Salvato. Ucan simula il pilotaggio per 7 giorni prima di ogni comando; lo segua in questa pagina.",
+  "act_annuler": "Annulla",
+  "act_valider": "Continua",
+  "act_chauffe_eau": "Ucan scalda l'acqua con il surplus solare invece di comprarla dalla rete, e tiene acqua calda per le sue esigenze.",
+  "act_piscine": "Ucan fa girare la pompa della piscina quando il sole produce più di quanto consuma la casa.",
+  "act_pac": "Ucan sposta la pompa di calore nelle ore di sole, nei limiti del suo comfort.",
+  "act_recharge_ve": "Ucan ricarica l'auto prima con il sole, poi nelle ore a basso costo se serve, perché sia pronta alla partenza.",
+  "act_limite_phase": "Ucan regola la potenza della colonnina fase per fase per non superare mai il suo contratto.",
+  "act_pilotage_nuit": "Ucan ricarica la batteria di notte al prezzo migliore quando il sole di domani non basterà.",
+  "act_mode_alerte": "Prima di un'interruzione annunciata, Ucan riempie la batteria perché la casa resti alimentata."
  },
  "es": {
   "meteo": "Tiempo: {etat}",
@@ -1795,7 +1895,27 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_active": "Activado",
   "cmd_non_active": "No activado",
   "cmd_il_manque": "Falta: {liste}",
-  "cmd_activer": "Activar en las opciones de Ucan"
+  "cmd_activer": "Activar",
+  "act_fermer": "Cerrar",
+  "act_avance": "Ajustes avanzados de la integración",
+  "act_il_faut": "Primero hay que instalar:",
+  "act_suite": "Ucan le hará después algunas preguntas sobre su equipo. Todo queda en simulación 7 días: no se acciona nada sin su acuerdo.",
+  "act_installateur": "Esta función requiere una conexión hecha por su instalador. Ucan la activará en cuanto detecte el equipo.",
+  "act_commencer": "Empezar",
+  "act_plus_tard": "Más tarde",
+  "act_chargement": "Abriendo el cuestionario…",
+  "act_introuvable": "Integración UCANESS no encontrada.",
+  "act_erreur": "El cuestionario no pudo continuar: {message}",
+  "act_fini": "Guardado. Ucan simula el control durante 7 días antes de cualquier orden; sígalo en esta página.",
+  "act_annuler": "Cancelar",
+  "act_valider": "Continuar",
+  "act_chauffe_eau": "Ucan calienta el agua con el excedente solar en lugar de comprarla a la red, y guarda agua caliente para sus necesidades.",
+  "act_piscine": "Ucan pone en marcha la bomba de la piscina cuando el sol produce más de lo que consume la casa.",
+  "act_pac": "Ucan desplaza la bomba de calor a las horas de sol, dentro de sus límites de confort.",
+  "act_recharge_ve": "Ucan carga el coche primero con sol y después en horas valle si hace falta, para que esté listo al salir.",
+  "act_limite_phase": "Ucan ajusta la potencia del cargador fase por fase para no superar nunca su contrato.",
+  "act_pilotage_nuit": "Ucan carga la batería de noche al mejor precio cuando el sol de mañana no bastará.",
+  "act_mode_alerte": "Antes de un corte anunciado, Ucan llena la batería para que la casa siga alimentada."
  },
  "pt": {
   "meteo": "Meteorologia: {etat}",
@@ -2082,7 +2202,27 @@ const UC_I18N = /* I18N-DEBUT */{
   "cmd_active": "Ativado",
   "cmd_non_active": "Não ativado",
   "cmd_il_manque": "Falta: {liste}",
-  "cmd_activer": "Ativar nas opções da Ucan"
+  "cmd_activer": "Ativar",
+  "act_fermer": "Fechar",
+  "act_avance": "Definições avançadas da integração",
+  "act_il_faut": "Primeiro é preciso instalar:",
+  "act_suite": "A Ucan faz-lhe depois algumas perguntas sobre o seu equipamento. Tudo fica em simulação 7 dias: nada é comandado sem o seu acordo.",
+  "act_installateur": "Esta função requer uma ligação feita pelo seu instalador. A Ucan ativa-a assim que o equipamento for detetado.",
+  "act_commencer": "Começar",
+  "act_plus_tard": "Mais tarde",
+  "act_chargement": "A abrir o questionário…",
+  "act_introuvable": "Integração UCANESS não encontrada.",
+  "act_erreur": "O questionário não pôde continuar: {message}",
+  "act_fini": "Guardado. A Ucan simula o controlo durante 7 dias antes de qualquer comando; acompanhe-o nesta página.",
+  "act_annuler": "Cancelar",
+  "act_valider": "Continuar",
+  "act_chauffe_eau": "A Ucan aquece a água com o excedente solar em vez de a comprar à rede, e guarda água quente para as suas necessidades.",
+  "act_piscine": "A Ucan põe a bomba da piscina a funcionar quando o sol produz mais do que a casa consome.",
+  "act_pac": "A Ucan desloca a bomba de calor para as horas de sol, dentro dos seus limites de conforto.",
+  "act_recharge_ve": "A Ucan carrega o carro primeiro com sol e depois em horas de vazio se for preciso, para estar pronto à partida.",
+  "act_limite_phase": "A Ucan ajusta a potência do carregador fase a fase para nunca ultrapassar o seu contrato.",
+  "act_pilotage_nuit": "A Ucan carrega a bateria à noite ao melhor preço quando o sol de amanhã não chegar.",
+  "act_mode_alerte": "Antes de um corte anunciado, a Ucan enche a bateria para que a casa continue alimentada."
  }
 }/* I18N-FIN */;
 let UC_LANG_VUE = null;   // dernière langue vue, pour les appels sans hass (configuration, sélecteur de cartes)
@@ -6398,8 +6538,8 @@ if (!customElements.get('ll-strategy-view-ucaness-appareils')) customElements.de
  *   routage: sensor.ucaness_routage (par défaut), recharge: sensor.ucan_recharge_simulee (par défaut), title: …,
  *   show_title: false (titre masqué, par exemple dans un ucaness-panel-card qui a déjà le sien),
  *   fonctions: sensor.ucaness_fonctions (par défaut), catalogue: false (masque la liste de ce qu'Ucan peut piloter).
- *   Sous les appareils pilotés : tout ce qu'Ucan sait piloter, « Activé » ou « Non activé » avec ce qui manque, et un
- *   lien vers les options de l'intégration pour l'activer.
+ *   Sous les appareils pilotés : tout ce qu'Ucan sait piloter, « Activé » ou « Non activé » avec ce qui manque, et
+ *   un bouton « Activer » qui ouvre la fenêtre d'activation (questionnaire des options dans le tableau de bord).
  *   Par appareil : état, puissance, priorité, mode, motif de la décision, prochaine action ; dérogation de 2, 4 ou
  *   10 h (marche ou arrêt imposés) avec compte à rebours, et « Reprendre le mode ». Service ucaness.deroger.
  *   Tant que le pilotage est en simulation, la carte le dit : rien n'est commandé. */
@@ -6437,7 +6577,7 @@ function ucCommandes(hass, c) {
   const dejaLa = (f) => (f.cle === 'recharge_ve' && presents.has('recharge_vehicule')) || usages.has(f.cle);
   const capacites = c.catalogue === false ? [] : ((fo && fo.attributes.fonctions) || [])
     .filter((f) => (f.commande === undefined ? UC_CMD_FONCTIONS.includes(f.cle) : f.commande) && !dejaLa(f))
-    .map((f) => ({ cle: f.cle, titre: f.titre, active: f.statut === 'active', manque: f.il_manque || [] }));
+    .map((f) => ({ cle: f.cle, titre: f.titre, active: f.statut === 'active', manque: f.il_manque || [], manquants: f.manquants || [] }));
   return { lignes, simulation, capacites };
 }
 
@@ -6529,8 +6669,8 @@ class UcanessCommandesCard extends HTMLElement {
         .cp .li { padding: 6px 10px; }
         .st { font-size: 13px; color: #F5C542; white-space: nowrap; }
         .st.on { color: #2ECC71; }
-        .lk { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0 14px; border-radius: 8px;
-          border: 1px solid #00D1D6; background: rgba(0, 209, 214, .14); color: var(--uc-text); text-decoration: none; font-size: 15px; }
+        .act { border-color: #00D1D6; background: rgba(0, 209, 214, .16); }
+        .lk { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--uc-muted); font-size: 13px; }
         .lk:focus-visible { outline: 2px solid var(--primary-color, #00D1D6); outline-offset: 2px; }
       </style>
       ${c.show_title === false && !simulation ? '' : `<div class="ti">${c.show_title === false ? '<span></span>' : `<h2>${esc(c.title || ucT(h, 'commandes_titre'))}</h2>`}${simulation ? `<span class="sim">${esc(ucT(h, 'commandes_simulation'))}</span>` : ''}</div>`}
@@ -6538,8 +6678,9 @@ class UcanessCommandesCard extends HTMLElement {
       ${capacites.length ? `<h3 class="ca">${esc(ucT(h, 'cmd_capacites'))}</h3><ul class="cp">${capacites.map((f) => `<li class="li">
           <div class="hd"><span class="pt${f.active ? ' m' : ''}" aria-hidden="true"></span><span class="nm">${esc(f.titre)}</span>
             <span class="st${f.active ? ' on' : ''}">${esc(ucT(h, f.active ? 'cmd_active' : 'cmd_non_active'))}</span></div>
-          ${!f.active && f.manque.length ? `<div class="pr">${esc(ucT(h, 'cmd_il_manque', { liste: f.manque.join(', ') }))}</div>` : ''}</li>`).join('')}</ul>
-        <a class="lk" href="${UC_CMD_OPTIONS}">${esc(ucT(h, 'cmd_activer'))}</a>` : ''}
+          ${!f.active && f.manque.length ? `<div class="pr">${esc(ucT(h, 'cmd_il_manque', { liste: f.manque.join(', ') }))}</div>` : ''}
+          ${f.active ? '' : `<div class="ac"><button type="button" class="act" data-f="${esc(f.cle)}">${esc(ucT(h, 'cmd_activer'))}</button></div>`}</li>`).join('')}</ul>
+        <a class="lk" href="${UC_CMD_OPTIONS}">${esc(ucT(h, 'act_avance'))}</a>` : ''}
       ${this._erreur ? `<p class="er" role="alert">${esc(this._erreur)}</p>` : ''}`;
     this.shadowRoot.querySelectorAll('.ch').forEach((el) => el.addEventListener('click', () => {
       this._duree[el.dataset.id] = Number(el.dataset.duree);
@@ -6547,10 +6688,296 @@ class UcanessCommandesCard extends HTMLElement {
     }));
     const lien = this.shadowRoot.querySelector('.lk');
     if (lien) lien.addEventListener('click', (ev) => { ev.preventDefault(); ucNavigate(UC_CMD_OPTIONS); });
+    this.shadowRoot.querySelectorAll('.act').forEach((el) => el.addEventListener('click', () => {
+      const f = ucCommandes(this._hass, this._config).capacites.find((x) => x.cle === el.dataset.f);
+      if (f) ucActiver(this._hass, f);
+    }));
     this.shadowRoot.querySelectorAll('.bt').forEach((el) => el.addEventListener('click', () => {
       this._deroger(el.dataset.id, el.dataset.etat, this._duree[el.dataset.id] || 2);
     }));
   }
+}
+
+/* Fenêtre « Activer » (cartes 0.17.0) : active une fonction d'Ucan sans quitter le tableau de bord. Elle explique
+ * la fonction et ce qu'il faut installer, puis déroule le questionnaire des options de l'intégration (même flux que
+ * Paramètres > Appareils et services > UCANESS > Configurer, par l'API config_entries/options/flow), une étape à la
+ * fois, aux couleurs UCANESS. L'écran technique de départ (fréquence, clé d'application) est rempli avec ses valeurs
+ * actuelles et passé. Rien d'autre n'est modifié. */
+const UC_ACT = {
+  chauffe_eau: { cas: 'configurer_routage', usage: 'chauffe_eau', texte: 'act_chauffe_eau' },
+  piscine: { cas: 'configurer_routage', usage: 'piscine', texte: 'act_piscine' },
+  pac: { cas: 'configurer_routage', usage: 'pac', texte: 'act_pac' },
+  recharge_ve: { cas: 'configurer_recharge', texte: 'act_recharge_ve' },
+  limite_phase: { cas: 'configurer_recharge', texte: 'act_limite_phase' },
+  pilotage_nuit: { cas: null, texte: 'act_pilotage_nuit' },
+  mode_alerte: { cas: null, texte: 'act_mode_alerte' },
+};
+const UC_ACT_CSS = `
+  :host { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+  .fond { position: absolute; inset: 0; background: rgba(2, 10, 24, .72); }
+  .fe { position: relative; width: min(560px, 100vw); max-height: min(92vh, 100%); overflow: auto; box-sizing: border-box;
+    padding: 18px 18px 14px; border: 1px solid var(--uc-panel-border); border-radius: 14px; background: var(--uc-panel-bg);
+    box-shadow: 0 18px 48px rgba(0,0,0,.55); color: var(--uc-text); font-family: var(--uc-font); }
+  h2 { margin: 0 44px 6px 0; font: 700 20px var(--uc-font); color: var(--uc-value); }
+  .x { position: absolute; top: 8px; right: 8px; }
+  .tx, .tx p { margin: 6px 0; font-size: 15px; color: #CFE6FF; }
+  .tx ul { margin: 4px 0; padding-left: 1.2em; } .tx b { color: #fff; }
+  .mq { margin: 10px 0; padding: 8px 10px; border-radius: 8px; border: 1px solid #8A5A12; background: rgba(243,156,18,.10); font-size: 14px; }
+  .mq ul { margin: 4px 0 0; padding-left: 1.2em; }
+  .ch { display: grid; gap: 4px; margin: 12px 0; }
+  .ch > label, .ch > .lb { font-size: 14px; color: var(--uc-label); }
+  .ch .ob { color: #F5C542; }
+  input, select { min-height: 44px; box-sizing: border-box; width: 100%; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--uc-tab-border);
+    background: #0A2448; color: var(--uc-text); font: inherit; font-size: 16px; }
+  select[multiple] { min-height: 120px; }
+  .ra { display: grid; gap: 6px; }
+  .ra label, .cb { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--uc-tab-border); background: rgba(6,27,61,.55); font-size: 15px; cursor: pointer; }
+  .ra input, .cb input { width: 20px; min-height: 20px; margin: 0; }
+  .er { color: #FF8A8E; font-size: 14px; }
+  .bas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  button { min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--uc-tab-border);
+    background: rgba(11,79,143,.35); color: var(--uc-text); font: inherit; font-size: 15px; cursor: pointer; }
+  button.pr { border-color: #00D1D6; background: rgba(0,209,214,.22); font-weight: 700; }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #00D1D6; outline-offset: 2px; }
+  .av { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--uc-muted); }
+  .ok { font-size: 15px; color: #2ECC71; }
+  @media (max-width: 600px) { .fe { width: 100vw; height: 100%; max-height: 100%; border-radius: 0; } }
+`;
+
+function ucActNom(hass, cle, nom, suffixe) {
+  const k = `component.ucaness.options.${cle}.${nom}${suffixe ? `.${suffixe}` : ''}`;
+  const v = hass && hass.localize ? hass.localize(k) : '';
+  return v && v !== k ? v : '';
+}
+
+/* Valeurs d'un formulaire de flux : par défaut, la valeur actuelle, puis la valeur suggérée. */
+function ucActDefauts(schema) {
+  const out = {};
+  for (const ch of schema || []) {
+    const v = ch.default !== undefined ? ch.default : ch.description && ch.description.suggested_value;
+    if (v !== undefined && v !== null && v !== '') out[ch.name] = v;
+  }
+  return out;
+}
+
+class UcanessActivation extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+    this._flux = null;
+  }
+
+  ouvrir(hass, fonction) {
+    this._hass = hass;
+    this._f = fonction;
+    this._act = UC_ACT[fonction.cle] || { cas: null, texte: null };
+    this._etape = null;
+    this._message = null;
+    document.body.appendChild(this);
+    this._intro();
+  }
+
+  async _fermer() {
+    if (this._flux) {
+      try { await this._hass.callApi('DELETE', `config/config_entries/options/flow/${this._flux}`); } catch (e) { /* déjà terminé */ }
+      this._flux = null;
+    }
+    this.remove();
+  }
+
+  _cadre(titre, corps, boutons) {
+    const h = this._hass;
+    this.shadowRoot.innerHTML = `<style>${UC_BASE_CSS}${UC_ACT_CSS}</style><div class="fond"></div>
+      <div class="fe" role="dialog" aria-modal="true" aria-labelledby="t">
+        <button type="button" class="x" aria-label="${esc(ucT(h, 'act_fermer'))}">✕</button>
+        <h2 id="t">${esc(titre)}</h2>${corps}<div class="bas">${boutons}</div>
+        <a class="av" href="${UC_CMD_OPTIONS}">${esc(ucT(h, 'act_avance'))}</a></div>`;
+    const r = this.shadowRoot;
+    r.querySelector('.x').addEventListener('click', () => this._fermer());
+    r.querySelector('.fond').addEventListener('click', () => this._fermer());
+    r.querySelector('.av').addEventListener('click', (ev) => { ev.preventDefault(); this._fermer(); ucNavigate(UC_CMD_OPTIONS); });
+    this.addEventListener('keydown', this._echap = this._echap || ((ev) => { if (ev.key === 'Escape') this._fermer(); }));
+    const premier = r.querySelector('input, select, button.pr') || r.querySelector('button');
+    if (premier) premier.focus();
+  }
+
+  _intro() {
+    const h = this._hass;
+    const f = this._f;
+    const manque = (f.manque || []).length
+      ? `<div class="mq">${esc(ucT(h, 'act_il_faut'))}<ul>${f.manque.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></div>` : '';
+    const suite = this._act.cas ? ucT(h, 'act_suite') : ucT(h, 'act_installateur');
+    this._cadre(f.titre, `<div class="tx"><p>${esc(this._act.texte ? ucT(h, this._act.texte) : '')}</p></div>${manque}
+        <div class="tx"><p>${esc(suite)}</p></div>`,
+      `${this._act.cas ? `<button type="button" class="pr" data-a="go">${esc(ucT(h, 'act_commencer'))}</button>` : ''}
+       <button type="button" data-a="non">${esc(ucT(h, this._act.cas ? 'act_plus_tard' : 'act_fermer'))}</button>`);
+    const r = this.shadowRoot;
+    r.querySelector('[data-a="non"]').addEventListener('click', () => this._fermer());
+    const go = r.querySelector('[data-a="go"]');
+    if (go) go.addEventListener('click', () => this._demarrer());
+  }
+
+  async _poster(donnees) {
+    return this._hass.callApi('POST', `config/config_entries/options/flow/${this._flux}`, donnees);
+  }
+
+  async _demarrer() {
+    const h = this._hass;
+    this._cadre(this._f.titre, `<p class="tx">${esc(ucT(h, 'act_chargement'))}</p>`, '');
+    try {
+      if (h.loadBackendTranslation) {
+        await h.loadBackendTranslation('options', 'ucaness');
+        await h.loadBackendTranslation('selector', 'ucaness');
+      }
+      const entrees = await h.callWS({ type: 'config_entries/get', domain: 'ucaness' });
+      const entree = entrees.find((e) => e.state === 'loaded') || entrees[0];
+      if (!entree) throw new Error(ucT(h, 'act_introuvable'));
+      let r = await h.callApi('POST', 'config/config_entries/options/flow', { handler: entree.entry_id, show_advanced_options: false });
+      this._flux = r.flow_id;
+      // Écran technique de départ : valeurs actuelles, et seule la case de la fonction cochée.
+      if (r.type === 'form' && r.step_id === 'init') {
+        const v = ucActDefauts(r.data_schema);
+        for (const ch of r.data_schema) if (/^configurer_/.test(ch.name)) v[ch.name] = false;
+        v[this._act.cas] = true;
+        if ((this._f.manquants || []).includes('mesure_reseau') && r.data_schema.some((ch) => ch.name === 'configurer_mesure')) v.configurer_mesure = true;
+        r = await this._poster(v);
+      }
+      // Usage déjà connu (chauffe-eau, piscine, PAC) : la question est passée.
+      if (r.type === 'form' && r.step_id === 'routage_usage' && this._act.usage) r = await this._poster({ usage: this._act.usage });
+      this._resultat(r);
+    } catch (err) {
+      this._erreur(err);
+    }
+  }
+
+  _erreur(err) {
+    const h = this._hass;
+    this._cadre(this._f.titre, `<p class="er" role="alert">${esc(ucT(h, 'act_erreur', { message: (err && (err.body && err.body.message || err.message)) || String(err) }))}</p>`,
+      `<button type="button" data-a="non">${esc(ucT(h, 'act_fermer'))}</button>`);
+    this.shadowRoot.querySelector('[data-a="non"]').addEventListener('click', () => this._fermer());
+  }
+
+  _resultat(r) {
+    const h = this._hass;
+    if (r.type === 'create_entry') {
+      this._flux = null;
+      this._cadre(this._f.titre, `<p class="ok">${esc(ucT(h, 'act_fini'))}</p>`, `<button type="button" class="pr" data-a="non">${esc(ucT(h, 'act_fermer'))}</button>`);
+      this.shadowRoot.querySelector('[data-a="non"]').addEventListener('click', () => this._fermer());
+      return;
+    }
+    if (r.type !== 'form') {
+      this._flux = null;
+      this._erreur(new Error(r.reason || r.type));
+      return;
+    }
+    this._formulaire(r);
+  }
+
+  _champ(etape, ch, valeur) {
+    const h = this._hass;
+    const id = `c_${ch.name}`;
+    const nom = ucActNom(h, `step.${etape}.data`, ch.name) || ch.name;
+    const ob = ch.required ? ' <span class="ob" aria-hidden="true">*</span>' : '';
+    const sel = ch.selector || {};
+    const lab = `<label for="${id}">${esc(nom)}${ob}</label>`;
+    if (sel.select) {
+      const cle = sel.select.translation_key;
+      const opts = (sel.select.options || []).map((o) => (typeof o === 'string' ? { value: o, label: o } : o))
+        .map((o) => {
+          const k = `component.ucaness.selector.${cle}.options.${o.value}`;
+          const t = cle && h.localize ? h.localize(k) : '';
+          return { value: o.value, label: t && t !== k ? t : o.label };
+        });
+      if (sel.select.mode === 'list' && opts.length <= 6) {
+        return `<div class="ch" role="radiogroup" aria-labelledby="${id}"><span class="lb" id="${id}">${esc(nom)}${ob}</span><div class="ra">${opts.map((o) =>
+          `<label><input type="radio" name="${esc(ch.name)}" value="${esc(o.value)}"${String(valeur) === String(o.value) ? ' checked' : ''}> ${esc(o.label)}</label>`).join('')}</div></div>`;
+      }
+      return `<div class="ch">${lab}<select id="${id}" name="${esc(ch.name)}">${ch.required ? '' : '<option value=""></option>'}${opts.map((o) =>
+        `<option value="${esc(o.value)}"${String(valeur) === String(o.value) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div>`;
+    }
+    if (sel.entity) {
+      const domaines = [].concat(sel.entity.domain || []);
+      const classe = sel.entity.device_class;
+      const choix = Object.values(h.states || {}).filter((e) => (!domaines.length || domaines.includes(e.entity_id.split('.')[0]))
+        && (!classe || [].concat(classe).includes(e.attributes.device_class)))
+        .map((e) => ({ id: e.entity_id, nom: e.attributes.friendly_name || e.entity_id }))
+        .sort((a, b) => a.nom.localeCompare(b.nom));
+      const pris = new Set([].concat(valeur || []));
+      return `<div class="ch">${lab}<select id="${id}" name="${esc(ch.name)}"${sel.entity.multiple ? ' multiple' : ''}>${sel.entity.multiple ? '' : '<option value=""></option>'}${choix.map((e) =>
+        `<option value="${esc(e.id)}"${pris.has(e.id) ? ' selected' : ''}>${esc(e.nom)}</option>`).join('')}</select></div>`;
+    }
+    if (sel.boolean || ch.type === 'boolean') {
+      return `<div class="ch"><label class="cb"><input type="checkbox" id="${id}" name="${esc(ch.name)}"${valeur ? ' checked' : ''}> ${esc(nom)}</label></div>`;
+    }
+    if (sel.time) {
+      return `<div class="ch">${lab}<input type="time" id="${id}" name="${esc(ch.name)}" value="${esc(valeur ? String(valeur).slice(0, 5) : '')}"></div>`;
+    }
+    if (sel.number || ch.type === 'integer' || ch.type === 'float') {
+      const n = sel.number || {};
+      const unite = n.unit_of_measurement ? ` (${n.unit_of_measurement})` : '';
+      return `<div class="ch"><label for="${id}">${esc(nom + unite)}${ob}</label><input type="number" inputmode="decimal" id="${id}" name="${esc(ch.name)}"
+        ${n.min !== undefined ? `min="${n.min}"` : ''} ${n.max !== undefined ? `max="${n.max}"` : ''} step="${n.step || 'any'}" value="${valeur !== undefined && valeur !== null ? esc(valeur) : ''}"></div>`;
+    }
+    const type = sel.text && sel.text.type === 'password' ? 'password' : 'text';
+    return `<div class="ch">${lab}<input type="${type}" id="${id}" name="${esc(ch.name)}" value="${type === 'password' ? '' : esc(valeur || '')}"></div>`;
+  }
+
+  _formulaire(r) {
+    const h = this._hass;
+    this._etape = r;
+    const etape = r.step_id;
+    const titre = ucActNom(h, `step.${etape}`, 'title') || this._f.titre;
+    const k = `component.ucaness.options.step.${etape}.description`;
+    const desc = h.localize ? h.localize(k, r.description_placeholders || {}) : '';
+    const defauts = ucActDefauts(r.data_schema);
+    const erreurs = Object.entries(r.errors || {}).map(([champ, cle]) =>
+      `<p class="er" role="alert">${esc(ucActNom(h, 'error', cle) || cle)}${champ !== 'base' ? ` (${esc(ucActNom(h, `step.${etape}.data`, champ) || champ)})` : ''}</p>`).join('');
+    this._cadre(titre, `${desc && desc !== k ? `<div class="tx">${ucMiniMarkdown(desc)}</div>` : ''}${erreurs}
+        <form novalidate>${(r.data_schema || []).map((ch) => this._champ(etape, ch, defauts[ch.name])).join('')}</form>`,
+      `<button type="button" data-a="non">${esc(ucT(h, 'act_annuler'))}</button>
+       <button type="button" class="pr" data-a="ok">${esc(ucT(h, 'act_valider'))}</button>`);
+    const root = this.shadowRoot;
+    root.querySelector('[data-a="non"]').addEventListener('click', () => this._fermer());
+    const envoyer = async () => {
+      const bouton = root.querySelector('[data-a="ok"]');
+      bouton.disabled = true;
+      try { this._resultat(await this._poster(this._valeurs(r.data_schema))); } catch (err) { this._erreur(err); }
+    };
+    root.querySelector('[data-a="ok"]').addEventListener('click', envoyer);
+    root.querySelector('form').addEventListener('submit', (ev) => { ev.preventDefault(); envoyer(); });
+  }
+
+  _valeurs(schema) {
+    const root = this.shadowRoot;
+    const out = {};
+    for (const ch of schema || []) {
+      const sel = ch.selector || {};
+      if (sel.boolean || ch.type === 'boolean') { out[ch.name] = !!root.querySelector(`[name="${ch.name}"]`).checked; continue; }
+      if (sel.select && root.querySelector(`input[type="radio"][name="${ch.name}"]`)) {
+        const c = root.querySelector(`input[type="radio"][name="${ch.name}"]:checked`);
+        if (c) out[ch.name] = c.value;
+        continue;
+      }
+      const el = root.querySelector(`[name="${ch.name}"]`);
+      if (!el) continue;
+      if (el.multiple) { const v = [...el.selectedOptions].map((o) => o.value); if (v.length || ch.required) out[ch.name] = v; continue; }
+      const v = el.value;
+      if (v === '') { if (ch.required && ch.default !== undefined) out[ch.name] = ch.default; continue; }
+      if (sel.time) out[ch.name] = `${v.slice(0, 5)}:00`;
+      else if (sel.number || ch.type === 'integer' || ch.type === 'float') out[ch.name] = Number(v);
+      else out[ch.name] = v;
+    }
+    return out;
+  }
+}
+if (!customElements.get('ucaness-activation')) customElements.define('ucaness-activation', UcanessActivation);
+
+function ucActiver(hass, fonction) {
+  const el = document.createElement('ucaness-activation');
+  el.ouvrir(hass, fonction);
+  return el;
 }
 
 /* ------------------------------------------------------------------ enregistrement */
@@ -6590,4 +7017,4 @@ for (const [tag, cls, name, description] of UC_CARDS) {
 
 console.info(`%c UCANESS HOME ASSISTANT %c ${UC_VERSION} `, 'background:#0B4F8F;color:#fff;font-weight:700', 'background:#00D1D6;color:#06203F');
 
-export { UcanessCommandesCard, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
+export { UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
