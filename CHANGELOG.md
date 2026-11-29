@@ -4,7 +4,7 @@ Versions de l'intégration (`custom_components/ucaness`) et des cartes du tablea
 
 ## 29/11/2026 (branche `lot-1-mesure-locale`)
 
-### Lot 1 : mesure au point de raccordement
+### Intégration 0.8.0 : mesure au point de raccordement (lot 1)
 - Options > « Choisir le compteur au point de raccordement » : une entité de puissance totale, ou une par phase (3 au plus), et le sens de la mesure. Compteurs repérés et proposés (Shelly, TIC, P1…), l'UHome et la production écartées.
 - Nouvelles entités `sensor.ucaness_reseau_mesure` (puissance au point de raccordement, soutirage positif) et `sensor.ucaness_surplus` (surplus lissé sur 30 s). Attributs : source (locale ou UHome), âge, fraîcheur, « pilotable », détail par phase, anomalies.
 - Repli sur la puissance réseau de l'UHome quand le compteur manque ou se tait : suivi seulement, jamais de décision sur le surplus (mesure locale de plus de 30 s).
