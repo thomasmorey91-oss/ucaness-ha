@@ -39,7 +39,7 @@ Depuis la version 0.5.0 des cartes : panneaux arrondis et boutons en relief, ani
 
 1. **Fichiers.** Copier `www/ucaness/` dans `config/www/ucaness/` (application « Samba share » ou « File editor »). Le dossier `www` est servi à l'adresse `/local/`.
 2. **Ressource.** Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource :
-   - URL : `/local/ucaness/ucaness-cards.js?v=0.18.1`
+   - URL : `/local/ucaness/ucaness-cards.js?v=0.19.0`
    - Type : module JavaScript
 
    Changer le numéro après `?v=` à chaque mise à jour du fichier, pour forcer les navigateurs à le recharger.
@@ -232,6 +232,10 @@ type: custom:ucaness-commandes-card
 ```
 
 Sous les appareils pilotés, « Ce qu'Ucan peut piloter » (0.16.0) liste toutes les fonctions de commande avec leur statut. Le bouton « Activer » (0.17.0) ouvre une fenêtre qui explique la fonction et déroule le questionnaire des options de l'intégration sans quitter le tableau de bord.
+
+### Provenance des chiffres (0.19.0)
+
+Un chiffre estimé par Ucan (attribut `provenance: estime`, par exemple la puissance réseau calculée « maison + batterie − solaire » quand l'installation n'a pas de mesure au point de raccordement) est précédé de « ≈ » ; son explication s'affiche au survol. « Maison en direct » ajoute « ≈ : estimé » à côté de « En direct » quand un de ses chiffres est estimé.
 
 ### Étiquettes masquables (0.14.1)
 

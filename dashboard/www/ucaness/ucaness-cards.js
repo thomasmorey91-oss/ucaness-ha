@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.18.1';
+const UC_VERSION = '0.19.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -381,6 +381,10 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_limite_phase": "Ucan règle la puissance de la borne phase par phase pour ne jamais dépasser votre abonnement.",
   "act_pilotage_nuit": "Ucan recharge la batterie la nuit au meilleur prix quand le soleil du lendemain ne suffira pas.",
   "act_mode_alerte": "Avant une coupure annoncée, Ucan remplit la batterie pour que la maison reste alimentée.",
+  "prov_mesure": "Mesuré",
+  "prov_estime": "Estimé",
+  "prov_simule": "Simulé",
+  "prov_legende": "≈ : estimé",
   "t_r_derogation": "Dérogation de l'utilisateur jusqu'à {fin}",
   "t_r_mode_arret": "Mode Arrêt",
   "t_r_mode_manuel": "Mode Manuel : état laissé à l'utilisateur",
@@ -552,7 +556,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_batterie_pleine": "Batterie pleine, {kwh} kWh utiles",
   "t_s_hyp_conso_moyenne": "Consommation moyenne de la maison {kw} kW, sans solaire",
   "t_s_hyp_circuits": "Circuits secourus à définir avec l'installateur : l'autonomie réelle dépend de ce qui y est raccordé",
-  "t_b_section_titre": "**{titre}** :"
+  "t_b_section_titre": "**{titre}** :",
+  "t_prov_detail_grid_power": "Calculé : maison + batterie − solaire. L'installation n'a pas de mesure au point de raccordement.",
+  "t_prov_detail_portail": "Estimation du portail UCanPower, mise à jour toutes les 5 minutes : pas de mesure récente au point de raccordement."
  },
  "en": {
   "meteo": "Weather: {etat}",
@@ -860,6 +866,10 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_limite_phase": "Ucan sets the charger power phase by phase so you never exceed your subscription.",
   "act_pilotage_nuit": "Ucan charges the battery at night at the best price when tomorrow's sun will not be enough.",
   "act_mode_alerte": "Before an announced outage, Ucan fills the battery so the house stays powered.",
+  "prov_mesure": "Measured",
+  "prov_estime": "Estimated",
+  "prov_simule": "Simulated",
+  "prov_legende": "≈: estimated",
   "t_r_derogation": "User override until {fin}",
   "t_r_mode_arret": "Off mode",
   "t_r_mode_manuel": "Manual mode: state left to the user",
@@ -1031,7 +1041,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_batterie_pleine": "Battery full, {kwh} kWh usable",
   "t_s_hyp_conso_moyenne": "Average home consumption {kw} kW, without solar",
   "t_s_hyp_circuits": "Backed-up circuits to be defined with the installer: actual autonomy depends on what is connected",
-  "t_b_section_titre": "**{titre}**:"
+  "t_b_section_titre": "**{titre}**:",
+  "t_prov_detail_grid_power": "Calculated: home + battery − solar. The installation has no measurement at the grid connection.",
+  "t_prov_detail_portail": "UCanPower portal estimate, updated every 5 minutes: no recent measurement at the grid connection."
  },
  "zh-Hans": {
   "meteo": "天气：{etat}",
@@ -1339,6 +1351,10 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_limite_phase": "Ucan 逐相调节充电桩功率，确保绝不超过您的签约容量。",
   "act_pilotage_nuit": "当明天的阳光不够时，Ucan 在夜间以最优价格为电池充电。",
   "act_mode_alerte": "在预告停电之前，Ucan 会充满电池，让家里保持供电。",
+  "prov_mesure": "实测",
+  "prov_estime": "估算",
+  "prov_simule": "模拟",
+  "prov_legende": "≈：估算",
   "t_r_derogation": "用户临时干预至 {fin}",
   "t_r_mode_arret": "关闭模式",
   "t_r_mode_manuel": "手动模式：状态由用户决定",
@@ -1510,7 +1526,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_batterie_pleine": "电池充满，可用 {kwh} kWh",
   "t_s_hyp_conso_moyenne": "家庭平均用电 {kw} kW，不计太阳能",
   "t_s_hyp_circuits": "备用回路需与安装商确定：实际续航取决于所接负载",
-  "t_b_section_titre": "**{titre}**："
+  "t_b_section_titre": "**{titre}**：",
+  "t_prov_detail_grid_power": "计算值：家庭 + 电池 − 太阳能。本系统在并网点没有测量。",
+  "t_prov_detail_portail": "UCanPower 平台估算值，每 5 分钟更新：并网点没有最新测量。"
  },
  "de": {
   "meteo": "Wetter: {etat}",
@@ -1818,6 +1836,10 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_limite_phase": "Ucan regelt die Ladeleistung pro Phase, damit Ihr Anschluss nie überschritten wird.",
   "act_pilotage_nuit": "Ucan lädt die Batterie nachts zum besten Preis, wenn die Sonne morgen nicht reicht.",
   "act_mode_alerte": "Vor einem angekündigten Ausfall füllt Ucan die Batterie, damit das Haus versorgt bleibt.",
+  "prov_mesure": "Gemessen",
+  "prov_estime": "Geschätzt",
+  "prov_simule": "Simuliert",
+  "prov_legende": "≈: geschätzt",
   "t_r_derogation": "Übersteuerung durch den Nutzer bis {fin}",
   "t_r_mode_arret": "Modus Aus",
   "t_r_mode_manuel": "Modus Manuell: Zustand bleibt dem Nutzer überlassen",
@@ -1989,7 +2011,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_batterie_pleine": "Batterie voll, {kwh} kWh nutzbar",
   "t_s_hyp_conso_moyenne": "Durchschnittsverbrauch des Hauses {kw} kW, ohne Solar",
   "t_s_hyp_circuits": "Notstromkreise mit dem Installateur festzulegen: die tatsächliche Autonomie hängt davon ab, was angeschlossen ist",
-  "t_b_section_titre": "**{titre}**:"
+  "t_b_section_titre": "**{titre}**:",
+  "t_prov_detail_grid_power": "Berechnet: Haus + Batterie − Solar. Die Anlage hat keine Messung am Netzanschluss.",
+  "t_prov_detail_portail": "Schätzung des UCanPower-Portals, alle 5 Minuten aktualisiert: keine aktuelle Messung am Netzanschluss."
  },
  "it": {
   "meteo": "Meteo: {etat}",
@@ -2297,6 +2321,10 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_limite_phase": "Ucan regola la potenza della colonnina fase per fase per non superare mai il suo contratto.",
   "act_pilotage_nuit": "Ucan ricarica la batteria di notte al prezzo migliore quando il sole di domani non basterà.",
   "act_mode_alerte": "Prima di un'interruzione annunciata, Ucan riempie la batteria perché la casa resti alimentata.",
+  "prov_mesure": "Misurato",
+  "prov_estime": "Stimato",
+  "prov_simule": "Simulato",
+  "prov_legende": "≈: stimato",
   "t_r_derogation": "Forzatura dell'utente fino alle {fin}",
   "t_r_mode_arret": "Modalità Spento",
   "t_r_mode_manuel": "Modalità Manuale: stato lasciato all'utente",
@@ -2468,7 +2496,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_batterie_pleine": "Batteria piena, {kwh} kWh utili",
   "t_s_hyp_conso_moyenne": "Consumo medio della casa {kw} kW, senza solare",
   "t_s_hyp_circuits": "Circuiti di emergenza da definire con l'installatore: l'autonomia reale dipende da ciò che vi è collegato",
-  "t_b_section_titre": "**{titre}**:"
+  "t_b_section_titre": "**{titre}**:",
+  "t_prov_detail_grid_power": "Calcolato: casa + batteria − solare. L'impianto non ha una misura al punto di connessione.",
+  "t_prov_detail_portail": "Stima del portale UCanPower, aggiornata ogni 5 minuti: nessuna misura recente al punto di connessione."
  },
  "es": {
   "meteo": "Tiempo: {etat}",
@@ -2776,6 +2806,10 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_limite_phase": "Ucan ajusta la potencia del cargador fase por fase para no superar nunca su contrato.",
   "act_pilotage_nuit": "Ucan carga la batería de noche al mejor precio cuando el sol de mañana no bastará.",
   "act_mode_alerte": "Antes de un corte anunciado, Ucan llena la batería para que la casa siga alimentada.",
+  "prov_mesure": "Medido",
+  "prov_estime": "Estimado",
+  "prov_simule": "Simulado",
+  "prov_legende": "≈: estimado",
   "t_r_derogation": "Imposición del usuario hasta las {fin}",
   "t_r_mode_arret": "Modo Apagado",
   "t_r_mode_manuel": "Modo Manual: estado dejado al usuario",
@@ -2947,7 +2981,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_batterie_pleine": "Batería llena, {kwh} kWh útiles",
   "t_s_hyp_conso_moyenne": "Consumo medio de la casa {kw} kW, sin solar",
   "t_s_hyp_circuits": "Circuitos de respaldo a definir con el instalador: la autonomía real depende de lo que esté conectado",
-  "t_b_section_titre": "**{titre}**:"
+  "t_b_section_titre": "**{titre}**:",
+  "t_prov_detail_grid_power": "Calculado: casa + batería − solar. La instalación no tiene medición en el punto de conexión.",
+  "t_prov_detail_portail": "Estimación del portal UCanPower, actualizada cada 5 minutos: sin medición reciente en el punto de conexión."
  },
  "pt": {
   "meteo": "Meteorologia: {etat}",
@@ -3255,6 +3291,10 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_limite_phase": "A Ucan ajusta a potência do carregador fase a fase para nunca ultrapassar o seu contrato.",
   "act_pilotage_nuit": "A Ucan carrega a bateria à noite ao melhor preço quando o sol de amanhã não chegar.",
   "act_mode_alerte": "Antes de um corte anunciado, a Ucan enche a bateria para que a casa continue alimentada.",
+  "prov_mesure": "Medido",
+  "prov_estime": "Estimado",
+  "prov_simule": "Simulado",
+  "prov_legende": "≈: estimado",
   "t_r_derogation": "Imposição do utilizador até às {fin}",
   "t_r_mode_arret": "Modo Desligado",
   "t_r_mode_manuel": "Modo Manual: estado deixado ao utilizador",
@@ -3426,7 +3466,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_batterie_pleine": "Bateria cheia, {kwh} kWh úteis",
   "t_s_hyp_conso_moyenne": "Consumo médio da casa {kw} kW, sem solar",
   "t_s_hyp_circuits": "Circuitos de emergência a definir com o instalador: a autonomia real depende do que estiver ligado",
-  "t_b_section_titre": "**{titre}**:"
+  "t_b_section_titre": "**{titre}**:",
+  "t_prov_detail_grid_power": "Calculado: casa + bateria − solar. A instalação não tem medição no ponto de ligação.",
+  "t_prov_detail_portail": "Estimativa do portal UCanPower, atualizada a cada 5 minutos: sem medição recente no ponto de ligação."
  }
 }/* I18N-FIN */;
 let UC_LANG_VUE = null;   // dernière langue vue, pour les appels sans hass (configuration, sélecteur de cartes)
@@ -3678,16 +3720,37 @@ function ucWatts(hass, entityId) {
 }
 
 /** Valeur affichée d'une entité avec son unité (« 51,8 V »). */
+/* Provenance d'un chiffre (lot 4) : « mesure », « estime », « simule » (attribut provenance des entités d'Ucan),
+ * sinon null. Un chiffre estimé est précédé de « ≈ », avec l'explication au survol (ucProvTitre). */
+function ucProv(hass, entityId) {
+  const st = entityId && hass && hass.states ? hass.states[entityId] : undefined;
+  return (st && st.attributes && st.attributes.provenance) || null;
+}
+
+function ucApprox(hass, entityId) {
+  return ucProv(hass, entityId) === 'estime' ? '≈\u202f' : '';
+}
+
+function ucProvTitre(hass, entityId) {
+  const p = ucProv(hass, entityId);
+  if (!p) return '';
+  const a = hass.states[entityId].attributes;
+  const nom = ucT(hass, p === 'estime' ? 'prov_estime' : p === 'simule' ? 'prov_simule' : 'prov_mesure');
+  const detail = ucTexte(hass, a.provenance_detail_code, a.provenance_detail || '');
+  return detail ? `${nom} : ${detail}` : nom;
+}
+
 function ucDisplay(hass, entityId) {
   const st = entityId && hass && hass.states ? hass.states[entityId] : undefined;
   if (!st || st.state === 'unavailable' || st.state === 'unknown') return '—';
+  const approx = ucApprox(hass, entityId);
   const unit = (st.attributes || {}).unit_of_measurement || '';
   const v = parseFloat(st.state);
   if (!Number.isFinite(v)) return st.state;
   let digits = Math.abs(v) >= 10 ? 1 : 2;
   if (unit === 'Hz') digits = 2;
   if (unit === '%' || unit === 'W') digits = 0;
-  return `${ucNumber(hass, v, digits)}${unit ? ' ' + unit : ''}`;
+  return `${approx}${ucNumber(hass, v, digits)}${unit ? ' ' + unit : ''}`;
 }
 
 function ucMoreInfo(node, entityId) {
@@ -4450,7 +4513,7 @@ class UcanessFlowCard extends HTMLElement {
       const side = n.details_side === 'left' ? 'left' : 'right';
       return `
         <button type="button" class="ball ${cls}${on ? ' on' : ''}${f.w === null ? ' na' : ''}" style="left:${n.x}%;top:${n.y}%" data-entity="${esc(n.entity || '')}" aria-label="${esc((label || names[key]) + ' : ' + kw(f.w) + ' kW')}">
-          ${label ? `<span class="lbl">${esc(label)}</span>` : ''}<span class="val">${key === 'battery' && f.w !== null && f.w < 0 ? '−' : ''}${esc(kw(f.w))}</span><span class="unit">kW</span>
+          ${label ? `<span class="lbl">${esc(label)}</span>` : ''}<span class="val"${ucProvTitre(hass, n.entity) ? ` title="${esc(ucProvTitre(hass, n.entity))}"` : ''}>${esc(f.w === null ? '' : ucApprox(hass, n.entity))}${key === 'battery' && f.w !== null && f.w < 0 ? '−' : ''}${esc(kw(f.w))}</span><span class="unit">kW</span>
         </button>
         ${det ? `<div class="det ${side} ${cls}" style="left:${n.x}%;top:${n.y}%">${det}</div>` : ''}`;
     };
@@ -4521,7 +4584,7 @@ class UcanessFlowCard extends HTMLElement {
           <span class="txt">${soc === null ? '—' : esc(ucNumber(hass, Math.round(soc), 0))} %<span>${batState}</span></span>
         </button>
         <svg class="bulb" viewBox="0 0 24 26" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 4z" fill="#FFC440" stroke="#FFB020" stroke-width="1"/><path d="M9.5 19h5M10 21.5h4" stroke="#9AA6BE" stroke-width="1.6"/><path d="M3 5l2 1.5M21 5l-2 1.5M1.5 11.5h2.5M20 11.5h2.5M5 18l1.6-1.2M19 18l-1.6-1.2" stroke="#FFC440" stroke-width="1.4"/></svg>
-        <div class="live"><i></i>${esc(age === null ? ucT(hass, 'en_attente_mesures') : ucT(hass, 'en_direct', { age: age < 120 ? age + ' s' : Math.round(age / 60) + ' min' }))}</div>
+        <div class="live"><i></i>${esc(age === null ? ucT(hass, 'en_attente_mesures') : ucT(hass, 'en_direct', { age: age < 120 ? age + ' s' : Math.round(age / 60) + ' min' }))}${['solar', 'grid', 'battery', 'home'].some((k) => ucProv(hass, c.nodes[k].entity) === 'estime') ? `<span class="pv"> · ${esc(ucT(hass, 'prov_legende'))}</span>` : ''}</div>
         <div class="glow" aria-hidden="true"></div>
         ${grid}
       </div>`;
@@ -4659,7 +4722,8 @@ class UcanessFlowCard extends HTMLElement {
       <svg class="bulb${homeOn ? ' lit' : ''}" style="left:${bulb.x}%;top:${bulb.y}%;width:${bulb.w}%" viewBox="0 0 24 26" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 4z" fill="#FFC440" stroke="#FFB020" stroke-width="1"/><path d="M9.5 19h5M10 21.5h4" stroke="#9AA6BE" stroke-width="1.6"/><path d="M3 5l2 1.5M21 5l-2 1.5M1.5 11.5h2.5M20 11.5h2.5M5 18l1.6-1.2M19 18l-1.6-1.2" stroke="#FFC440" stroke-width="1.4"/></svg>`;
     // Chiffres écrits à côté des objets.
     const det = (n) => (c.details === false ? '' : (n.details || []).map((e) => esc(ucDisplay(hass, e))).join(' · '));
-    const kwv = (key, w) => (w === null ? '<b>—</b>' : `<b><span data-n="${key}" data-v="${Math.abs(w) / 1000}" data-d="2">${esc(ucNumber(hass, Math.abs(w) / 1000, 2))}</span> kW</b>`);
+    const kwv = (key, w, ent) => (w === null ? '<b>—</b>' : `<b${ucProvTitre(hass, ent) ? ` title="${esc(ucProvTitre(hass, ent))}"` : ''}>${esc(ucApprox(hass, ent))}<span data-n="${key}" data-v="${Math.abs(w) / 1000}" data-d="2">${esc(ucNumber(hass, Math.abs(w) / 1000, 2))}</span> kW</b>`);
+    const estimes = [N.solar, N.grid, N.home, E].some((n) => n && ucProv(hass, n.entity) === 'estime');
     const modeRaw = c.mode_entity && hass.states[c.mode_entity] ? hass.states[c.mode_entity].state : null;
     const modeNames = Object.assign({ 'Match Load Mode': ucT(hass, 'scene_mode_autoconsommation'), 'Peak Fill Mode': ucT(hass, 'scene_mode_arbitrage'), 'Backup Mode': ucT(hass, 'scene_mode_secours') }, c.mode_names || {});
     const mode = modeRaw && !['unknown', 'unavailable'].includes(modeRaw) ? (modeNames[modeRaw] || modeRaw) : null;
@@ -4677,12 +4741,12 @@ class UcanessFlowCard extends HTMLElement {
     const gd = det(N.grid);
     const hd = det(N.home);
     const labels = `
-      <div class="live"><i></i>${esc(age === null ? ucT(hass, 'en_attente_mesures') : ucT(hass, 'en_direct', { age: age < 120 ? age + ' s' : Math.round(age / 60) + ' min' }))}</div>
-      ${L(N.solar, 'right', N.solar.entity, `<span class="t" style="color:#F7B248">${esc(N.solar.label && N.solar.label !== 'Solaire' ? N.solar.label : ucT(hass, 'panneaux_solaires'))}</span><br>${kwv('pv', pv)}${sd ? `<br><span class="o">${sd}</span>` : ''}`)}
+      <div class="live"><i></i>${esc(age === null ? ucT(hass, 'en_attente_mesures') : ucT(hass, 'en_direct', { age: age < 120 ? age + ' s' : Math.round(age / 60) + ' min' }))}${estimes ? `<span class="pv"> · ${esc(ucT(hass, 'prov_legende'))}</span>` : ''}</div>
+      ${L(N.solar, 'right', N.solar.entity, `<span class="t" style="color:#F7B248">${esc(N.solar.label && N.solar.label !== 'Solaire' ? N.solar.label : ucT(hass, 'panneaux_solaires'))}</span><br>${kwv('pv', pv, N.solar.entity)}${sd ? `<br><span class="o">${sd}</span>` : ''}`)}
       ${N.battery.hide_label ? '' : L(N.battery, 'right', N.battery.soc_entity, `<span class="t" style="color:${uhColor}">${esc(N.battery.label || 'UHome')}</span><br><b>${soc === null ? '—' : `<span data-n="soc" data-v="${Math.round(soc)}" data-d="0">${esc(ucNumber(hass, Math.round(soc), 0))}</span>`} % · ${bat === null ? '—' : `<span data-n="bat" data-v="${Math.abs(bat) / 1000}" data-d="2">${esc(ucNumber(hass, Math.abs(bat) / 1000, 2))}</span>`} kW</b><br><span class="o">${esc(ucT(hass, 'batterie_deux_points'))}</span>${esc(etatBat)}${mode ? `<br><span class="o">${esc(ucT(hass, 'onduleur_mode', { mode }))}</span>` : ''}`)}
-      ${E && !E.hide_label ? L(E, 'left', E.entity, `<span class="t" style="color:${evOn ? '#2ED198' : '#9CC9F5'}">${esc(ucT(hass, 'recharge'))}</span><br>${kwv('ev', ev)}<br><span class="o">${esc(E.name || ucT(hass, 'borne'))} · </span>${esc(evState)}`) : ''}
-      ${L(N.home, 'right', N.home.entity, `<span class="t" style="color:#FFC440">${esc(N.home.label || ucT(hass, 'maison'))}</span><br>${kwv('home', home)}${hd ? `<br><span class="o">${hd}</span>` : ''}`)}
-      ${L(N.grid, 'left', N.grid.entity, `<span class="t" style="color:#F7B248">${esc(N.grid.label || ucT(hass, 'reseau'))}</span><br>${kwv('grid', grid)}${gridOut ? '<br>' + esc(ucT(hass, 'injection')) : ''}${gd ? `<br><span class="o">${gd.replace(' · ', '<br>')}</span>` : ''}`, 'g')}`;
+      ${E && !E.hide_label ? L(E, 'left', E.entity, `<span class="t" style="color:${evOn ? '#2ED198' : '#9CC9F5'}">${esc(ucT(hass, 'recharge'))}</span><br>${kwv('ev', ev, E.entity)}<br><span class="o">${esc(E.name || ucT(hass, 'borne'))} · </span>${esc(evState)}`) : ''}
+      ${L(N.home, 'right', N.home.entity, `<span class="t" style="color:#FFC440">${esc(N.home.label || ucT(hass, 'maison'))}</span><br>${kwv('home', home, N.home.entity)}${hd ? `<br><span class="o">${hd}</span>` : ''}`)}
+      ${L(N.grid, 'left', N.grid.entity, `<span class="t" style="color:#F7B248">${esc(N.grid.label || ucT(hass, 'reseau'))}</span><br>${kwv('grid', grid, N.grid.entity)}${gridOut ? '<br>' + esc(ucT(hass, 'injection')) : ''}${gd ? `<br><span class="o">${gd.replace(' · ', '<br>')}</span>` : ''}`, 'g')}`;
     const label = [
       sunOn ? ucT(hass, 'scene_soleil', { kw: ucNumber(hass, pv / 1000, 2) }) : '',
       soc === null ? ucT(hass, 'scene_batterie', { etat: etatBat }) : ucT(hass, 'scene_batterie_soc', { etat: etatBat, soc: Math.round(soc) }),
@@ -8252,4 +8316,4 @@ for (const [tag, cls, name, description] of UC_CARDS) {
 
 console.info(`%c UCANESS HOME ASSISTANT %c ${UC_VERSION} `, 'background:#0B4F8F;color:#fff;font-weight:700', 'background:#00D1D6;color:#06203F');
 
-export { ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
+export { ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };

@@ -19,6 +19,11 @@ def reco_titres():
     return _TITRES_RECO
 from .const import CONF_DEVICE_CODE, DOMAIN, OBJECT_IDS
 from .coordinator import UcanessConfigEntry, UcanessCoordinator
+from .textes import code as code_texte, simple, t
+
+# Provenance de chaque chiffre (lot 4) : mesuré, estimé (calculé) ou simulé. Les cartes la montrent.
+PROV_MESURE, PROV_ESTIME, PROV_SIMULE = "mesure", "estime", "simule"
+DETAILS_PROVENANCE = {"grid_power": t("prov_detail_grid_power")}
 
 DEVICE_CLASSES = {
     "power": SensorDeviceClass.POWER,
@@ -90,10 +95,15 @@ class UcanessSensor(CoordinatorEntity[UcanessCoordinator], SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
+        attributs: dict[str, Any] = {"provenance": self._measure.provenance}
+        if self._measure.provenance == PROV_ESTIME and self._measure.key in DETAILS_PROVENANCE:
+            detail = DETAILS_PROVENANCE[self._measure.key]
+            attributs.update(provenance_detail=simple(detail), provenance_detail_code=code_texte(detail))
         if self._measure.key == "event_count":
             last = (self.coordinator.data or {}).get("last_event")
-            return {"dernier_evenement": last} if last else None
-        return None
+            if last:
+                attributs["dernier_evenement"] = last
+        return attributs
 
 
 class UcanessInstallation(CoordinatorEntity[UcanessCoordinator], SensorEntity):
@@ -160,7 +170,10 @@ class UcanessVehicule(CoordinatorEntity[UcanessCoordinator], SensorEntity):
         cfg = vehicule_ha.config(self._entry) or {}
         cles = ("nom", "marque", "modele", "gabarit", "couleur", "capacite_kwh", "ac_kw", "phases",
                 "conso_kwh_100km", "soc_cible", "puissance_borne_kw", "entite_soc", "image")
-        return {c: cfg.get(c) for c in cles if c in cfg}
+        attributs = {c: cfg.get(c) for c in cles if c in cfg}
+        if cfg.get("entite_soc"):
+            attributs["provenance"] = PROV_MESURE        # état de charge transmis par la voiture
+        return attributs
 
 
 class UcanessMesure(CoordinatorEntity[UcanessCoordinator], SensorEntity):
@@ -207,6 +220,11 @@ class UcanessMesure(CoordinatorEntity[UcanessCoordinator], SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         attributs = self._suivi.attributs()
+        estime = attributs.get("source") == "cloud"
+        attributs["provenance"] = PROV_ESTIME if estime else PROV_MESURE
+        if estime:
+            detail = t("prov_detail_portail")
+            attributs.update(provenance_detail=simple(detail), provenance_detail_code=code_texte(detail))
         if self._cle == "surplus":
             attributs["surplus_instantane_w"] = (
                 None if self._suivi.mesure.surplus_w is None else round(self._suivi.mesure.surplus_w))
@@ -244,7 +262,7 @@ class UcanessRoutage(CoordinatorEntity[UcanessCoordinator], SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return self.coordinator.routage.attributs()
+        return {**self.coordinator.routage.attributs(), "provenance": PROV_SIMULE}
 
 
 class UcanessRechargeSimulee(CoordinatorEntity[UcanessCoordinator], SensorEntity):
@@ -280,7 +298,7 @@ class UcanessRechargeSimulee(CoordinatorEntity[UcanessCoordinator], SensorEntity
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return self.coordinator.recharge_sim.attributs()
+        return {**self.coordinator.recharge_sim.attributs(), "provenance": PROV_SIMULE}
 
 
 class UcanessFonctions(CoordinatorEntity[UcanessCoordinator], SensorEntity):
@@ -326,5 +344,7 @@ class UcanessFonctions(CoordinatorEntity[UcanessCoordinator], SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         f = self.coordinator.fonctions
         if self._cle == "recharge_recommandee":
-            return f.attributs_recommandation()
-        return f.attributs_suggestions() if self._cle == "suggestions" else f.attributs_fonctions()
+            return {**f.attributs_recommandation(), "provenance": PROV_ESTIME}
+        if self._cle == "suggestions":
+            return {**f.attributs_suggestions(), "provenance": PROV_ESTIME}
+        return f.attributs_fonctions()

@@ -2,6 +2,13 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `lot-4-provenance`)
+
+### Intégration 0.18.0 et cartes 0.19.0 : provenance des chiffres (lot 4)
+- Attribut `provenance` sur les capteurs d'Ucan : `mesure` (UHome, compteur, voiture), `estime` (calculé : puissance réseau du portail = maison + batterie − solaire, recommandation, suggestions) ou `simule` (routage, recharge simulée). Pour un chiffre estimé, `provenance_detail` et son code de traduction expliquent le calcul.
+- `sensor.ucaness_reseau_mesure` : estimé quand la source est l'estimation du portail (pas de mesure récente au point de raccordement).
+- Cartes : « ≈ » devant un chiffre estimé (valeurs détaillées et « Maison en direct », 2D et 3D), explication au survol, légende « ≈ : estimé » quand un chiffre de la scène est estimé. Sept langues.
+
 ## 29/11/2026 (branche `textes-recommandation`)
 
 ### Intégration 0.17.1 et cartes 0.18.1 : recommandation et suggestions traduites
