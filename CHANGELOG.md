@@ -2,7 +2,13 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
-## 29/11/2026 (branche `lot-2-routage-surplus`)
+## 29/11/2026 (branche `fix-work-state-api`)
+
+### Intégration 0.9.1 : état de l'UHome par l'API tierce
+- Relevé sur l'UHome 6K : `work_state` vaut 2 en marche normale (codage du portail, pas celui de la documentation). La mise en service s'appuie désormais sur `is_online` et l'heure `timestamp` ; `work_state` n'est plus lu comme une alarme.
+- Numéro de série cherché d'abord dans `device_sn` ; nom du Wi-Fi masqué dans le diagnostic de `ucaness.tester_api`.
+
+## 29/11/2026 (PR #49)
 
 ### Intégration 0.9.0 : routage du surplus en simulation (lot 2)
 - `routage.py` : une boucle de décision par site. Ordre : matériel (marche et arrêt minimaux, 6 bascules par heure), arrêt ou dérogation de l'utilisateur (2 h, 4 h, 10 h, retour seul à l'échéance), programme, surplus réparti par priorité avec part solaire et hystérésis de 300 W. Mesure inutilisable : charges sur surplus coupées, motif journalisé.
