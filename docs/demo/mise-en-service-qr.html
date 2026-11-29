@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ucan installateur · mise en service par QR code (démo, données fictives)</title>
+<style>
+  :root { --vert:#1f4d3a; --vert-clair:#e6efe9; --fond:#f7f4ee; --carte:#fff; --ambre:#c98a1b; --texte:#1d2420; --gris:#6b736e; --rouge:#a23b2a; --bord:#e3ded4; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--texte); background:#e9e5dc; display:flex; gap:28px; justify-content:center; align-items:flex-start; padding:28px 16px; flex-wrap:wrap; }
+  .telephone { width:360px; height:720px; background:var(--fond); border-radius:34px; border:10px solid #1d2420; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 18px 40px rgba(0,0,0,.18); }
+  header { background:var(--vert); color:#fff; padding:14px 18px; display:flex; align-items:center; gap:10px; }
+  header button { background:none; border:0; color:#fff; font-size:20px; cursor:pointer; padding:0 4px; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  main { flex:1; overflow:auto; padding:16px; }
+  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .bouton { display:block; width:100%; border:0; border-radius:12px; padding:14px; font-size:15px; font-weight:600; cursor:pointer; background:var(--vert); color:#fff; margin-bottom:10px; }
+  .bouton.second { background:var(--vert-clair); color:var(--vert); }
+  .petit { font-size:13px; color:var(--gris); }
+  .ligne { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--bord); }
+  .ligne:last-child { border-bottom:0; }
+  .viseur { height:300px; border-radius:16px; background:#20262a; position:relative; display:flex; align-items:center; justify-content:center; color:#cfd6d2; text-align:center; padding:20px; cursor:pointer; }
+  .viseur::before { content:""; position:absolute; width:190px; height:190px; border:3px solid var(--ambre); border-radius:18px; }
+  .etape { display:flex; gap:10px; align-items:center; padding:8px 0; }
+  .pastille { width:22px; height:22px; border-radius:50%; border:2px solid var(--bord); flex:none; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+  .ok .pastille { background:var(--vert); border-color:var(--vert); }
+  .encours .pastille { border-color:var(--ambre); border-top-color:transparent; animation:tour 1s linear infinite; }
+  @keyframes tour { to { transform:rotate(360deg); } }
+  .action { background:#fbf3e3; border-left:4px solid var(--ambre); border-radius:8px; padding:10px 12px; margin:10px 0; font-size:14px; }
+  .action.bloque { background:#f8e9e6; border-color:var(--rouge); }
+  .succes { text-align:center; padding:18px 6px; }
+  .succes .rond { width:64px; height:64px; border-radius:50%; background:var(--vert); color:#fff; font-size:32px; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; }
+  .etiquette { font-size:12px; padding:2px 8px; border-radius:20px; background:var(--vert-clair); color:var(--vert); }
+  .etiquette.ambre { background:#fbf3e3; color:#8a5c0c; }
+  aside { width:330px; background:#fff; border-radius:14px; padding:18px; border:1px solid var(--bord); }
+  aside h2 { font-size:15px; margin:0 0 6px; }
+  aside button { display:block; width:100%; text-align:left; margin:6px 0; padding:9px 10px; border-radius:8px; border:1px solid var(--bord); background:var(--fond); cursor:pointer; font-size:14px; }
+  aside button.actif { border-color:var(--vert); background:var(--vert-clair); }
+  .compteur { font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<div class="telephone">
+  <header><button id="retour" aria-label="Retour">‹</button><h1 id="titre">Ucan installateur</h1></header>
+  <main id="ecran"></main>
+</div>
+<aside>
+  <h2>Scénario de la démo</h2>
+  <p class="petit">Données et QR codes fictifs. Les états suivent la machine d'états de <code>mise_en_service.py</code> ; les délais sont accélérés.</p>
+  <div id="scenarios"></div>
+  <h2 style="margin-top:16px">Mesures de la recette</h2>
+  <div class="ligne"><span>Gestes</span><b class="compteur" id="m-gestes">0</b></div>
+  <div class="ligne"><span>Délai jusqu'à la première mesure</span><b class="compteur" id="m-delai">–</b></div>
+  <div class="ligne"><span>Réglages saisis</span><b class="compteur">0</b></div>
+  <p class="petit">Cibles : 3 gestes au plus, première mesure en moins de 5 min.</p>
+</aside>
+<script>
+const SITES = { a:{ nom:"Chantier Dupont", ville:"Rambouillet" }, b:{ nom:"Chantier Martin", ville:"Dourdan" } };
+const ETAPES = [["scan_reconnu","Dongle reconnu"],["associe","Associé au compte"],["en_ligne","UHome en ligne"],["premieres_mesures","Premières mesures reçues"]];
+const SCENARIOS = {
+  standard:{ titre:"Parcours standard (depuis la fiche site)", depuis:"site", fin:3, delais:[0,1600,1300,1500], sim:"02:40" },
+  accueil:{ titre:"Depuis l'accueil, deux chantiers possibles", depuis:"accueil", fin:3, delais:[0,1500,1300,1500], sim:"03:10" },
+  illisible:{ titre:"QR code illisible", depuis:"site", illisible:true },
+  deja:{ titre:"Dongle déjà rattaché à un autre chantier", depuis:"site", deja:true },
+  hors:{ titre:"Dongle reconnu, UHome hors ligne", depuis:"site", fin:1, delais:[0,1600], hors:true },
+  ucan:{ titre:"Association UCanPower pas encore terminée", depuis:"site", fin:0, delais:[0], attente:true },
+};
+let sc = "standard", etat = {}, minuteurs = [];
+const $ = id => document.getElementById(id);
+
+function reinit(cle){ sc = cle; minuteurs.forEach(clearTimeout); minuteurs = []; etat = { gestes:0, etape:-1, site:null }; majMesures(); dessinerScenarios(); SCENARIOS[cle].depuis === "site" ? ficheSite("a") : accueil(); }
+function geste(){ etat.gestes++; majMesures(); }
+function majMesures(){ $("m-gestes").textContent = etat.gestes; $("m-delai").textContent = etat.delai || "–"; }
+function dessinerScenarios(){ $("scenarios").innerHTML = Object.entries(SCENARIOS).map(([k,s]) => `<button class="${k===sc?"actif":""}" onclick="reinit('${k}')">${s.titre}</button>`).join(""); }
+function vue(titre, html, retour){ $("titre").textContent = titre; $("ecran").innerHTML = html; $("retour").style.visibility = retour ? "visible" : "hidden"; $("retour").onclick = retour || null; }
+
+function accueil(){
+  vue("Ucan installateur", `
+    <button class="bouton" onclick="geste();scanner(null)">Scanner un dongle</button>
+    <div class="carte"><b>Chantiers à reprendre</b>
+      <div class="ligne"><span>Chantier Leroy<br><span class="petit">Connexion en attente depuis hier</span></span><span class="etiquette ambre">À reprendre</span></div></div>
+    <div class="carte"><b>Mon parc</b>
+      ${Object.entries(SITES).map(([k,s]) => `<div class="ligne" style="cursor:pointer" onclick="geste();ficheSite('${k}')"><span>${s.nom}<br><span class="petit">${s.ville}</span></span><span class="petit">›</span></div>`).join("")}</div>`);
+}
+
+function ficheSite(k){
+  etat.site = k; const s = SITES[k];
+  const fait = etat.etape >= 3;
+  vue(s.nom, `
+    <div class="carte"><span class="petit">${s.ville} · UHome 6K</span>
+      <div class="ligne"><span>Mise en service</span><span class="etiquette ${fait?"":"ambre"}">${fait?"Terminée":"À faire"}</span></div></div>
+    ${fait ? rapportHtml() : `<button class="bouton" onclick="geste();scanner('${k}')">Scanner un dongle</button>`}
+    <button class="bouton second">Ajouter un équipement</button>`, () => accueil());
+}
+
+function scanner(k){
+  vue("Scanner un dongle", `
+    <div class="viseur" onclick="lire(${k?`'${k}'`:"null"})">Scannez le QR code du dongle UHome.<br><span class="petit" style="color:#9aa39e;margin-top:220px;display:block">Touchez pour simuler le scan</span></div>
+    <p class="petit" style="text-align:center">${k ? "Chantier : <b>"+SITES[k].nom+"</b>" : "Le chantier sera proposé après le scan."}</p>`, () => k ? ficheSite(k) : accueil());
+}
+
+function lire(k){
+  const s = SCENARIOS[sc];
+  if (s.illisible){ vue("Scanner un dongle", `<div class="action bloque">QR code illisible. Réessayez, ou saisissez l'identifiant imprimé sous le QR code.</div>
+      <button class="bouton" onclick="SCENARIOS.illisible.illisible=false;lire('${k}')">Réessayer</button><button class="bouton second">Saisir l'identifiant</button>`, () => ficheSite(k)); return; }
+  if (s.deja){ vue("Dongle déjà rattaché", `<div class="action bloque">Ce dongle ••••7F31 est déjà rattaché à un autre chantier.</div>
+      <button class="bouton" onclick="geste();ficheSite('b')">Ouvrir le Chantier Martin</button>
+      <p class="petit">Si le dongle doit changer de chantier, la demande suit le parcours de transfert. Un chantier qui ne vous est pas attribué n'est jamais nommé.</p>`, () => ficheSite(k)); return; }
+  if (!k){ vue("Choisir le chantier", `<p>Dongle ••••0001 reconnu. À quel chantier le rattacher ?</p>
+      ${Object.entries(SITES).map(([c,x]) => `<button class="bouton second" onclick="geste();suivi('${c}')">${x.nom}</button>`).join("")}`, () => accueil()); return; }
+  suivi(k);
+}
+
+function suivi(k){
+  etat.site = k; etat.etape = 0; const s = SCENARIOS[sc];
+  dessinerSuivi();
+  let t = 0;
+  for (let i = 1; i <= s.fin; i++){ t += s.delais[i]; minuteurs.push(setTimeout(() => { etat.etape = i; if (i === 3) etat.delai = s.sim; majMesures(); dessinerSuivi(); }, t)); }
+  if (s.hors) minuteurs.push(setTimeout(() => { etat.hors = true; dessinerSuivi(); }, t + 1500));
+}
+
+function dessinerSuivi(){
+  const s = SCENARIOS[sc], k = etat.site;
+  if (etat.etape >= 3){
+    vue(SITES[k].nom, `<div class="succes"><div class="rond">✓</div><h2 style="margin:0">UHome en ligne</h2>
+      <p>Premières mesures reçues. Rapport disponible sur la fiche du chantier.</p></div>
+      <button class="bouton" onclick="geste();ficheSite('${k}')">Voir le site</button><button class="bouton second">Ajouter un équipement</button>`, () => ficheSite(k));
+    return;
+  }
+  let action = "";
+  if (s.attente) action = `<div class="action">Terminez l'association dans l'application UCanPower. Le chantier se met à jour seul ensuite.</div>`;
+  if (etat.hors) action = `<div class="action bloque">L'UHome ne communique pas encore. Vérifiez qu'elle est sous tension et que le dongle capte le Wi-Fi.</div>`;
+  vue(SITES[k].nom, `<div class="carte"><b>Dongle reconnu. Connexion en cours.</b>
+      <p class="petit">Vous pouvez fermer cet écran : l'état reste sur la fiche du chantier.</p>
+      ${ETAPES.map(([c,l],i) => `<div class="etape ${i<=etat.etape?"ok":(i===etat.etape+1&&!etat.hors&&!s.attente?"encours":"")}"><span class="pastille">${i<=etat.etape?"✓":""}</span>${l}</div>`).join("")}</div>
+      ${action}<button class="bouton second" onclick="ficheSite('${k}')">Fermer</button>`, () => ficheSite(k));
+}
+
+function rapportHtml(){
+  return `<div class="carte"><b>Rapport de mise en service</b> <span class="etiquette">Finalisé</span>
+    <div class="ligne"><span>Scan</span><span class="petit">29/11/2026 10:12</span></div>
+    <div class="ligne"><span>Dongle</span><span class="petit">••••0001</span></div>
+    <div class="ligne"><span>Rattachement</span><span class="petit">${SITES[etat.site].nom}</span></div>
+    <div class="ligne"><span>Connexion</span><span class="petit">En ligne · 10:13</span></div>
+    <div class="ligne"><span>Première mesure</span><span class="petit">10:14 · ${etat.delai} après le scan</span></div>
+    <div class="ligne"><span>Mesures disponibles</span><span class="petit">Réseau, batterie</span></div>
+    <div class="ligne"><span>Réglages</span><span class="petit">Usine conservés · 0 saisi</span></div>
+    <div class="ligne"><span>Actions restantes</span><span class="petit">Aucune</span></div></div>`;
+}
+reinit("standard");
+</script>
+</body>
+</html>

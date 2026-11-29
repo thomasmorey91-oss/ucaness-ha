@@ -79,3 +79,18 @@ Les mesures de l'intégration passent par les chemins du portail web (`/device/d
 |---|---|
 | Recharges automatiques sous le plancher, y compris en heures pleines (DOD et hystérésis, réglages de l'installateur) | Réglage de fond |
 | Filtrage des réglages écrits côté UCanpower (mode et plages seulement) : « pas encore possible » (réponse du 27/11/2026) ; le filtrage reste celui du client | Accès à l'API |
+
+## Mise en service par QR code (lot 0 bis, 29/11/2026)
+
+Le QR code identifie le dongle Wi-Fi UCanPower qui relie l'UHome au réseau. L'association est faite par le parcours de mise en service UCanPower ; Ucan n'associe rien et ne modifie aucun réglage : il constate l'apparition de l'appareil dans `/api/v1/device/list`, puis sa première remontée dans `/api/v1/device/status` (`work_state` à 0, mesures de moins de 5 min). Code : `custom_components/ucaness/mise_en_service.py`.
+
+| Hypothèse du code | Valeur retenue | À qualifier sur dongle réel |
+|---|---|---|
+| Contenu du QR code | Identifiant nu, URL portant `sn`, `id`, `code` ou `device_id`, ou texte `SN:…` | Format exact imprimé sur le dongle |
+| Champ de `device/list` portant l'identifiant du dongle | Premier présent parmi `wifi_sn`, `dongle_sn`, `collector_sn`, `sn`, `dev_sn`, `device_sn`, `device_id` | Champ réel, et visibilité depuis un compte installateur |
+| Champ de `device/status` portant l'heure des mesures | Premier présent parmi `update_time`, `last_update_time`, `report_time`, `data_time`, `timestamp`, `time` (secondes, millisecondes ou ISO) | Champ réel ; sans horodatage, la première mesure n'est pas confirmée |
+| Délai scan → apparition dans `device/list` | Inconnu ; l'action « hors ligne » s'affiche 5 min après l'association | Chronométrer |
+
+## Lectures en attente d'extension de la clé « HA use »
+
+`/api/v1/report/usage2`, `/api/v1/report/event` et `/api/v1/device/pcs/detail` sont dans la liste des chemins du client (`SIGNED_EXTENDED_READ_PATHS`), en lecture seule, mais refusés localement tant que `extended_reads` est faux. Les champs de chaque requête restent à recopier depuis la présentation « OSS API » (non encore versée au dépôt). `config/update` et `command` restent exclus.
