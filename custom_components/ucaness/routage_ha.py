@@ -11,6 +11,7 @@ viendra après 7 jours de simulation relus et l'accord explicite de Thomas.
 from __future__ import annotations
 
 from datetime import timedelta
+import logging
 import time
 from typing import Any, Callable
 
@@ -19,14 +20,25 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from . import criteres, journal, routage
+from . import criteres, eau_chaude, journal, routage
 from .const import CONF_DEVICE_CODE, DOMAIN
 from .coordinator import UcanessConfigEntry
+
+_LOGGER = logging.getLogger(__name__)
 
 CONF_ROUTAGE = "routage"            # options : {"charges": [ {...}, … ]}
 INTERVALLE = timedelta(seconds=30)
 JOURS_SIMULATION = 7
+FENETRE_SOLAIRE_H = 11      # heure à partir de laquelle le surplus revient en hiver comme en été
 VERSION_STOCKAGE = 1
+
+
+def _nombre(hass: HomeAssistant, entite: str | None) -> float | None:
+    etat = hass.states.get(entite) if entite else None
+    try:
+        return float(etat.state) if etat is not None else None
+    except (TypeError, ValueError):
+        return None
 
 
 def charges(entry: UcanessConfigEntry) -> list[routage.Charge]:
@@ -43,9 +55,13 @@ def charges(entry: UcanessConfigEntry) -> list[routage.Charge]:
                 if brut.get("mode") in routage.MODES else routage.SURPLUS,
                 part_solaire=max(0.0, min(1.0, float(brut.get("part_solaire", 1.0)))), plage=plage,
                 programme=tuple(tuple(p) for p in brut.get("programme") or ()),
-                marche_min_s=seuils["marche_arret_min_pac_s" if pac else "marche_arret_min_s"],
-                arret_min_s=seuils["marche_arret_min_pac_s" if pac else "marche_arret_min_s"],
+                marche_min_s=max(float(brut.get("marche_min_s") or 0),
+                                 seuils["marche_arret_min_pac_s" if pac else "marche_arret_min_s"]),
+                arret_min_s=max(float(brut.get("marche_min_s") or 0),
+                                seuils["marche_arret_min_pac_s" if pac else "marche_arret_min_s"]),
                 bascules_max_h=int(seuils["bascules_par_heure_max"]),
+                complement=tuple(brut["complement"]) if brut.get("complement") else None,
+                objectif_s=float(brut.get("objectif_s") or 0),
             ))
         except (KeyError, TypeError, ValueError):
             continue
@@ -68,6 +84,7 @@ class RoutageSimule:
         self._reference_w: float | None = None
         self._variation_depuis: float | None = None
         self._ecouteurs: list[Callable[[], None]] = []
+        self.profils_eau: dict[str, eau_chaude.Profil] = {}
 
     # ------------------------------------------------------------------ cycle de vie
     async def charger(self) -> None:
@@ -80,7 +97,9 @@ class RoutageSimule:
         maintenant = time.time()
         for c in self.charges:
             self.simulation_depuis.setdefault(c.id, maintenant)
-        arrets = [async_track_time_interval(self.hass, self._sur_minuterie, INTERVALLE)]
+        arrets = [async_track_time_interval(self.hass, self._sur_minuterie, INTERVALLE),
+                  async_track_time_interval(self.hass, self._sur_jour, timedelta(hours=24))]
+        self.entry.async_create_background_task(self.hass, self.analyser_eau_chaude(), "ucaness_eau_chaude")
         suivi = self.entry.runtime_data.suivi_mesure
         arrets.append(suivi.ecouter(self._sur_mesure))
         self.decider("demarrage")
@@ -97,6 +116,10 @@ class RoutageSimule:
         return lambda: self._ecouteurs.remove(rappel)
 
     # ------------------------------------------------------------------ décisions
+    @callback
+    def _sur_jour(self, _now: Any) -> None:
+        self.entry.async_create_background_task(self.hass, self.analyser_eau_chaude(), "ucaness_eau_chaude")
+
     @callback
     def _sur_minuterie(self, _now: Any) -> None:
         self.decider("intervalle")
@@ -120,8 +143,10 @@ class RoutageSimule:
             return
         m = self.entry.runtime_data.suivi_mesure.mesure
         maintenant = time.time()
+        local = dt_util.now()
+        self._lire_charges(local)
         self.decisions = routage.decider(
-            self.charges, self.etats, m.reseau_w, m.pilotable, maintenant, dt_util.now(),
+            self.charges, self.etats, m.reseau_w, m.pilotable, maintenant, local,
             hysteresis_w=self.seuils["variation_surplus_w"], appliquer=True,   # état SIMULÉ
             pilotable_lent=m.pilotable_lent,
         )
@@ -138,6 +163,83 @@ class RoutageSimule:
             self._store.async_delay_save(self._donnees, 60)
         for rappel in list(self._ecouteurs):
             rappel()
+
+    def _brut(self, charge_id: str) -> dict[str, Any]:
+        return next((c for c in (self.entry.options.get(CONF_ROUTAGE) or {}).get("charges") or []
+                     if str(c.get("id")) == charge_id), {})
+
+    def _lire_charges(self, local: Any) -> None:
+        """Mesure de puissance de chaque charge (facultative) et besoin de complément du ballon."""
+        for c in self.charges:
+            etat = self.etats.setdefault(c.id, routage.EtatCharge(depuis=time.time() - c.marche_min_s))
+            brut = self._brut(c.id)
+            etat.puissance_mesuree_w = _nombre(self.hass, brut.get("mesure"))
+            etat.besoin_complement = None
+            plan = self.plan_eau_chaude(c.id, local.hour)
+            prof = self.profils_eau.get(c.id)
+            if plan is not None:
+                etat.besoin_complement = plan.complement
+            elif prof is not None and prof.suffisant and c.complement:
+                # Compteur d'eau chaude sans sonde : chauffe du jour comparée au puisage moyen (+15 %).
+                chauffe_kwh = etat.marche_cumul_s * c.puissance_w / 3.6e6
+                etat.besoin_complement = chauffe_kwh < prof.kwh_jour * (1 + eau_chaude.RESERVE_CONFORT_PART)
+
+    def plan_eau_chaude(self, charge_id: str, heure: int) -> eau_chaude.Plan | None:
+        """Plan de complément si le ballon a une sonde, un volume et un profil de puisage suffisant."""
+        brut, prof = self._brut(charge_id), self.profils_eau.get(charge_id)
+        temp, volume = _nombre(self.hass, brut.get("sonde")), brut.get("volume_l")
+        if prof is None or not prof.suffisant or temp is None or not volume or not brut.get("complement"):
+            return None
+        capacite = eau_chaude.energie_stockee(float(brut.get("consigne_c") or 55), float(volume))
+        return eau_chaude.planifier(prof, eau_chaude.energie_stockee(temp, float(volume)), capacite, heure,
+                                    FENETRE_SOLAIRE_H)
+
+    async def analyser_eau_chaude(self) -> None:
+        """Profil de puisage sur 30 jours : compteur d'eau chaude (litres par heure) ou sonde du ballon."""
+        for c in self.charges:
+            brut = self._brut(c.id)
+            if not (brut.get("sonde") or brut.get("compteur_eau")):
+                continue
+            puisages = await self._puisages(brut)
+            if puisages:
+                self.profils_eau[c.id] = eau_chaude.profil(puisages)
+
+    async def _puisages(self, brut: dict[str, Any]) -> dict[Any, float]:
+        try:
+            from homeassistant.components.recorder import get_instance, history
+            from homeassistant.components.recorder.statistics import statistics_during_period
+        except ImportError:
+            return {}
+        fin = dt_util.now()
+        debut = fin - timedelta(days=30)
+        consigne = float(brut.get("consigne_c") or 55)
+        try:
+            if brut.get("compteur_eau"):
+                entite = brut["compteur_eau"]
+                lignes = await get_instance(self.hass).async_add_executor_job(
+                    statistics_during_period, self.hass, debut, fin, {entite}, "hour", None, {"change"})
+                out = {}
+                for ligne in lignes.get(entite, []):
+                    instant = ligne.get("start")
+                    if isinstance(instant, (int, float)):
+                        instant = dt_util.utc_from_timestamp(instant)
+                    if isinstance(ligne.get("change"), (int, float)):
+                        out[dt_util.as_local(instant)] = eau_chaude.kwh_depuis_litres(ligne["change"], consigne)
+                return out
+            if brut.get("sonde") and brut.get("volume_l"):
+                entite = brut["sonde"]
+                etats = await get_instance(self.hass).async_add_executor_job(
+                    history.state_changes_during_period, self.hass, debut, fin, entite)
+                releves = []
+                for e in etats.get(entite, []):
+                    try:
+                        releves.append((dt_util.as_local(e.last_changed), float(e.state), False))
+                    except (TypeError, ValueError):
+                        continue
+                return eau_chaude.puisages_depuis_temperature(releves, float(brut["volume_l"]))
+        except (KeyError, RuntimeError, AttributeError) as err:     # enregistreur absent ou pas prêt
+            _LOGGER.debug("Historique d'eau chaude indisponible : %s", err)
+        return {}
 
     def _donnees(self) -> dict[str, Any]:
         return {"journal": self.journal.vers_dict(), "simulation_depuis": self.simulation_depuis}
@@ -157,6 +259,10 @@ class RoutageSimule:
                     "jours_de_simulation": round((maintenant - self.simulation_depuis.get(c.id, maintenant)) / 86400, 1),
                     "simulation_suffisante": maintenant - self.simulation_depuis.get(c.id, maintenant) >= JOURS_SIMULATION * 86400,
                     "bascules_derniere_heure": self.etats.get(c.id, routage.EtatCharge()).bascules_derniere_heure(maintenant),
+                    "puissance_mesuree_w": self.etats.get(c.id, routage.EtatCharge()).puissance_mesuree_w,
+                    "chauffe_cumulee_h": round(self.etats.get(c.id, routage.EtatCharge()).marche_cumul_s / 3600, 2),
+                    "complement": list(c.complement) if c.complement else None,
+                    "eau_chaude": self.profils_eau[c.id].vers_dict() if c.id in self.profils_eau else None,
                 }
                 for c in self.charges
             ],

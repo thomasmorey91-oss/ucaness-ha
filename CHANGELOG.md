@@ -4,6 +4,14 @@ Versions de l'intégration (`custom_components/ucaness`) et des cartes du tablea
 
 ## 29/11/2026 (branche `suggestion-ballon-neutre`)
 
+### Intégration 0.13.0 : chauffe-eau de toute technologie, eau chaude selon les habitudes
+- Options > charge sur le surplus : nouvelle question « Usage ». Pour un chauffe-eau, un questionnaire (technologie, commande actuelle, puissance de la plaque, volume, consigne, capteurs facultatifs) préremplit la charge et affiche le conseil de matériel, de câblage et de réglage, avec les points à faire valider (`ballon.py`).
+- Ballon électrique sur contacteur heures creuses : relais en parallèle du signal heures creuses (relais ouvert = comportement actuel, sans risque pendant la simulation). Alimenté en permanence : relais en série et complément en heures creuses par Ucan quand le surplus n'a pas suffi.
+- Ballon thermodynamique : contact sec sur l'entrée photovoltaïque, alimentation jamais coupée.
+- Routage : mesure de puissance facultative de la charge ; thermostat coupé détecté (moins de 10 % du nominal), surplus rendu aux charges suivantes. Complément en heures creuses (`Charge.complement`), toujours en simulation.
+- Eau chaude selon les habitudes (`eau_chaude.py`) : avec une sonde du ballon ou un compteur d'eau chaude, profil horaire du puisage sur 30 jours (moyenne, 90e centile), dès 14 jours ; le complément ne chauffe que l'écart entre l'eau chaude disponible et les besoins jusqu'à 11 h, plus une réserve de 15 %.
+- Fonction « Eau chaude selon vos habitudes » : en attente d'un capteur d'eau chaude (sonde ou compteur).
+
 ### Intégration 0.12.1 : suggestion chauffe-eau neutre
 - La suggestion « Chauffe-eau sur surplus » ne suppose plus un ballon thermodynamique. Elle prend le type déclaré dans les options (électrique : 6 kWh/j, pompe à chaleur : 2 kWh/j) ; sans type déclaré, elle donne une fourchette de 2 à 6 kWh/j.
 - Hypothèses de la recommandation de recharge (part de surplus captée, présence le soir 2 jours sur 7) notées comme validées le 29/11/2026.

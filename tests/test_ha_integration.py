@@ -1251,6 +1251,8 @@ async def test_options_charge_sur_le_surplus(hass, fake_client):
     flow = await hass.config_entries.options.async_init(entry.entry_id)
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
         "scan_interval": 60, "app_key": "", "app_secret": "", "write_enabled": False, "configurer_routage": True})
+    assert flow["step_id"] == "routage_usage"
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"usage": "piscine"})
     assert flow["step_id"] == "routage_charge"
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
         "entite": "switch.chauffe_eau", "nom": "Chauffe-eau", "type": "resistif", "puissance_w": 2000,
@@ -1259,6 +1261,30 @@ async def test_options_charge_sur_le_surplus(hass, fake_client):
     await hass.async_block_till_done()
     [charge] = entry.options["routage"]["charges"]
     assert charge["plage"] == ["10:00", "17:00"] and charge["part_solaire"] == 1.0 and charge["priorite"] == 1
+
+
+async def test_options_chauffe_eau_questionnaire_et_conseil(hass, fake_client):
+    hass.states.async_set("switch.ballon", "off")
+    hass.states.async_set("sensor.ballon_temp", "50", {"device_class": "temperature", "unit_of_measurement": "°C"})
+    entry = await _entry_with_options(hass)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "scan_interval": 60, "app_key": "", "app_secret": "", "write_enabled": False, "configurer_routage": True})
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"usage": "chauffe_eau"})
+    assert flow["step_id"] == "routage_ballon"
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "technologie": "resistif", "commande": "permanent", "puissance_w": 2400, "volume_l": 200,
+        "consigne_c": 55, "sonde": "sensor.ballon_temp"})
+    assert flow["step_id"] == "routage_charge"
+    assert "Ballon électrique" in flow["description_placeholders"]["conseil"]
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "entite": "switch.ballon", "usage": "chauffe_eau", "type": "resistif", "puissance_w": 2400,
+        "priorite": 1, "mode": "surplus", "part_solaire": 100})
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    [charge] = entry.options["routage"]["charges"]
+    assert charge["technologie"] == "resistif" and charge["sonde"] == "sensor.ballon_temp"
+    assert charge["volume_l"] == 200 and charge["marche_min_s"] == 600 and charge["objectif_s"] == 2.5 * 3600
 
 
 async def test_routage_simule_decide_journalise_et_ne_commande_rien(hass, fake_client):

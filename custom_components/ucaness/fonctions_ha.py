@@ -108,6 +108,10 @@ class Fonctions:
             if apport:
                 out.append(cap.Module(str(charge.get("id")), str(charge.get("usage")), frozenset({apport}),
                                       disponible=self.hass.states.get(str(charge.get("id"))) is not None))
+            capteur = charge.get("sonde") or charge.get("compteur_eau")
+            if charge.get("usage") == "chauffe_eau" and capteur:
+                out.append(cap.Module(str(capteur), "eau_chaude", frozenset({cap.SONDE_EAU_CHAUDE}),
+                                      disponible=self.hass.states.get(str(capteur)) is not None))
         return out
 
     def essais(self) -> dict[str, str]:

@@ -88,7 +88,7 @@
       },
       "routage_charge": {
         "title": "使用光伏余电的负载（模拟）",
-        "description": "Ucan 每 30 秒按优先级判断是否会用光伏余电开启此负载，并记录到日志。**仅模拟：不会控制任何继电器。** 经过 7 天模拟并复核后才会真正启用。已声明的负载：{charges}。",
+        "description": "Ucan 每 30 秒按优先级判断是否会用光伏余电开启此负载，并记录到日志。**仅模拟：不会控制任何继电器。** 经过 7 天模拟并复核后才会真正启用。已声明的负载：{charges}。\n\n{conseil}",
         "data": {
           "entite": "负载继电器",
           "nom": "名称",
@@ -151,6 +151,27 @@
           "km_jour": "每天行驶公里数（平均）",
           "presence": "白天车辆在家吗？",
           "depart": "通常出发时间"
+        }
+      },
+      "routage_usage": {
+        "title": "剩余电力负载：用途",
+        "description": "要用太阳能剩余电力为哪种设备供电？对于热水器，Ucan 会提几个问题并推荐合适的配置。",
+        "data": {
+          "usage": "用途"
+        }
+      },
+      "routage_ballon": {
+        "title": "热水器：您的水箱",
+        "description": "Ucan 可控制任何品牌的水箱。您的回答将预填负载并给出设备与接线建议。传感器为可选：热水传感器（水箱探头或热水表）可让加热适应家庭用水习惯。",
+        "data": {
+          "technologie": "水箱类型",
+          "commande": "当前控制方式",
+          "puissance_w": "铭牌功率",
+          "volume_l": "水箱容积",
+          "consigne_c": "设定温度",
+          "mesure": "水箱功率测量（可选）",
+          "sonde": "水箱温度探头（可选）",
+          "compteur_eau": "热水表（可选）"
         }
       }
     },
@@ -531,6 +552,20 @@
         "journee": "是，大多数日子白天在家",
         "soir": "否，只有晚上和周末在家",
         "variable": "不一定"
+      }
+    },
+    "technologie_ballon": {
+      "options": {
+        "resistif": "电热（电阻）",
+        "thermodynamique": "热泵热水器",
+        "inconnu": "不确定"
+      }
+    },
+    "commande_ballon": {
+      "options": {
+        "heures_creuses": "谷电接触器（夜间加热）",
+        "permanent": "持续供电",
+        "inconnu": "不确定"
       }
     }
   },

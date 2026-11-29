@@ -147,3 +147,38 @@ def test_charge_lente_pilotee_par_la_pince_uhome_les_autres_non():
     local = datetime.fromtimestamp(T0, PARIS)
     d = {x.charge: x for x in R.decider([cet, CE], {}, -3000, False, T0, local, pilotable_lent=True)}
     assert d[cet.id].allumer and not d[CE.id].allumer and d[CE.id].contrainte == R.C_MESURE
+
+
+# ---------------------------------------------------------------- ballon : thermostat et complément
+
+def test_ballon_chaud_laisse_le_surplus_aux_charges_suivantes():
+    etats = {}
+    _decider([CE, PISCINE], etats, 2100, T0)                  # le ballon démarre
+    assert etats[CE.id].allumee and not etats[PISCINE.id].allumee
+    etats[CE.id].puissance_mesuree_w = 20                     # thermostat coupé
+    # Injection réelle 2100 W (le ballon ne prend rien) : la piscine peut démarrer.
+    d = _decider([CE, PISCINE], etats, 2100, T0 + 600)
+    assert d[PISCINE.id].allumer
+    assert "thermostat" in d[CE.id].motif
+
+
+def test_complement_en_heures_creuses_jusqu_a_l_objectif():
+    ce = R.Charge("switch.ce", "Ballon", 1, 2000, complement=("02:00", "06:00"), objectif_s=3 * 3600,
+                  marche_min_s=600, arret_min_s=600)
+    nuit = datetime(2026, 11, 30, 2, 30, tzinfo=PARIS).timestamp()
+    etats = {}
+    d = _decider([ce], etats, None, nuit)                     # aucune chauffe le jour : complément
+    assert d[ce.id].allumer and d[ce.id].contrainte == R.C_COMPLEMENT
+    etats[ce.id].marche_cumul_s = 3 * 3600                    # objectif atteint
+    d = _decider([ce], etats, None, nuit + 900)
+    assert not d[ce.id].allumer
+    _decider([ce], etats, None, datetime(2026, 11, 30, 7, 0, tzinfo=PARIS).timestamp())
+    assert etats[ce.id].marche_cumul_s == 0                   # nouvelle journée après le créneau
+
+
+def test_complement_decide_par_l_analyse_d_eau_chaude():
+    ce = R.Charge("switch.ce", "Ballon", 1, 2000, complement=("02:00", "06:00"), objectif_s=3 * 3600)
+    nuit = datetime(2026, 11, 30, 3, 0, tzinfo=PARIS).timestamp()
+    etats = {ce.id: R.EtatCharge(depuis=nuit - 3600, besoin_complement=False)}
+    d = _decider([ce], etats, None, nuit)
+    assert not d[ce.id].allumer and "couvre" in d[ce.id].motif
