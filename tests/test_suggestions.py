@@ -66,3 +66,16 @@ def test_annonce_seulement_si_nouveau_ou_change_nettement():
 def test_export_lisible():
     d = S.chauffe_eau(jours([5] * 20), 2, 0.17, 0.04).vers_dict()
     assert set(d["euros_an"]) == {"bas", "haut"} and d["fonction"] == "chauffe_eau"
+
+
+def test_besoin_ballon_selon_type_declare():
+    assert S.besoin_ballon("pac") == (2.0, 2.0, "thermodynamique")
+    assert S.besoin_ballon("resistif") == (6.0, 6.0, "resistif")
+    bas, haut, libelle = S.besoin_ballon(None)
+    assert (bas, haut) == (2.0, 6.0) and "non déclaré" in libelle
+
+
+def test_chauffe_eau_fourchette_si_type_inconnu():
+    s = S.chauffe_eau(jours([4] * 20), (2.0, 6.0), 0.17, 0.04, "type de ballon non déclaré")
+    assert s.kwh_an == (2.0 * 365, 4.0 * 365)
+    assert "2 à 6 kWh" in s.hypotheses[0]

@@ -2,6 +2,12 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `suggestion-ballon-neutre`)
+
+### Intégration 0.12.1 : suggestion chauffe-eau neutre
+- La suggestion « Chauffe-eau sur surplus » ne suppose plus un ballon thermodynamique. Elle prend le type déclaré dans les options (électrique : 6 kWh/j, pompe à chaleur : 2 kWh/j) ; sans type déclaré, elle donne une fourchette de 2 à 6 kWh/j.
+- Hypothèses de la recommandation de recharge (part de surplus captée, présence le soir 2 jours sur 7) notées comme validées le 29/11/2026.
+
 ## 29/11/2026 (branche `lot-3-profil-recharge`)
 
 ### Intégration 0.12.0 : profil de recharge neutre, par questionnaire (lot 3)

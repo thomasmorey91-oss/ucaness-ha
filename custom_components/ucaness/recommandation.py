@@ -31,6 +31,8 @@ TITRES = {
     SURPLUS_PUIS_PROGRAMME: "Soleil d'abord, complément programmé avant le départ",
 }
 
+# Hypothèses de part de surplus captée (seuil de démarrage) et de présence : validées par Thomas
+# le 29/11/2026. À revoir avec les mesures réelles de recharge.
 PRESENCES = ("journee", "soir", "variable")   # voiture à la maison en journée (semaine), le soir seulement, variable
 PART_PRESENCE = {"journee": 1.0, "soir": 2 / 7, "variable": 0.5}   # part des jours où le surplus de journée est accessible
 RENDEMENT = 0.90
