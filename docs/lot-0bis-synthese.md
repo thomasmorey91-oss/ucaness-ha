@@ -16,6 +16,8 @@ Branche `lot-0bis-mise-en-service-qr`, partie de `main` au commit `cc477f6` (man
 
 **Cible de 3 gestes : gestes faits dans Ucan seul** (décision du 29/11/2026). Le parcours standard en demande 1 (« Mettre en service »), 2 avec « Voir le site ». Les gestes de l'application UCANESS ne sont pas comptés.
 
+**Visibilité côté installateur : confirmée par Thomas le 29/11/2026** — un compte installateur voit dans `device/list` les UHome de ses chantiers.
+
 Aucune écriture de réglage n'est ajoutée. Les règles du dépôt sont inchangées.
 
 ## Tests
@@ -26,7 +28,7 @@ Aucune écriture de réglage n'est ajoutée. Les règles du dépôt sont inchang
 
 | Point | Dépend de |
 |---|---|
-| Visibilité des UHome d'un chantier dans `device/list` depuis un compte installateur, délai après le scan | Réponse UCanPower (question 2 du 29/11) |
+| Délai entre le scan UCANESS et l'apparition dans `device/list` sur un dongle neuf (moins d'une minute observé sur un dongle déjà sur le Wi-Fi) | Essai terrain |
 | Nom du champ du numéro de série dans `device/list` de l'API tierce, champ d'horodatage de `device/status` | Essai sur un dongle réel (parcours UCANESS observé le 29/11, voir `docs/api-ucanpower.md`) |
 | Encodage de `work_state` dans l'API tierce : le portail renvoie 2 pour un fonctionnement normal, la documentation 2 pour un défaut | Lecture de `/api/v1/device/status` sur l'UHome de Thomas |
 | Délai jusqu'à la première mesure : mesuré depuis l'apparition dans le compte, le scan UCANESS n'étant pas observable par Ucan | Chronométrage manuel du scan lors de l'essai terrain |

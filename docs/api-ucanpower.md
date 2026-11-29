@@ -87,7 +87,7 @@ Les mesures de l'intégration passent par les chemins du portail web (`/device/d
 | Hypothèse du code | Valeur retenue | À qualifier sur dongle réel |
 |---|---|---|
 | Contenu du QR code | **Confirmé le 29/11/2026** (lecteur de QR générique) : le numéro de série seul, forme `REW…`. Les formes URL et `SN:…` restent acceptées par tolérance | — |
-| Champ de `device/list` portant l'identifiant | Comparaison sur `sn`, `wifi_sn`, `dongle_sn`, `collector_sn`, `dev_sn`, `device_sn`, `code`, `device_id` | Champ réel de l'API tierce, et visibilité depuis un compte installateur |
+| Champ de `device/list` portant l'identifiant | Comparaison sur `sn`, `wifi_sn`, `dongle_sn`, `collector_sn`, `dev_sn`, `device_sn`, `code`, `device_id` | Champ réel de l'API tierce. Visibilité depuis un compte installateur : **confirmée par Thomas le 29/11/2026** |
 | Champ de `device/status` portant l'heure des mesures | Premier présent parmi `update_time`, `last_update_time`, `report_time`, `data_time`, `timestamp`, `time` (secondes, millisecondes ou ISO) | Champ réel ; sans horodatage, la première mesure n'est pas confirmée |
 | Délai scan → apparition dans `device/list` | Inconnu ; l'action « hors ligne » s'affiche 5 min après l'association | Chronométrer |
 
