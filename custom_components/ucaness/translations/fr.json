@@ -40,7 +40,8 @@
           "write_enabled": "Écriture autorisée (mode et plages de charge seulement)",
           "configurer_vehicule": "Configurer votre véhicule électrique à l'étape suivante",
           "configurer_mesure": "Choisir le compteur au point de raccordement à l'étape suivante",
-          "configurer_routage": "Configurer une charge sur le surplus solaire (simulation) à l'étape suivante"
+          "configurer_routage": "Configurer une charge sur le surplus solaire (simulation) à l'étape suivante",
+          "configurer_recharge": "Configurer la recharge du véhicule à l'étape suivante"
         }
       },
       "vehicule_marque": {
@@ -101,10 +102,67 @@
           "retirer": "Retirer cette charge",
           "usage": "Usage"
         }
+      },
+      "recharge_equipement": {
+        "title": "Recharge du véhicule : équipement",
+        "description": "Comment le véhicule est-il rechargé à la maison ? Ucan repère les équipements dont les entités le permettent, quelle que soit leur marque : {reperes}. Choisissez-en un, ou décrivez le vôtre. Rien n'est commandé : le profil sert d'abord à la simulation.",
+        "data": {
+          "equipement": "Équipement de recharge",
+          "phases": "Raccordement",
+          "puissance_souscrite_kva": "Puissance souscrite (facultatif)"
+        }
+      },
+      "recharge_borne": {
+        "title": "Recharge : borne pilotable",
+        "description": "Indiquez ce que la borne expose dans Home Assistant. L'intensité réglable permet de suivre le surplus ; sans elle, la borne est pilotée en marche/arrêt.",
+        "data": {
+          "intensite": "Consigne d'intensité (A)",
+          "commande": "Marche/arrêt (facultatif)",
+          "puissance": "Puissance de recharge mesurée (facultatif)",
+          "energie": "Énergie de recharge (facultatif)",
+          "intensite_min_a": "Intensité minimale acceptée",
+          "intensite_max_a": "Intensité maximale autorisée"
+        }
+      },
+      "recharge_prise": {
+        "title": "Recharge : prise commandée",
+        "description": "Prise renforcée, classique ou autre, commandée en marche/arrêt par n'importe quel interrupteur (module connecté, contacteur, prise intelligente). Si l'intégration de votre véhicule permet de régler l'intensité de charge, indiquez-la : la recharge pourra alors suivre le surplus.",
+        "data": {
+          "commande": "Interrupteur de la prise ou du circuit",
+          "puissance": "Puissance mesurée (facultatif)",
+          "type_prise": "Type de prise",
+          "intensite_vehicule": "Intensité réglable par le véhicule (facultatif)",
+          "puissance_prise_w": "Puissance de recharge",
+          "reprise": "La voiture reprend-elle la charge seule après une coupure ?"
+        }
+      },
+      "recharge_suivi": {
+        "title": "Recharge : suivi seulement",
+        "description": "La recharge est observée, jamais commandée.",
+        "data": {
+          "puissance": "Puissance de recharge mesurée",
+          "energie": "Énergie de recharge (facultatif)"
+        }
+      },
+      "recharge_usage": {
+        "title": "Recharge : vos habitudes",
+        "description": "Ces réponses servent à recommander la stratégie de recharge qui vous convient. Ucan les affinera ensuite par la mesure.",
+        "data": {
+          "km_jour": "Kilomètres par jour (en moyenne)",
+          "presence": "La voiture est-elle à la maison en journée ?",
+          "depart": "Heure de départ habituelle"
+        }
       }
     },
     "error": {
-      "trois_phases_au_plus": "Trois entités au plus (une par phase)."
+      "trois_phases_au_plus": "Trois entités au plus (une par phase).",
+      "phases_invalides": "Raccordement monophasé ou triphasé seulement.",
+      "commande_requise": "Choisissez l'interrupteur qui commande la prise.",
+      "commande_ou_intensite_requise": "Indiquez la consigne d'intensité ou l'interrupteur de la borne.",
+      "intensites_invalides": "Intensités incohérentes : 6 A ≤ minimum ≤ maximum ≤ 32 A.",
+      "mesure_requise": "Choisissez la mesure de puissance de la recharge.",
+      "puissance_prise_invalide": "Puissance d'une prise : entre 500 et 3 700 W.",
+      "type_prise_invalide": "Type de prise inconnu."
     }
   },
   "services": {
@@ -371,6 +429,16 @@
           "description": "Proposer de nouveau cette suggestion."
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "Recommander une stratégie de recharge",
+      "description": "Ucan propose la stratégie de recharge qui convient à votre équipement, votre véhicule et vos habitudes, avec ses raisons, ses hypothèses et les alternatives. Calcul seul : rien n'est commandé.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Appareil",
+          "description": "Entrée UCANESS à utiliser (facultatif s'il n'y a qu'un appareil)."
+        }
+      }
     }
   },
   "selector": {
@@ -434,6 +502,35 @@
         "piscine": "Pompe de piscine",
         "pac": "Pompe à chaleur",
         "autre": "Autre"
+      }
+    },
+    "equipement_recharge": {
+      "options": {
+        "borne": "Autre borne pilotable",
+        "prise": "Prise commandée",
+        "suivi": "Recharge observée seulement",
+        "aucun": "Pas de recharge à la maison"
+      }
+    },
+    "type_prise": {
+      "options": {
+        "renforcee": "Prise renforcée (16 A)",
+        "classique": "Prise classique (8 à 10 A)",
+        "autre": "Autre"
+      }
+    },
+    "reprise_recharge": {
+      "options": {
+        "oui": "Oui",
+        "non": "Non",
+        "inconnu": "Je ne sais pas"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "Oui, en journée la plupart des jours",
+        "soir": "Non, le soir et le week-end seulement",
+        "variable": "Ça dépend"
       }
     }
   },
@@ -737,6 +834,16 @@
       },
       "suggestions": {
         "name": "Suggestions"
+      },
+      "recharge_recommandee": {
+        "name": "Recharge recommandée",
+        "state": {
+          "observer": "Observer et apprendre",
+          "surplus_seul": "Au soleil, complément de sécurité",
+          "surplus_puis_creuses": "Soleil puis heures creuses",
+          "heures_creuses": "Heures creuses",
+          "surplus_puis_programme": "Soleil puis complément programmé"
+        }
       }
     },
     "binary_sensor": {

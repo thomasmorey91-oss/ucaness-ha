@@ -40,7 +40,8 @@
           "write_enabled": "Schreiben erlaubt (nur Betriebsmodus und Ladefenster)",
           "configurer_vehicule": "Ihr Elektrofahrzeug im nächsten Schritt einrichten",
           "configurer_mesure": "Im nächsten Schritt den Zähler am Netzanschlusspunkt wählen",
-          "configurer_routage": "Im nächsten Schritt einen Verbraucher am Solarüberschuss einrichten (Simulation)"
+          "configurer_routage": "Im nächsten Schritt einen Verbraucher am Solarüberschuss einrichten (Simulation)",
+          "configurer_recharge": "Im nächsten Schritt das Laden des Fahrzeugs einrichten"
         }
       },
       "vehicule_marque": {
@@ -101,10 +102,67 @@
           "retirer": "Diesen Verbraucher entfernen",
           "usage": "Verwendung"
         }
+      },
+      "recharge_equipement": {
+        "title": "Fahrzeugladen: Ausrüstung",
+        "description": "Wie wird das Fahrzeug zu Hause geladen? Ucan findet Geräte, deren Entitäten es erlauben, unabhängig von der Marke: {reperes}. Wählen Sie eines oder beschreiben Sie Ihres. Es wird nichts geschaltet: Das Profil dient zunächst der Simulation.",
+        "data": {
+          "equipement": "Ladeeinrichtung",
+          "phases": "Anschluss",
+          "puissance_souscrite_kva": "Vertragsleistung (optional)"
+        }
+      },
+      "recharge_borne": {
+        "title": "Laden: steuerbare Wallbox",
+        "description": "Geben Sie an, was die Wallbox in Home Assistant bereitstellt. Ein einstellbarer Strom erlaubt das Laden nach Überschuss; ohne ihn wird ein- und ausgeschaltet.",
+        "data": {
+          "intensite": "Stromsollwert (A)",
+          "commande": "Ein/Aus (optional)",
+          "puissance": "Gemessene Ladeleistung (optional)",
+          "energie": "Ladeenergie (optional)",
+          "intensite_min_a": "Minimal akzeptierter Strom",
+          "intensite_max_a": "Maximal erlaubter Strom"
+        }
+      },
+      "recharge_prise": {
+        "title": "Laden: geschaltete Steckdose",
+        "description": "Verstärkte, normale oder andere Steckdose, ein- und ausgeschaltet durch einen beliebigen Schalter (Modul, Schütz, smarte Steckdose). Wenn die Integration Ihres Fahrzeugs den Ladestrom einstellen kann, wählen Sie sie: Das Laden kann dann dem Überschuss folgen.",
+        "data": {
+          "commande": "Schalter der Steckdose oder des Stromkreises",
+          "puissance": "Gemessene Leistung (optional)",
+          "type_prise": "Steckdosentyp",
+          "intensite_vehicule": "Vom Fahrzeug einstellbarer Strom (optional)",
+          "puissance_prise_w": "Ladeleistung",
+          "reprise": "Setzt das Auto das Laden nach einer Unterbrechung selbst fort?"
+        }
+      },
+      "recharge_suivi": {
+        "title": "Laden: nur Überwachung",
+        "description": "Das Laden wird beobachtet, nie geschaltet.",
+        "data": {
+          "puissance": "Gemessene Ladeleistung",
+          "energie": "Ladeenergie (optional)"
+        }
+      },
+      "recharge_usage": {
+        "title": "Laden: Ihre Gewohnheiten",
+        "description": "Mit diesen Antworten wird die passende Ladestrategie empfohlen. Ucan verfeinert sie anschließend durch Messungen.",
+        "data": {
+          "km_jour": "Kilometer pro Tag (Durchschnitt)",
+          "presence": "Ist das Auto tagsüber zu Hause?",
+          "depart": "Übliche Abfahrtszeit"
+        }
       }
     },
     "error": {
-      "trois_phases_au_plus": "Höchstens drei Entitäten (eine pro Phase)."
+      "trois_phases_au_plus": "Höchstens drei Entitäten (eine pro Phase).",
+      "phases_invalides": "Nur einphasig oder dreiphasig.",
+      "commande_requise": "Wählen Sie den Schalter der Steckdose.",
+      "commande_ou_intensite_requise": "Wählen Sie den Stromsollwert oder den Schalter der Wallbox.",
+      "intensites_invalides": "Ungültige Ströme: 6 A ≤ Minimum ≤ Maximum ≤ 32 A.",
+      "mesure_requise": "Wählen Sie die Messung der Ladeleistung.",
+      "puissance_prise_invalide": "Leistung einer Steckdose: zwischen 500 und 3.700 W.",
+      "type_prise_invalide": "Unbekannter Steckdosentyp."
     }
   },
   "services": {
@@ -371,6 +429,16 @@
           "description": "Erneut vorschlagen."
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "Ladestrategie empfehlen",
+      "description": "Ucan schlägt die Ladestrategie vor, die zu Ihrer Ausrüstung, Ihrem Fahrzeug und Ihren Gewohnheiten passt, mit Gründen, Annahmen und Alternativen. Nur Berechnung: Es wird nichts geschaltet.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Gerät",
+          "description": "Zu verwendender UCANESS-Eintrag (optional bei nur einem Gerät)."
+        }
+      }
     }
   },
   "selector": {
@@ -434,6 +502,35 @@
         "piscine": "Poolpumpe",
         "pac": "Wärmepumpe",
         "autre": "Sonstiges"
+      }
+    },
+    "equipement_recharge": {
+      "options": {
+        "borne": "Andere steuerbare Wallbox",
+        "prise": "Geschaltete Steckdose",
+        "suivi": "Nur Überwachung",
+        "aucun": "Kein Laden zu Hause"
+      }
+    },
+    "type_prise": {
+      "options": {
+        "renforcee": "Verstärkte Steckdose (16 A)",
+        "classique": "Normale Steckdose (8 bis 10 A)",
+        "autre": "Andere"
+      }
+    },
+    "reprise_recharge": {
+      "options": {
+        "oui": "Ja",
+        "non": "Nein",
+        "inconnu": "Weiß ich nicht"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "Ja, an den meisten Tagen tagsüber",
+        "soir": "Nein, nur abends und am Wochenende",
+        "variable": "Unterschiedlich"
       }
     }
   },
@@ -737,6 +834,16 @@
       },
       "suggestions": {
         "name": "Vorschläge"
+      },
+      "recharge_recommandee": {
+        "name": "Empfohlenes Laden",
+        "state": {
+          "observer": "Beobachten und lernen",
+          "surplus_seul": "Solar, mit Sicherheitsnachladung",
+          "surplus_puis_creuses": "Solar, dann Niedertarif",
+          "heures_creuses": "Niedertarif",
+          "surplus_puis_programme": "Solar, dann geplante Nachladung"
+        }
       }
     },
     "binary_sensor": {

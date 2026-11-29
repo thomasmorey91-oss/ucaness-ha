@@ -40,7 +40,8 @@
           "write_enabled": "Write allowed (work mode and charge windows only)",
           "configurer_vehicule": "Set up your electric vehicle in the next step",
           "configurer_mesure": "Choose the grid connection meter in the next step",
-          "configurer_routage": "Configure a load on solar surplus (simulation) in the next step"
+          "configurer_routage": "Configure a load on solar surplus (simulation) in the next step",
+          "configurer_recharge": "Configure vehicle charging in the next step"
         }
       },
       "vehicule_marque": {
@@ -101,10 +102,67 @@
           "retirer": "Remove this load",
           "usage": "Use"
         }
+      },
+      "recharge_equipement": {
+        "title": "Vehicle charging: equipment",
+        "description": "How is the vehicle charged at home? Ucan finds equipment whose entities allow it, whatever the brand: {reperes}. Pick one, or describe yours. Nothing is switched: the profile is used for simulation first.",
+        "data": {
+          "equipement": "Charging equipment",
+          "phases": "Connection",
+          "puissance_souscrite_kva": "Subscribed power (optional)"
+        }
+      },
+      "recharge_borne": {
+        "title": "Charging: controllable charger",
+        "description": "Tell what the charger exposes in Home Assistant. An adjustable current lets charging follow the surplus; without it, the charger is switched on and off.",
+        "data": {
+          "intensite": "Current setpoint (A)",
+          "commande": "On/off (optional)",
+          "puissance": "Measured charging power (optional)",
+          "energie": "Charging energy (optional)",
+          "intensite_min_a": "Minimum accepted current",
+          "intensite_max_a": "Maximum allowed current"
+        }
+      },
+      "recharge_prise": {
+        "title": "Charging: switched socket",
+        "description": "Reinforced, standard or other socket, switched on and off by any switch (smart module, contactor, smart plug). If your vehicle integration can set the charging current, select it: charging can then follow the surplus.",
+        "data": {
+          "commande": "Socket or circuit switch",
+          "puissance": "Measured power (optional)",
+          "type_prise": "Socket type",
+          "intensite_vehicule": "Current set by the vehicle (optional)",
+          "puissance_prise_w": "Charging power",
+          "reprise": "Does the car resume charging by itself after a power cut?"
+        }
+      },
+      "recharge_suivi": {
+        "title": "Charging: monitoring only",
+        "description": "Charging is observed, never switched.",
+        "data": {
+          "puissance": "Measured charging power",
+          "energie": "Charging energy (optional)"
+        }
+      },
+      "recharge_usage": {
+        "title": "Charging: your habits",
+        "description": "These answers are used to recommend the charging strategy that suits you. Ucan then refines them from measurements.",
+        "data": {
+          "km_jour": "Kilometres per day (average)",
+          "presence": "Is the car at home during the day?",
+          "depart": "Usual departure time"
+        }
       }
     },
     "error": {
-      "trois_phases_au_plus": "Three entities at most (one per phase)."
+      "trois_phases_au_plus": "Three entities at most (one per phase).",
+      "phases_invalides": "Single-phase or three-phase only.",
+      "commande_requise": "Select the switch that controls the socket.",
+      "commande_ou_intensite_requise": "Select the current setpoint or the charger switch.",
+      "intensites_invalides": "Inconsistent currents: 6 A ≤ minimum ≤ maximum ≤ 32 A.",
+      "mesure_requise": "Select the charging power measurement.",
+      "puissance_prise_invalide": "Socket power: between 500 and 3,700 W.",
+      "type_prise_invalide": "Unknown socket type."
     }
   },
   "services": {
@@ -371,6 +429,16 @@
           "description": "Suggest it again."
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "Recommend a charging strategy",
+      "description": "Ucan suggests the charging strategy that suits your equipment, vehicle and habits, with its reasons, assumptions and alternatives. Calculation only: nothing is switched.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "UCANESS entry to use (optional if there is only one device)."
+        }
+      }
     }
   },
   "selector": {
@@ -434,6 +502,35 @@
         "piscine": "Pool pump",
         "pac": "Heat pump",
         "autre": "Other"
+      }
+    },
+    "equipement_recharge": {
+      "options": {
+        "borne": "Other controllable charger",
+        "prise": "Switched socket",
+        "suivi": "Monitoring only",
+        "aucun": "No charging at home"
+      }
+    },
+    "type_prise": {
+      "options": {
+        "renforcee": "Reinforced socket (16 A)",
+        "classique": "Standard socket (8 to 10 A)",
+        "autre": "Other"
+      }
+    },
+    "reprise_recharge": {
+      "options": {
+        "oui": "Yes",
+        "non": "No",
+        "inconnu": "I don't know"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "Yes, during the day on most days",
+        "soir": "No, evenings and weekends only",
+        "variable": "It depends"
       }
     }
   },
@@ -737,6 +834,16 @@
       },
       "suggestions": {
         "name": "Suggestions"
+      },
+      "recharge_recommandee": {
+        "name": "Recommended charging",
+        "state": {
+          "observer": "Observe and learn",
+          "surplus_seul": "Solar, with a safety top-up",
+          "surplus_puis_creuses": "Solar then off-peak",
+          "heures_creuses": "Off-peak hours",
+          "surplus_puis_programme": "Solar then scheduled top-up"
+        }
       }
     },
     "binary_sensor": {

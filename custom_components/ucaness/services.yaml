@@ -248,3 +248,11 @@ ne_plus_proposer:
       default: false
       selector:
         boolean:
+
+recommander_recharge:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ucaness

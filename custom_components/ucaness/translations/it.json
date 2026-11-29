@@ -40,7 +40,8 @@
           "write_enabled": "Scrittura consentita (solo modalità e fasce di ricarica)",
           "configurer_vehicule": "Configura il tuo veicolo elettrico al passaggio successivo",
           "configurer_mesure": "Scegliere il contatore al punto di connessione nel passo successivo",
-          "configurer_routage": "Configurare un carico sul surplus solare (simulazione) nel passo successivo"
+          "configurer_routage": "Configurare un carico sul surplus solare (simulazione) nel passo successivo",
+          "configurer_recharge": "Configurare la ricarica del veicolo nel passo successivo"
         }
       },
       "vehicule_marque": {
@@ -101,10 +102,67 @@
           "retirer": "Rimuovere questo carico",
           "usage": "Uso"
         }
+      },
+      "recharge_equipement": {
+        "title": "Ricarica del veicolo: apparecchiatura",
+        "description": "Come viene ricaricato il veicolo a casa? Ucan individua le apparecchiature le cui entità lo consentono, qualunque sia la marca: {reperes}. Sceglietene una o descrivete la vostra. Nulla viene comandato: il profilo serve prima alla simulazione.",
+        "data": {
+          "equipement": "Apparecchiatura di ricarica",
+          "phases": "Allacciamento",
+          "puissance_souscrite_kva": "Potenza impegnata (facoltativo)"
+        }
+      },
+      "recharge_borne": {
+        "title": "Ricarica: wallbox comandabile",
+        "description": "Indicate ciò che la wallbox espone in Home Assistant. La corrente regolabile permette di seguire il surplus; senza, la wallbox viene accesa e spenta.",
+        "data": {
+          "intensite": "Setpoint di corrente (A)",
+          "commande": "Acceso/spento (facoltativo)",
+          "puissance": "Potenza di ricarica misurata (facoltativo)",
+          "energie": "Energia di ricarica (facoltativo)",
+          "intensite_min_a": "Corrente minima accettata",
+          "intensite_max_a": "Corrente massima consentita"
+        }
+      },
+      "recharge_prise": {
+        "title": "Ricarica: presa comandata",
+        "description": "Presa rinforzata, normale o altra, comandata da un interruttore qualsiasi (modulo, contattore, presa smart). Se l'integrazione del veicolo permette di regolare la corrente di carica, indicatela: la ricarica potrà seguire il surplus.",
+        "data": {
+          "commande": "Interruttore della presa o del circuito",
+          "puissance": "Potenza misurata (facoltativo)",
+          "type_prise": "Tipo di presa",
+          "intensite_vehicule": "Corrente regolabile dal veicolo (facoltativo)",
+          "puissance_prise_w": "Potenza di ricarica",
+          "reprise": "L'auto riprende la carica da sola dopo un'interruzione?"
+        }
+      },
+      "recharge_suivi": {
+        "title": "Ricarica: solo monitoraggio",
+        "description": "La ricarica viene osservata, mai comandata.",
+        "data": {
+          "puissance": "Potenza di ricarica misurata",
+          "energie": "Energia di ricarica (facoltativo)"
+        }
+      },
+      "recharge_usage": {
+        "title": "Ricarica: le vostre abitudini",
+        "description": "Queste risposte servono a consigliare la strategia di ricarica adatta. Ucan le affinerà poi con le misure.",
+        "data": {
+          "km_jour": "Chilometri al giorno (media)",
+          "presence": "L'auto è a casa durante il giorno?",
+          "depart": "Ora di partenza abituale"
+        }
       }
     },
     "error": {
-      "trois_phases_au_plus": "Al massimo tre entità (una per fase)."
+      "trois_phases_au_plus": "Al massimo tre entità (una per fase).",
+      "phases_invalides": "Solo monofase o trifase.",
+      "commande_requise": "Scegliete l'interruttore che comanda la presa.",
+      "commande_ou_intensite_requise": "Indicate il setpoint di corrente o l'interruttore della wallbox.",
+      "intensites_invalides": "Correnti incoerenti: 6 A ≤ minimo ≤ massimo ≤ 32 A.",
+      "mesure_requise": "Scegliete la misura della potenza di ricarica.",
+      "puissance_prise_invalide": "Potenza di una presa: tra 500 e 3.700 W.",
+      "type_prise_invalide": "Tipo di presa sconosciuto."
     }
   },
   "services": {
@@ -371,6 +429,16 @@
           "description": "Suggerirla di nuovo."
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "Consigliare una strategia di ricarica",
+      "description": "Ucan propone la strategia di ricarica adatta alla vostra apparecchiatura, al veicolo e alle abitudini, con motivi, ipotesi e alternative. Solo calcolo: nulla viene comandato.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Voce UCANESS da usare (facoltativo se c'è un solo dispositivo)."
+        }
+      }
     }
   },
   "selector": {
@@ -434,6 +502,35 @@
         "piscine": "Pompa della piscina",
         "pac": "Pompa di calore",
         "autre": "Altro"
+      }
+    },
+    "equipement_recharge": {
+      "options": {
+        "borne": "Altra wallbox comandabile",
+        "prise": "Presa comandata",
+        "suivi": "Solo monitoraggio",
+        "aucun": "Nessuna ricarica a casa"
+      }
+    },
+    "type_prise": {
+      "options": {
+        "renforcee": "Presa rinforzata (16 A)",
+        "classique": "Presa normale (8–10 A)",
+        "autre": "Altra"
+      }
+    },
+    "reprise_recharge": {
+      "options": {
+        "oui": "Sì",
+        "non": "No",
+        "inconnu": "Non lo so"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "Sì, di giorno quasi tutti i giorni",
+        "soir": "No, solo la sera e il fine settimana",
+        "variable": "Dipende"
       }
     }
   },
@@ -737,6 +834,16 @@
       },
       "suggestions": {
         "name": "Suggerimenti"
+      },
+      "recharge_recommandee": {
+        "name": "Ricarica consigliata",
+        "state": {
+          "observer": "Osservare e imparare",
+          "surplus_seul": "Col sole, integrazione di sicurezza",
+          "surplus_puis_creuses": "Sole poi fasce economiche",
+          "heures_creuses": "Fasce economiche",
+          "surplus_puis_programme": "Sole poi integrazione programmata"
+        }
       }
     },
     "binary_sensor": {

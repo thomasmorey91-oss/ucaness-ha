@@ -32,7 +32,7 @@ Aucune écriture de réglage n'est ajoutée. Les règles du dépôt sont inchang
 | Nom du champ du numéro de série dans `device/list` de l'API tierce, champ d'horodatage de `device/status` | Essai sur un dongle réel (parcours UCANESS observé le 29/11, voir `docs/api-ucanpower.md`) |
 | Encodage de `work_state` dans l'API tierce : le portail renvoie 2 pour un fonctionnement normal, la documentation 2 pour un défaut | Lancer `ucaness.tester_api` sur l'UHome de Thomas (Outils de développement > Actions) et lire `etat_api_tierce` |
 | Délai jusqu'à la première mesure : mesuré depuis l'apparition dans le compte, le scan UCANESS n'étant pas observable par Ucan | Chronométrage manuel du scan lors de l'essai terrain |
-| Où vit l'app installateur : application autonome, espace dans l'app Ucan, ou intégration au parc UCanPower | Décision de Thomas et point d'intégration avec UCanPower (question 3) |
+| **App installateur : sur le VPS Hostinger (KVM) de Thomas** (décision du 29/11/2026). Reste à définir : nom de domaine, comptes installateurs, stockage des accès UCanPower côté serveur | Point d'intégration avec UCanPower (question 3) ; validation RGPD (données de consommation) |
 | Branchement dans Home Assistant (service, capteur d'état, stockage) et écran d'options des critères | Décision ci-dessus |
 | Essai terrain chronométré (gestes, délai jusqu'à la première mesure) | Accès compte installateur et dongle |
 | Champs des requêtes `report/usage2`, `report/event`, `pcs/detail` | Présentation « OSS API » à verser au dépôt ; extension de la clé |

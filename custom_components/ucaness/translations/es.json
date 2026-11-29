@@ -40,7 +40,8 @@
           "write_enabled": "Escritura permitida (solo modo y franjas de carga)",
           "configurer_vehicule": "Configurar su vehículo eléctrico en el paso siguiente",
           "configurer_mesure": "Elegir el contador del punto de conexión en el paso siguiente",
-          "configurer_routage": "Configurar una carga con el excedente solar (simulación) en el paso siguiente"
+          "configurer_routage": "Configurar una carga con el excedente solar (simulación) en el paso siguiente",
+          "configurer_recharge": "Configurar la recarga del vehículo en el paso siguiente"
         }
       },
       "vehicule_marque": {
@@ -101,10 +102,67 @@
           "retirer": "Quitar esta carga",
           "usage": "Uso"
         }
+      },
+      "recharge_equipement": {
+        "title": "Recarga del vehículo: equipo",
+        "description": "¿Cómo se recarga el vehículo en casa? Ucan detecta los equipos cuyas entidades lo permiten, sea cual sea la marca: {reperes}. Elija uno o describa el suyo. No se acciona nada: el perfil sirve primero para la simulación.",
+        "data": {
+          "equipement": "Equipo de recarga",
+          "phases": "Conexión",
+          "puissance_souscrite_kva": "Potencia contratada (opcional)"
+        }
+      },
+      "recharge_borne": {
+        "title": "Recarga: cargador controlable",
+        "description": "Indique lo que el cargador expone en Home Assistant. La intensidad ajustable permite seguir el excedente; sin ella, el cargador se enciende y se apaga.",
+        "data": {
+          "intensite": "Consigna de intensidad (A)",
+          "commande": "Encendido/apagado (opcional)",
+          "puissance": "Potencia de recarga medida (opcional)",
+          "energie": "Energía de recarga (opcional)",
+          "intensite_min_a": "Intensidad mínima aceptada",
+          "intensite_max_a": "Intensidad máxima permitida"
+        }
+      },
+      "recharge_prise": {
+        "title": "Recarga: toma accionada",
+        "description": "Toma reforzada, normal u otra, accionada por cualquier interruptor (módulo, contactor, enchufe inteligente). Si la integración de su vehículo permite ajustar la intensidad de carga, indíquela: la recarga podrá seguir el excedente.",
+        "data": {
+          "commande": "Interruptor de la toma o del circuito",
+          "puissance": "Potencia medida (opcional)",
+          "type_prise": "Tipo de toma",
+          "intensite_vehicule": "Intensidad ajustable por el vehículo (opcional)",
+          "puissance_prise_w": "Potencia de recarga",
+          "reprise": "¿Reanuda el coche la carga solo tras un corte?"
+        }
+      },
+      "recharge_suivi": {
+        "title": "Recarga: solo seguimiento",
+        "description": "La recarga se observa, nunca se acciona.",
+        "data": {
+          "puissance": "Potencia de recarga medida",
+          "energie": "Energía de recarga (opcional)"
+        }
+      },
+      "recharge_usage": {
+        "title": "Recarga: sus hábitos",
+        "description": "Estas respuestas sirven para recomendar la estrategia de recarga que le conviene. Ucan las afinará después con las mediciones.",
+        "data": {
+          "km_jour": "Kilómetros por día (media)",
+          "presence": "¿Está el coche en casa durante el día?",
+          "depart": "Hora de salida habitual"
+        }
       }
     },
     "error": {
-      "trois_phases_au_plus": "Tres entidades como máximo (una por fase)."
+      "trois_phases_au_plus": "Tres entidades como máximo (una por fase).",
+      "phases_invalides": "Solo monofásico o trifásico.",
+      "commande_requise": "Elija el interruptor que acciona la toma.",
+      "commande_ou_intensite_requise": "Indique la consigna de intensidad o el interruptor del cargador.",
+      "intensites_invalides": "Intensidades incoherentes: 6 A ≤ mínimo ≤ máximo ≤ 32 A.",
+      "mesure_requise": "Elija la medida de potencia de la recarga.",
+      "puissance_prise_invalide": "Potencia de una toma: entre 500 y 3.700 W.",
+      "type_prise_invalide": "Tipo de toma desconocido."
     }
   },
   "services": {
@@ -371,6 +429,16 @@
           "description": "Volver a sugerirla."
         }
       }
+    },
+    "recommander_recharge": {
+      "name": "Recomendar una estrategia de recarga",
+      "description": "Ucan propone la estrategia de recarga adecuada a su equipo, su vehículo y sus hábitos, con sus razones, hipótesis y alternativas. Solo cálculo: no se acciona nada.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Aparato",
+          "description": "Entrada UCANESS que usar (opcional si solo hay un aparato)."
+        }
+      }
     }
   },
   "selector": {
@@ -434,6 +502,35 @@
         "piscine": "Bomba de piscina",
         "pac": "Bomba de calor",
         "autre": "Otro"
+      }
+    },
+    "equipement_recharge": {
+      "options": {
+        "borne": "Otro cargador controlable",
+        "prise": "Toma accionada",
+        "suivi": "Solo seguimiento",
+        "aucun": "Sin recarga en casa"
+      }
+    },
+    "type_prise": {
+      "options": {
+        "renforcee": "Toma reforzada (16 A)",
+        "classique": "Toma normal (8 a 10 A)",
+        "autre": "Otra"
+      }
+    },
+    "reprise_recharge": {
+      "options": {
+        "oui": "Sí",
+        "non": "No",
+        "inconnu": "No lo sé"
+      }
+    },
+    "presence_vehicule": {
+      "options": {
+        "journee": "Sí, de día la mayoría de los días",
+        "soir": "No, solo por la tarde y el fin de semana",
+        "variable": "Depende"
       }
     }
   },
@@ -737,6 +834,16 @@
       },
       "suggestions": {
         "name": "Sugerencias"
+      },
+      "recharge_recommandee": {
+        "name": "Recarga recomendada",
+        "state": {
+          "observer": "Observar y aprender",
+          "surplus_seul": "Con el sol, complemento de seguridad",
+          "surplus_puis_creuses": "Sol y luego horas valle",
+          "heures_creuses": "Horas valle",
+          "surplus_puis_programme": "Sol y luego complemento programado"
+        }
       }
     },
     "binary_sensor": {

@@ -12,6 +12,11 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import assistant, installation, mesure_ha, parser, vehicule_ha
+from .recommandation import TITRES as _TITRES_RECO
+
+
+def reco_titres():
+    return _TITRES_RECO
 from .const import CONF_DEVICE_CODE, DOMAIN, OBJECT_IDS
 from .coordinator import UcanessConfigEntry, UcanessCoordinator
 
@@ -51,7 +56,8 @@ async def async_setup_entry(
         [*(UcanessSensor(coordinator, entry, m) for m in parser.MEASURES), UcanessInstallation(coordinator, entry),
          UcanessVehicule(coordinator, entry), UcanessMesure(coordinator, entry, "reseau_mesure"),
          UcanessMesure(coordinator, entry, "surplus"), UcanessRoutage(coordinator, entry),
-         UcanessFonctions(coordinator, entry, "fonctions"), UcanessFonctions(coordinator, entry, "suggestions")]
+         UcanessFonctions(coordinator, entry, "fonctions"), UcanessFonctions(coordinator, entry, "suggestions"),
+         UcanessFonctions(coordinator, entry, "recharge_recommandee")]
     )
 
 
@@ -251,10 +257,16 @@ class UcanessFonctions(CoordinatorEntity[UcanessCoordinator], SensorEntity):
         super().__init__(coordinator)
         self._cle = cle
         self._attr_translation_key = cle
-        self._attr_icon = "mdi:puzzle-check-outline" if cle == "fonctions" else "mdi:lightbulb-on-outline"
+        self._attr_icon = {"fonctions": "mdi:puzzle-check-outline", "suggestions": "mdi:lightbulb-on-outline",
+                           "recharge_recommandee": "mdi:ev-station"}[cle]
         self._attr_unique_id = f"{entry.data[CONF_DEVICE_CODE]}_{cle}"
         self._attr_device_info = device_info(entry, coordinator)
-        self.entity_id = "sensor.ucaness_fonctions" if cle == "fonctions" else "sensor.ucan_suggestions"
+        self.entity_id = {"fonctions": "sensor.ucaness_fonctions", "suggestions": "sensor.ucan_suggestions",
+                          "recharge_recommandee": "sensor.ucan_recharge_recommandee"}[cle]
+        if cle == "recharge_recommandee":
+            self._attr_state_class = None
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = list(reco_titres())
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -265,8 +277,10 @@ class UcanessFonctions(CoordinatorEntity[UcanessCoordinator], SensorEntity):
         return True
 
     @property
-    def native_value(self) -> int:
+    def native_value(self) -> int | str:
         f = self.coordinator.fonctions
+        if self._cle == "recharge_recommandee":
+            return (f.recommandation or f.recommander()).strategie
         if self._cle == "suggestions":
             return len(f.en_vigueur)
         return sum(1 for e in f.etats() if e.statut == "active")
@@ -274,4 +288,6 @@ class UcanessFonctions(CoordinatorEntity[UcanessCoordinator], SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         f = self.coordinator.fonctions
+        if self._cle == "recharge_recommandee":
+            return f.attributs_recommandation()
         return f.attributs_suggestions() if self._cle == "suggestions" else f.attributs_fonctions()
