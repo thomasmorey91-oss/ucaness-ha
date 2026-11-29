@@ -88,7 +88,7 @@
       },
       "routage_charge": {
         "title": "Load on solar surplus (simulation)",
-        "description": "Every 30 s, Ucan decides whether it would switch this load on with the solar surplus, by priority, and logs it. **Simulation only: no relay is switched.** Real activation will come after 7 days of reviewed simulation. Loads already declared: {charges}.",
+        "description": "Every 30 s, Ucan decides whether it would switch this load on with the solar surplus, by priority, and logs it. **Simulation only: no relay is switched.** Real activation will come after 7 days of reviewed simulation. Loads already declared: {charges}.\n\n{conseil}",
         "data": {
           "entite": "Load relay",
           "nom": "Name",
@@ -151,6 +151,27 @@
           "km_jour": "Kilometres per day (average)",
           "presence": "Is the car at home during the day?",
           "depart": "Usual departure time"
+        }
+      },
+      "routage_usage": {
+        "title": "Surplus load: usage",
+        "description": "Which appliance should the solar surplus power? For a water heater, Ucan asks a few questions and proposes the right setup.",
+        "data": {
+          "usage": "Usage"
+        }
+      },
+      "routage_ballon": {
+        "title": "Water heater: your tank",
+        "description": "Ucan controls any tank, whatever its brand. Your answers prefill the load and drive the hardware and wiring advice. Sensors are optional: a hot water sensor (tank probe or meter) lets heating follow the household's habits.",
+        "data": {
+          "technologie": "Tank technology",
+          "commande": "Current control",
+          "puissance_w": "Rated power (nameplate)",
+          "volume_l": "Tank volume",
+          "consigne_c": "Set temperature",
+          "mesure": "Tank power measurement (optional)",
+          "sonde": "Tank temperature probe (optional)",
+          "compteur_eau": "Hot water meter (optional)"
         }
       }
     },
@@ -531,6 +552,20 @@
         "journee": "Yes, during the day on most days",
         "soir": "No, evenings and weekends only",
         "variable": "It depends"
+      }
+    },
+    "technologie_ballon": {
+      "options": {
+        "resistif": "Electric (resistance)",
+        "thermodynamique": "Heat pump water heater",
+        "inconnu": "I don't know"
+      }
+    },
+    "commande_ballon": {
+      "options": {
+        "heures_creuses": "Off-peak contactor (heats at night)",
+        "permanent": "Always powered",
+        "inconnu": "I don't know"
       }
     }
   },

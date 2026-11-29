@@ -108,6 +108,10 @@ class Fonctions:
             if apport:
                 out.append(cap.Module(str(charge.get("id")), str(charge.get("usage")), frozenset({apport}),
                                       disponible=self.hass.states.get(str(charge.get("id"))) is not None))
+            capteur = charge.get("sonde") or charge.get("compteur_eau")
+            if charge.get("usage") == "chauffe_eau" and capteur:
+                out.append(cap.Module(str(capteur), "eau_chaude", frozenset({cap.SONDE_EAU_CHAUDE}),
+                                      disponible=self.hass.states.get(str(capteur)) is not None))
         return out
 
     def essais(self) -> dict[str, str]:
@@ -173,8 +177,10 @@ class Fonctions:
         prix_evite = prix_hc if heures_creuses else prix_hp
         if "chauffe_eau" in attente:
             if isinstance(prix_evite, (int, float)) and isinstance(prix_inj, (int, float)):
-                calculees.append(sug.chauffe_eau(injection, sug.BESOIN_BALLON_DEFAUT["thermodynamique"],
-                                                 prix_evite, prix_inj))
+                declare = next((c for c in (self.entry.options.get(CONF_ROUTAGE) or {}).get("charges") or []
+                                if c.get("usage") == "chauffe_eau"), None)
+                bas, haut, techno = sug.besoin_ballon(declare.get("type") if declare else None)
+                calculees.append(sug.chauffe_eau(injection, (bas, haut), prix_evite, prix_inj, techno))
             else:
                 self.manques.append("prix d'achat et de revente (réglages du contrat)")
         if "mode_alerte" in attente:

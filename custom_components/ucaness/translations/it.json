@@ -88,7 +88,7 @@
       },
       "routage_charge": {
         "title": "Carico sul surplus solare (simulazione)",
-        "description": "Ogni 30 s Ucan decide per priorità se accenderebbe questo carico con il surplus solare e lo registra. **Solo simulazione: nessun relè viene comandato.** L'attivazione reale arriverà dopo 7 giorni di simulazione verificati. Carichi già dichiarati: {charges}.",
+        "description": "Ogni 30 s Ucan decide per priorità se accenderebbe questo carico con il surplus solare e lo registra. **Solo simulazione: nessun relè viene comandato.** L'attivazione reale arriverà dopo 7 giorni di simulazione verificati. Carichi già dichiarati: {charges}.\n\n{conseil}",
         "data": {
           "entite": "Relè del carico",
           "nom": "Nome",
@@ -151,6 +151,27 @@
           "km_jour": "Chilometri al giorno (media)",
           "presence": "L'auto è a casa durante il giorno?",
           "depart": "Ora di partenza abituale"
+        }
+      },
+      "routage_usage": {
+        "title": "Carico sul surplus: uso",
+        "description": "Quale apparecchio vuole alimentare con il surplus solare? Per uno scaldacqua, Ucan pone alcune domande e propone la configurazione giusta.",
+        "data": {
+          "usage": "Uso"
+        }
+      },
+      "routage_ballon": {
+        "title": "Scaldacqua: il suo bollitore",
+        "description": "Ucan pilota qualsiasi bollitore, di qualunque marca. Le risposte precompilano il carico e orientano i consigli su materiale e cablaggio. I sensori sono facoltativi: un sensore di acqua calda (sonda o contatore) adatta il riscaldamento alle abitudini della famiglia.",
+        "data": {
+          "technologie": "Tecnologia del bollitore",
+          "commande": "Comando attuale",
+          "puissance_w": "Potenza di targa",
+          "volume_l": "Volume del bollitore",
+          "consigne_c": "Temperatura impostata",
+          "mesure": "Misura di potenza del bollitore (facoltativa)",
+          "sonde": "Sonda di temperatura del bollitore (facoltativa)",
+          "compteur_eau": "Contatore di acqua calda (facoltativo)"
         }
       }
     },
@@ -531,6 +552,20 @@
         "journee": "Sì, di giorno quasi tutti i giorni",
         "soir": "No, solo la sera e il fine settimana",
         "variable": "Dipende"
+      }
+    },
+    "technologie_ballon": {
+      "options": {
+        "resistif": "Elettrico (resistenza)",
+        "thermodynamique": "Pompa di calore",
+        "inconnu": "Non lo so"
+      }
+    },
+    "commande_ballon": {
+      "options": {
+        "heures_creuses": "Contattore fascia notturna (scalda di notte)",
+        "permanent": "Sempre alimentato",
+        "inconnu": "Non lo so"
       }
     }
   },

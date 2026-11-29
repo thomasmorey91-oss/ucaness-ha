@@ -31,7 +31,8 @@ from .reglages import CONF_REGLAGES
 from .mesure_ha import CONF_MESURE, candidats as candidats_compteur, config as config_mesure
 from .routage_ha import CONF_ROUTAGE
 from .routage import MODES as MODES_ROUTAGE
-from . import recharge
+from . import ballon, recharge
+from .reglages import valeur as valeur_reglage
 from .recharge_ha import CONF_RECHARGE, reperer as reperer_recharge
 from .vehicule_ha import CONF_VEHICULE, DEFAUTS as DEFAUTS_VEHICULE, couleur_hex, couleur_rgb
 from .const import (
@@ -145,7 +146,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
             # Étapes cochées, dans cet ordre ; le véhicule (qui crée l'entrée) vient toujours en dernier.
             self._etapes = [etape for case, etape in (
                 ("configurer_mesure", self.async_step_mesure_reseau),
-                ("configurer_routage", self.async_step_routage_charge),
+                ("configurer_routage", self.async_step_routage_usage),
                 ("configurer_recharge", self.async_step_recharge_equipement),
                 ("configurer_vehicule", self.async_step_vehicule_marque),
             ) if user_input.get(case)]
@@ -319,6 +320,61 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
 
     # ---------------------------------------------------------------- routage du surplus (simulation)
 
+    async def async_step_routage_usage(self, user_input: dict[str, Any] | None = None):
+        """Usage de la charge : un chauffe-eau passe par le questionnaire du ballon (ballon.py)."""
+        if user_input is not None:
+            self._usage = user_input["usage"]
+            if self._usage == "chauffe_eau":
+                return await self.async_step_routage_ballon()
+            self._conseil = None
+            return await self.async_step_routage_charge()
+        schema = vol.Schema({
+            vol.Required("usage", default="chauffe_eau"): SelectSelector(SelectSelectorConfig(
+                options=["chauffe_eau", "piscine", "pac", "autre"], translation_key="usage_charge",
+                mode=SelectSelectorMode.LIST)),
+        })
+        return self.async_show_form(step_id="routage_usage", data_schema=schema)
+
+    async def async_step_routage_ballon(self, user_input: dict[str, Any] | None = None):
+        """Questionnaire du chauffe-eau : technologie, commande actuelle, plaque, capteurs facultatifs."""
+        if user_input is not None:
+            mesure_locale = bool((self._data.get(CONF_MESURE) or config_mesure(self.config_entry)).get("entites"))
+            self._ballon = {
+                "technologie": user_input["technologie"], "commande": user_input["commande"],
+                "volume_l": float(user_input["volume_l"]) if user_input.get("volume_l") else None,
+                "consigne_c": float(user_input.get("consigne_c") or 55),
+                "mesure": user_input.get("mesure") or None, "sonde": user_input.get("sonde") or None,
+                "compteur_eau": user_input.get("compteur_eau") or None,
+            }
+            self._conseil = ballon.conseiller(
+                user_input["technologie"], user_input["commande"],
+                float(user_input["puissance_w"]) if user_input.get("puissance_w") else None, mesure_locale)
+            return await self.async_step_routage_charge()
+
+        def nombre(mini, maxi, pas, unite):
+            return NumberSelector(NumberSelectorConfig(min=mini, max=maxi, step=pas, unit_of_measurement=unite,
+                                                       mode=NumberSelectorMode.BOX))
+        schema = vol.Schema({
+            vol.Required("technologie", default=ballon.INCONNU): SelectSelector(SelectSelectorConfig(
+                options=list(ballon.TECHNOLOGIES), translation_key="technologie_ballon", mode=SelectSelectorMode.LIST)),
+            vol.Required("commande", default=ballon.INCONNU): SelectSelector(SelectSelectorConfig(
+                options=list(ballon.COMMANDES), translation_key="commande_ballon", mode=SelectSelectorMode.LIST)),
+            vol.Optional("puissance_w"): nombre(100, 6000, 50, "W"),
+            vol.Optional("volume_l"): nombre(30, 500, 10, "L"),
+            vol.Optional("consigne_c", default=55): nombre(40, 75, 1, "°C"),
+            vol.Optional("mesure"): EntitySelector(EntitySelectorConfig(domain="sensor", device_class="power")),
+            vol.Optional("sonde"): EntitySelector(EntitySelectorConfig(domain="sensor", device_class="temperature")),
+            vol.Optional("compteur_eau"): EntitySelector(EntitySelectorConfig(domain="sensor", device_class="water")),
+        })
+        return self.async_show_form(step_id="routage_ballon", data_schema=schema)
+
+    def _complement_hc(self) -> list[str] | None:
+        """Créneau heures creuses des réglages du contrat, pour le complément du ballon."""
+        debut, fin = (valeur_reglage(self.hass, self.config_entry, c) for c in ("hc_debut", "hc_fin"))
+        if isinstance(debut, str) and isinstance(fin, str):
+            return [debut[:5], fin[:5]]
+        return None
+
     async def async_step_routage_charge(self, user_input: dict[str, Any] | None = None):
         """Une charge sur le surplus (chauffe-eau d'abord). Simulation seulement : rien n'est commandé.
 
@@ -338,9 +394,24 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                     "puissance_w": float(user_input["puissance_w"]), "mode": user_input["mode"],
                     "part_solaire": float(user_input["part_solaire"]) / 100, "plage": plage,
                 })
+                conseil = getattr(self, "_conseil", None)
+                if conseil is not None and reste[-1]["usage"] == "chauffe_eau":
+                    reste[-1].update({k: v for k, v in (getattr(self, "_ballon", None) or {}).items() if v is not None})
+                    reste[-1]["marche_min_s"] = conseil.marche_min_s
+                    if conseil.complement and conseil.objectif_h:
+                        reste[-1]["complement"] = self._complement_hc()
+                        reste[-1]["objectif_s"] = conseil.objectif_h * 3600
             self._data[CONF_ROUTAGE] = {"charges": sorted(reste, key=lambda c: (c["priorite"], c["id"]))}
             return await self._suivante()
         actuelle = existantes[0] if len(existantes) == 1 else {}
+        conseil = getattr(self, "_conseil", None)
+        usage = getattr(self, "_usage", None)
+        if usage:
+            actuelle = next((c for c in existantes if c.get("usage") == usage), {"usage": usage})
+        if conseil is not None and conseil.type_charge:
+            actuelle = {**actuelle, "usage": "chauffe_eau", "type": conseil.type_charge,
+                        "puissance_w": conseil.puissance_w, "part_solaire": conseil.part_solaire,
+                        "mode": actuelle.get("mode", "surplus")}
 
         def nombre(mini, maxi, pas, unite=None):
             cfg = NumberSelectorConfig(min=mini, max=maxi, step=pas, mode=NumberSelectorMode.BOX)
@@ -366,7 +437,9 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
             vol.Optional("retirer", default=False): bool,
         })
         return self.async_show_form(step_id="routage_charge", data_schema=schema,
-                                    description_placeholders={"charges": ", ".join(c.get("nom", c.get("id")) for c in existantes) or "—"})
+                                    description_placeholders={
+                                        "charges": ", ".join(c.get("nom", c.get("id")) for c in existantes) or "—",
+                                        "conseil": conseil.texte() if conseil is not None else ""})
 
     # ---------------------------------------------------------------- compteur au point de raccordement
 

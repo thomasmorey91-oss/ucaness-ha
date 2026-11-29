@@ -88,7 +88,7 @@
       },
       "routage_charge": {
         "title": "Charge sur le surplus solaire (simulation)",
-        "description": "Ucan décide toutes les 30 s s'il allumerait cette charge avec le surplus solaire, par ordre de priorité, et l'écrit au journal. **Simulation seulement : aucun relais n'est commandé.** L'activation réelle viendra après 7 jours de simulation relus. Charges déjà déclarées : {charges}.",
+        "description": "Ucan décide toutes les 30 s s'il allumerait cette charge avec le surplus solaire, par ordre de priorité, et l'écrit au journal. **Simulation seulement : aucun relais n'est commandé.** L'activation réelle viendra après 7 jours de simulation relus. Charges déjà déclarées : {charges}.\n\n{conseil}",
         "data": {
           "entite": "Relais de la charge",
           "nom": "Nom",
@@ -151,6 +151,27 @@
           "km_jour": "Kilomètres par jour (en moyenne)",
           "presence": "La voiture est-elle à la maison en journée ?",
           "depart": "Heure de départ habituelle"
+        }
+      },
+      "routage_usage": {
+        "title": "Charge sur le surplus : usage",
+        "description": "Quel appareil voulez-vous alimenter avec le surplus solaire ? Pour un chauffe-eau, Ucan pose quelques questions et propose la bonne configuration.",
+        "data": {
+          "usage": "Usage"
+        }
+      },
+      "routage_ballon": {
+        "title": "Chauffe-eau : votre ballon",
+        "description": "Ucan pilote tout ballon, quelle que soit sa marque. Les réponses servent à préremplir la charge et à vous conseiller le matériel et le câblage. Les capteurs sont facultatifs : un capteur d'eau chaude (sonde du ballon ou compteur) permet d'adapter la chauffe aux habitudes du foyer.",
+        "data": {
+          "technologie": "Technologie du ballon",
+          "commande": "Commande actuelle",
+          "puissance_w": "Puissance de la plaque signalétique",
+          "volume_l": "Volume du ballon",
+          "consigne_c": "Température de consigne",
+          "mesure": "Mesure de puissance du ballon (facultatif)",
+          "sonde": "Sonde de température du ballon (facultatif)",
+          "compteur_eau": "Compteur d'eau chaude (facultatif)"
         }
       }
     },
@@ -531,6 +552,20 @@
         "journee": "Oui, en journée la plupart des jours",
         "soir": "Non, le soir et le week-end seulement",
         "variable": "Ça dépend"
+      }
+    },
+    "technologie_ballon": {
+      "options": {
+        "resistif": "Électrique à résistance",
+        "thermodynamique": "Thermodynamique (pompe à chaleur)",
+        "inconnu": "Je ne sais pas"
+      }
+    },
+    "commande_ballon": {
+      "options": {
+        "heures_creuses": "Contacteur heures creuses (chauffe la nuit)",
+        "permanent": "Alimenté en permanence",
+        "inconnu": "Je ne sais pas"
       }
     }
   },

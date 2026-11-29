@@ -88,7 +88,7 @@
       },
       "routage_charge": {
         "title": "Carga con el excedente solar (simulación)",
-        "description": "Cada 30 s, Ucan decide por prioridad si encendería esta carga con el excedente solar y lo anota en el registro. **Solo simulación: no se acciona ningún relé.** La activación real llegará tras 7 días de simulación revisados. Cargas ya declaradas: {charges}.",
+        "description": "Cada 30 s, Ucan decide por prioridad si encendería esta carga con el excedente solar y lo anota en el registro. **Solo simulación: no se acciona ningún relé.** La activación real llegará tras 7 días de simulación revisados. Cargas ya declaradas: {charges}.\n\n{conseil}",
         "data": {
           "entite": "Relé de la carga",
           "nom": "Nombre",
@@ -151,6 +151,27 @@
           "km_jour": "Kilómetros por día (media)",
           "presence": "¿Está el coche en casa durante el día?",
           "depart": "Hora de salida habitual"
+        }
+      },
+      "routage_usage": {
+        "title": "Carga con excedente: uso",
+        "description": "¿Qué aparato quiere alimentar con el excedente solar? Para un termo, Ucan hace algunas preguntas y propone la configuración adecuada.",
+        "data": {
+          "usage": "Uso"
+        }
+      },
+      "routage_ballon": {
+        "title": "Termo: su acumulador",
+        "description": "Ucan controla cualquier acumulador, sea cual sea su marca. Las respuestas rellenan la carga y orientan los consejos de material y cableado. Los sensores son opcionales: un sensor de agua caliente (sonda o contador) adapta el calentamiento a los hábitos del hogar.",
+        "data": {
+          "technologie": "Tecnología del acumulador",
+          "commande": "Control actual",
+          "puissance_w": "Potencia de la placa",
+          "volume_l": "Volumen del acumulador",
+          "consigne_c": "Temperatura de consigna",
+          "mesure": "Medición de potencia del acumulador (opcional)",
+          "sonde": "Sonda de temperatura del acumulador (opcional)",
+          "compteur_eau": "Contador de agua caliente (opcional)"
         }
       }
     },
@@ -531,6 +552,20 @@
         "journee": "Sí, de día la mayoría de los días",
         "soir": "No, solo por la tarde y el fin de semana",
         "variable": "Depende"
+      }
+    },
+    "technologie_ballon": {
+      "options": {
+        "resistif": "Eléctrico (resistencia)",
+        "thermodynamique": "Termodinámico (bomba de calor)",
+        "inconnu": "No lo sé"
+      }
+    },
+    "commande_ballon": {
+      "options": {
+        "heures_creuses": "Contactor de horas valle (calienta de noche)",
+        "permanent": "Alimentado siempre",
+        "inconnu": "No lo sé"
       }
     }
   },

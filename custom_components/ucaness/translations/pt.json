@@ -88,7 +88,7 @@
       },
       "routage_charge": {
         "title": "Carga com o excedente solar (simulação)",
-        "description": "A cada 30 s, o Ucan decide por prioridade se ligaria esta carga com o excedente solar e regista-o. **Apenas simulação: nenhum relé é comandado.** A ativação real virá após 7 dias de simulação revistos. Cargas já declaradas: {charges}.",
+        "description": "A cada 30 s, o Ucan decide por prioridade se ligaria esta carga com o excedente solar e regista-o. **Apenas simulação: nenhum relé é comandado.** A ativação real virá após 7 dias de simulação revistos. Cargas já declaradas: {charges}.\n\n{conseil}",
         "data": {
           "entite": "Relé da carga",
           "nom": "Nome",
@@ -151,6 +151,27 @@
           "km_jour": "Quilómetros por dia (média)",
           "presence": "O carro está em casa durante o dia?",
           "depart": "Hora de partida habitual"
+        }
+      },
+      "routage_usage": {
+        "title": "Carga no excedente: uso",
+        "description": "Que aparelho quer alimentar com o excedente solar? Para um termoacumulador, a Ucan faz algumas perguntas e propõe a configuração adequada.",
+        "data": {
+          "usage": "Uso"
+        }
+      },
+      "routage_ballon": {
+        "title": "Termoacumulador: o seu depósito",
+        "description": "A Ucan controla qualquer depósito, de qualquer marca. As respostas preenchem a carga e orientam os conselhos de material e cablagem. Os sensores são opcionais: um sensor de água quente (sonda ou contador) adapta o aquecimento aos hábitos da casa.",
+        "data": {
+          "technologie": "Tecnologia do depósito",
+          "commande": "Comando atual",
+          "puissance_w": "Potência da placa",
+          "volume_l": "Volume do depósito",
+          "consigne_c": "Temperatura definida",
+          "mesure": "Medição de potência do depósito (opcional)",
+          "sonde": "Sonda de temperatura do depósito (opcional)",
+          "compteur_eau": "Contador de água quente (opcional)"
         }
       }
     },
@@ -531,6 +552,20 @@
         "journee": "Sim, de dia na maioria dos dias",
         "soir": "Não, só à noite e ao fim de semana",
         "variable": "Depende"
+      }
+    },
+    "technologie_ballon": {
+      "options": {
+        "resistif": "Elétrico (resistência)",
+        "thermodynamique": "Termodinâmico (bomba de calor)",
+        "inconnu": "Não sei"
+      }
+    },
+    "commande_ballon": {
+      "options": {
+        "heures_creuses": "Contactor de vazio (aquece à noite)",
+        "permanent": "Sempre alimentado",
+        "inconnu": "Não sei"
       }
     }
   },

@@ -42,6 +42,8 @@ C_PROGRAMME = "programme"
 C_SURPLUS = "surplus"
 C_MESURE = "mesure"
 C_PLAGE = "plage"
+C_COMPLEMENT = "complement"
+SATISFAIT_PART = 0.10     # puissance mesurée sous 10 % du nominal en marche : thermostat coupé
 
 
 def _heure(texte: str) -> dtime:
@@ -68,6 +70,8 @@ class Charge:
     marche_min_s: float = 300
     arret_min_s: float = 300
     bascules_max_h: int = 6
+    complement: tuple[str, str] | None = None     # créneau heures creuses de complément (ballon)
+    objectif_s: float = 0.0                       # chauffe visée par jour, à défaut de mesure d'eau chaude
 
     @property
     def lente(self) -> bool:
@@ -83,6 +87,21 @@ class EtatCharge:
     bascules: deque = field(default_factory=lambda: deque(maxlen=64))
     derogation: bool | None = None        # état imposé par l'utilisateur
     derogation_jusqu_a: float | None = None
+    puissance_mesuree_w: float | None = None      # mesure de la charge (facultative)
+    marche_cumul_s: float = 0.0                   # chauffe effective depuis la fin du dernier complément
+    dernier_calcul: float | None = None
+    en_complement: bool = False
+    besoin_complement: bool | None = None         # fixé par l'analyse d'eau chaude, sinon objectif_s
+
+    def satisfaite(self, charge: "Charge") -> bool:
+        """En marche mais la charge ne consomme plus (thermostat du ballon coupé)."""
+        return (self.allumee and self.puissance_mesuree_w is not None
+                and self.puissance_mesuree_w < SATISFAIT_PART * charge.puissance_w)
+
+    def cumuler(self, charge: "Charge", maintenant: float) -> None:
+        if self.dernier_calcul is not None and self.allumee and not self.satisfaite(charge):
+            self.marche_cumul_s += max(0.0, min(maintenant - self.dernier_calcul, 600.0))
+        self.dernier_calcul = maintenant
 
     def basculer(self, allumee: bool, maintenant: float) -> None:
         if allumee != self.allumee:
@@ -132,6 +151,25 @@ def _souhait(charge: Charge, etat: EtatCharge, maintenant: float, local: datetim
     if charge.mode == PROGRAMME:
         actif = any(dans_plage(local, d, f) for d, f in charge.programme)
         return actif, C_PROGRAMME, "Dans le programme horaire" if actif else "Hors du programme horaire"
+    if charge.complement:
+        dedans = dans_plage(local, *charge.complement)
+        if etat.en_complement and not dedans:
+            etat.marche_cumul_s = 0.0            # nouvelle journée de chauffe
+        etat.en_complement = dedans
+        if dedans:
+            if etat.satisfaite(charge):
+                return False, C_COMPLEMENT, "Complément : ballon chaud (thermostat coupé)"
+            besoin = etat.besoin_complement
+            if besoin is None:
+                besoin = etat.marche_cumul_s < charge.objectif_s
+                motif = (f"Complément en heures creuses : {etat.marche_cumul_s / 3600:.1f} h de chauffe sur "
+                         f"{charge.objectif_s / 3600:.1f} h visées")
+            else:
+                motif = ("Complément en heures creuses : l'eau chaude prévue ne couvre pas les besoins à venir"
+                         if besoin else "Pas de complément : l'eau chaude prévue couvre les besoins à venir")
+            if besoin:
+                return True, C_COMPLEMENT, motif
+            return False, C_COMPLEMENT, motif if etat.besoin_complement is not None else "Pas de complément : objectif de chauffe atteint"
     if charge.plage and not dans_plage(local, *charge.plage):
         return False, C_PLAGE, f"Hors du créneau autorisé {charge.plage[0]}–{charge.plage[1]}"
     if not mesure_ok:
@@ -168,6 +206,8 @@ def decider(charges: Iterable[Charge], etats: dict[str, EtatCharge], reseau_w: f
     charges = sorted(charges, key=lambda c: (c.priorite, c.id))
     for c in charges:
         etats.setdefault(c.id, EtatCharge(depuis=maintenant - max(c.marche_min_s, c.arret_min_s)))
+    for c in charges:
+        etats[c.id].cumuler(c, maintenant)
     lent_ok = pilotable if pilotable_lent is None else pilotable_lent
     souhaits = {
         c.id: _souhait(c, etats[c.id], maintenant, local,
@@ -175,8 +215,13 @@ def decider(charges: Iterable[Charge], etats: dict[str, EtatCharge], reseau_w: f
         for c in charges
     }
 
+    def puissance(c: Charge) -> float:
+        """Puissance réellement prise : la mesure si elle existe (thermostat coupé : 0), sinon le nominal."""
+        mesuree = etats[c.id].puissance_mesuree_w
+        return c.puissance_w if mesuree is None else max(0.0, mesuree)
+
     budget = -(reseau_w or 0.0) + sum(
-        c.puissance_w for c in charges if etats[c.id].allumee and souhaits[c.id][0] is None)
+        puissance(c) for c in charges if etats[c.id].allumee and souhaits[c.id][0] is None)
     decisions: list[Decision] = []
     for c in charges:
         etat = etats[c.id]
@@ -185,7 +230,12 @@ def decider(charges: Iterable[Charge], etats: dict[str, EtatCharge], reseau_w: f
             besoin = c.part_solaire * c.puissance_w
             seuil = besoin - hysteresis_w if etat.allumee else besoin
             voulu = budget >= seuil
-            motif = (f"Surplus disponible {budget:.0f} W, besoin {besoin:.0f} W (priorité {c.priorite})"
+            if voulu and etat.satisfaite(c):
+                budget += c.puissance_w          # rendu ci-dessous : la charge ne prend rien
+                motif_satisfait = "Ballon chaud (thermostat coupé) : surplus laissé aux charges suivantes"
+            else:
+                motif_satisfait = None
+            motif = motif_satisfait or (f"Surplus disponible {budget:.0f} W, besoin {besoin:.0f} W (priorité {c.priorite})"
                      if voulu else f"Surplus disponible {budget:.0f} W insuffisant pour {besoin:.0f} W (priorité {c.priorite})")
         # Le matériel passe en premier, y compris avant un arrêt ou une dérogation : la demande de
         # l'utilisateur s'applique dès que la durée minimale est atteinte (quelques minutes).
@@ -193,7 +243,7 @@ def decider(charges: Iterable[Charge], etats: dict[str, EtatCharge], reseau_w: f
         if veto:
             voulu, contrainte, motif = etat.allumee, C_MATERIEL, veto
         if voulu and souhaits[c.id][0] is None:
-            budget -= c.puissance_w
+            budget -= c.puissance_w   # satisfaite : compensé plus haut, la mesure réelle reste dans reseau_w
         changement = voulu != etat.allumee
         if appliquer:
             etat.basculer(voulu, maintenant)

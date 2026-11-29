@@ -28,6 +28,21 @@ VARIATION_NETTE = 0.20
 
 # Besoin électrique quotidien d'un ballon (kWh/j) quand l'utilisateur ne l'a pas indiqué.
 BESOIN_BALLON_DEFAUT = {"resistif": 6.0, "thermodynamique": 2.0}
+# Type de charge déclaré dans les options (routage) → technologie du ballon.
+TECHNOLOGIE_BALLON = {"resistif": "resistif", "pac": "thermodynamique"}
+
+
+def besoin_ballon(type_charge: str | None) -> tuple[float, float, str]:
+    """Besoin quotidien du ballon (bas, haut, libellé) selon le type déclaré.
+
+    Type inconnu : fourchette entre un ballon thermodynamique et un ballon électrique, pour ne
+    supposer aucun équipement particulier.
+    """
+    techno = TECHNOLOGIE_BALLON.get(type_charge or "")
+    if techno:
+        besoin = BESOIN_BALLON_DEFAUT[techno]
+        return besoin, besoin, techno
+    return BESOIN_BALLON_DEFAUT["thermodynamique"], BESOIN_BALLON_DEFAUT["resistif"], "type de ballon non déclaré"
 
 
 @dataclass
@@ -73,8 +88,8 @@ def _periode(jours: Mapping[date, float]) -> dict[str, Any]:
     return {"debut": cles[0].isoformat(), "fin": cles[-1].isoformat(), "jours": len(cles)}
 
 
-def chauffe_eau(injection_par_jour: Mapping[date, float], besoin_kwh_j: float, prix_evite: float,
-                prix_injection: float, technologie: str = "thermodynamique") -> Suggestion | None:
+def chauffe_eau(injection_par_jour: Mapping[date, float], besoin_kwh_j: float | tuple[float, float],
+                prix_evite: float, prix_injection: float, technologie: str = "thermodynamique") -> Suggestion | None:
     """Relais de chauffe-eau : injection réaffectable au ballon, plafonnée à son besoin du jour.
 
     prix_evite : prix de l'électricité que le ballon achète aujourd'hui (heures creuses s'il chauffe
@@ -82,15 +97,17 @@ def chauffe_eau(injection_par_jour: Mapping[date, float], besoin_kwh_j: float, p
     """
     if len(injection_par_jour) < JOURS_MINIMUM:
         return None
-    reaffectable = [min(max(0.0, kwh), besoin_kwh_j) for kwh in injection_par_jour.values()]
-    bas_j, haut_j = _quartiles(reaffectable)
+    besoin_bas, besoin_haut = besoin_kwh_j if isinstance(besoin_kwh_j, tuple) else (besoin_kwh_j, besoin_kwh_j)
+    bas_j, _ = _quartiles([min(max(0.0, kwh), besoin_bas) for kwh in injection_par_jour.values()])
+    _, haut_j = _quartiles([min(max(0.0, kwh), besoin_haut) for kwh in injection_par_jour.values()])
     ecart = prix_evite - prix_injection
     kwh = (bas_j * 365, haut_j * 365)
+    plafond = f"{besoin_bas:g}" if besoin_bas == besoin_haut else f"{besoin_bas:g} à {besoin_haut:g}"
     return Suggestion(
         "chauffe_eau", "un relais sur le chauffe-eau (Shelly ou équivalent)", "Chauffe-eau sur surplus",
         kwh_an=kwh, euros_an=(kwh[0] * ecart, kwh[1] * ecart),
         hypotheses=[
-            f"Injection mesurée réaffectée au ballon, plafonnée à {besoin_kwh_j:g} kWh par jour ({technologie})",
+            f"Injection mesurée réaffectée au ballon, plafonnée à {plafond} kWh par jour ({technologie})",
             f"Écart de prix {ecart:.4f} €/kWh (électricité évitée {prix_evite:.4f}, revente {prix_injection:.4f})",
             "Extrapolation à l'année sans correction de saison",
         ],

@@ -88,7 +88,7 @@
       },
       "routage_charge": {
         "title": "Verbraucher am Solarüberschuss (Simulation)",
-        "description": "Alle 30 s entscheidet Ucan nach Priorität, ob er diesen Verbraucher mit dem Solarüberschuss einschalten würde, und protokolliert es. **Nur Simulation: kein Relais wird geschaltet.** Die echte Aktivierung folgt nach 7 geprüften Simulationstagen. Bereits angelegte Verbraucher: {charges}.",
+        "description": "Alle 30 s entscheidet Ucan nach Priorität, ob er diesen Verbraucher mit dem Solarüberschuss einschalten würde, und protokolliert es. **Nur Simulation: kein Relais wird geschaltet.** Die echte Aktivierung folgt nach 7 geprüften Simulationstagen. Bereits angelegte Verbraucher: {charges}.\n\n{conseil}",
         "data": {
           "entite": "Relais des Verbrauchers",
           "nom": "Name",
@@ -151,6 +151,27 @@
           "km_jour": "Kilometer pro Tag (Durchschnitt)",
           "presence": "Ist das Auto tagsüber zu Hause?",
           "depart": "Übliche Abfahrtszeit"
+        }
+      },
+      "routage_usage": {
+        "title": "Last am Überschuss: Verwendung",
+        "description": "Welches Gerät soll mit dem Solarüberschuss versorgt werden? Bei einem Warmwasserspeicher stellt Ucan einige Fragen und schlägt die passende Einrichtung vor.",
+        "data": {
+          "usage": "Verwendung"
+        }
+      },
+      "routage_ballon": {
+        "title": "Warmwasser: Ihr Speicher",
+        "description": "Ucan steuert jeden Speicher, unabhängig von der Marke. Die Antworten füllen die Last vor und bestimmen die Hinweise zu Material und Verkabelung. Sensoren sind optional: ein Warmwassersensor (Fühler oder Zähler) passt das Heizen an die Gewohnheiten des Haushalts an.",
+        "data": {
+          "technologie": "Speichertechnik",
+          "commande": "Aktuelle Ansteuerung",
+          "puissance_w": "Nennleistung (Typenschild)",
+          "volume_l": "Speichervolumen",
+          "consigne_c": "Solltemperatur",
+          "mesure": "Leistungsmessung des Speichers (optional)",
+          "sonde": "Temperaturfühler des Speichers (optional)",
+          "compteur_eau": "Warmwasserzähler (optional)"
         }
       }
     },
@@ -531,6 +552,20 @@
         "journee": "Ja, an den meisten Tagen tagsüber",
         "soir": "Nein, nur abends und am Wochenende",
         "variable": "Unterschiedlich"
+      }
+    },
+    "technologie_ballon": {
+      "options": {
+        "resistif": "Elektrisch (Heizstab)",
+        "thermodynamique": "Wärmepumpenspeicher",
+        "inconnu": "Weiß ich nicht"
+      }
+    },
+    "commande_ballon": {
+      "options": {
+        "heures_creuses": "Nachtstrom-Schütz (heizt nachts)",
+        "permanent": "Dauerhaft versorgt",
+        "inconnu": "Weiß ich nicht"
       }
     }
   },
