@@ -149,13 +149,21 @@ class SuiviMesure:
         finally:
             self._pince_en_cours = False
         self.pince_erreur = None
-        if statut.get("is_online") is False or statut.get("grid_power") is None:
+        if statut.get("is_online") is False:
             return
+        valeur = statut.get("grid_power")
+        if valeur is None:
+            # Le cloud omet les valeurs nulles (constat du 29/11/2026 : grid_power et grid_current
+            # absents quand la batterie absorbe tout le surplus). Absente dans une réponse qui porte
+            # bien les autres puissances, elle vaut 0.
+            if statut.get("load_power") is None and statut.get("solar_power") is None:
+                return
+            valeur = 0
         try:
             heure = float(statut.get("timestamp") or 0)
         except (TypeError, ValueError):
             return
-        self._pince = mesure.Lecture("uhome_pince", statut.get("grid_power"), "W", heure, mesure.CLOUD_MESURE)
+        self._pince = mesure.Lecture("uhome_pince", valeur, "W", heure, mesure.CLOUD_MESURE)
         estimee = self._lecture_uhome()
         if estimee is not None:
             a, b = mesure.en_watts(self._pince.valeur, "W"), mesure.en_watts(estimee.valeur, "W")

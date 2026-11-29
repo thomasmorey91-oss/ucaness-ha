@@ -85,8 +85,11 @@ class FakeClient:
 
     async def get_status_v1(self, device_id):
         import time as _t
-        return {"work_state": 2, "is_online": True, "timestamp": int(_t.time()), "grid_power": self.pince_w,
-                "device_id": device_id}
+        statut = {"work_state": 2, "is_online": True, "timestamp": int(_t.time()), "load_power": 1500,
+                  "solar_power": 1800, "device_id": device_id}
+        if self.pince_w is not None:
+            statut["grid_power"] = self.pince_w
+        return statut
 
     async def get_config_v1(self, code):
         # Comme le vrai cloud : les valeurs nulles sont omises.
@@ -1334,5 +1337,18 @@ async def test_pince_uhome_suffit_aux_charges_lentes_seulement(hass, fake_client
         assert charges["switch.cet"]["en_marche_simule"] is True
         assert charges["switch.ce"]["en_marche_simule"] is False and charges["switch.ce"]["contrainte"] == "mesure"
         assert hass.states.get("switch.cet").state == "off"           # simulation : rien n'est commandé
+    finally:
+        FakeClient.pince_w = 420
+
+
+
+async def test_pince_uhome_valeur_omise_vaut_zero(hass, fake_client):
+    """Le cloud omet grid_power quand il vaut 0 : la pince reste lue (0 W), pas ignorée."""
+    FakeClient.pince_w = None
+    try:
+        await _entry_with_options(hass, app_key="k", app_secret="s")
+        await hass.async_block_till_done()
+        reseau = hass.states.get("sensor.ucaness_reseau_mesure")
+        assert reseau.attributes["source"] == "cloud_mesure" and float(reseau.state) == 0
     finally:
         FakeClient.pince_w = 420
