@@ -152,7 +152,8 @@
         "data": {
           "km_jour": "Chilometri al giorno (media)",
           "presence": "L'auto è a casa durante il giorno?",
-          "depart": "Ora di partenza abituale"
+          "depart": "Ora di partenza abituale",
+          "priorite": "Priorità rispetto agli altri carichi (1 = la più alta)"
         }
       },
       "routage_usage": {

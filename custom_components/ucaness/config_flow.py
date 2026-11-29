@@ -306,6 +306,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
             p.km_jour = user_input.get("km_jour") or None
             p.presence = user_input.get("presence") or None
             p.depart = str(user_input["depart"])[:5] if user_input.get("depart") else None
+            p.priorite = int(user_input.get("priorite") or p.priorite)
             return await self._enregistrer_recharge(usage_fait=True)
         schema = vol.Schema({
             vol.Optional("km_jour", description={"suggested_value": p.km_jour}): NumberSelector(NumberSelectorConfig(
@@ -313,6 +314,8 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
             vol.Optional("presence", description={"suggested_value": p.presence}): SelectSelector(SelectSelectorConfig(
                 options=["journee", "soir", "variable"], translation_key="presence_vehicule", mode=SelectSelectorMode.LIST)),
             vol.Optional("depart", description={"suggested_value": f"{p.depart}:00" if p.depart else None}): TimeSelector(),
+            vol.Required("priorite", default=p.priorite): NumberSelector(NumberSelectorConfig(
+                min=1, max=9, step=1, mode=NumberSelectorMode.BOX)),
         })
         return self.async_show_form(step_id="recharge_usage", data_schema=schema)
 

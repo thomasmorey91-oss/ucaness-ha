@@ -152,7 +152,8 @@
         "data": {
           "km_jour": "每天行驶公里数（平均）",
           "presence": "白天车辆在家吗？",
-          "depart": "通常出发时间"
+          "depart": "通常出发时间",
+          "priorite": "相对其他负载的优先级（1 = 最高）"
         }
       },
       "routage_usage": {

@@ -152,7 +152,8 @@
         "data": {
           "km_jour": "Quilómetros por dia (média)",
           "presence": "O carro está em casa durante o dia?",
-          "depart": "Hora de partida habitual"
+          "depart": "Hora de partida habitual",
+          "priorite": "Prioridade face às outras cargas (1 = a mais alta)"
         }
       },
       "routage_usage": {

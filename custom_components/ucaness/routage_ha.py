@@ -85,6 +85,7 @@ class RoutageSimule:
         self._variation_depuis: float | None = None
         self._ecouteurs: list[Callable[[], None]] = []
         self.profils_eau: dict[str, eau_chaude.Profil] = {}
+        self.mesures: dict[str, float | None] = {}
 
     # ------------------------------------------------------------------ cycle de vie
     async def charger(self) -> None:
@@ -145,8 +146,9 @@ class RoutageSimule:
         maintenant = time.time()
         local = dt_util.now()
         self._lire_charges(local)
+        reseau_w = self.reseau_simule(m.reseau_w)
         self.decisions = routage.decider(
-            self.charges, self.etats, m.reseau_w, m.pilotable, maintenant, local,
+            self.charges, self.etats, reseau_w, m.pilotable, maintenant, local,
             hysteresis_w=self.seuils["variation_surplus_w"], appliquer=True,   # état SIMULÉ
             pilotable_lent=m.pilotable_lent,
         )
@@ -157,12 +159,38 @@ class RoutageSimule:
                     maintenant, self.entry.data[CONF_DEVICE_CODE], d.charge, journal.SIMULATION, d.motif,
                     {"etat": "on" if d.allumer else "off"},
                     details={"contrainte": d.contrainte, "declencheur": declencheur,
-                             "reseau_w": None if m.reseau_w is None else round(m.reseau_w)},
+                             "reseau_w": None if m.reseau_w is None else round(m.reseau_w),
+                             "reseau_simule_w": None if reseau_w is None else round(reseau_w)},
                 ))
         if any(d.changement for d in self.decisions):
             self._store.async_delay_save(self._donnees, 60)
         for rappel in list(self._ecouteurs):
             rappel()
+
+    def puissance_simulee(self, priorite_max: int | None = None) -> float:
+        """Puissance nominale des charges simulées en marche, de priorité ≤ priorite_max."""
+        return sum(c.puissance_w for c in self.charges
+                   if (e := self.etats.get(c.id)) is not None and e.allumee
+                   and (priorite_max is None or c.priorite <= priorite_max))
+
+    def reseau_de_base(self, reseau_w: float | None) -> float | None:
+        """Mesure du site sans la consommation réelle des charges déclarées (quand elle est mesurée)."""
+        if reseau_w is None:
+            return None
+        return reseau_w - sum(v for v in self.mesures.values() if v)
+
+    def reseau_simule(self, reseau_w: float | None) -> float | None:
+        """Mesure corrigée pour la simulation : rien n'étant commandé, la maison sans les charges déclarées,
+        plus les charges simulées en marche, plus la recharge simulée d'un véhicule prioritaire."""
+        base = self.reseau_de_base(reseau_w)
+        if base is None:
+            return None
+        ajout = self.puissance_simulee()
+        recharge = getattr(self.entry.runtime_data, "recharge_sim", None)
+        if recharge is not None and recharge.decision is not None and self.charges \
+                and recharge.profil.priorite < min(c.priorite for c in self.charges):
+            ajout += recharge.decision.puissance_w
+        return base + ajout
 
     def _brut(self, charge_id: str) -> dict[str, Any]:
         return next((c for c in (self.entry.options.get(CONF_ROUTAGE) or {}).get("charges") or []
@@ -173,7 +201,10 @@ class RoutageSimule:
         for c in self.charges:
             etat = self.etats.setdefault(c.id, routage.EtatCharge(depuis=time.time() - c.marche_min_s))
             brut = self._brut(c.id)
-            etat.puissance_mesuree_w = _nombre(self.hass, brut.get("mesure"))
+            # Simulation : la charge n'est pas commandée, sa mesure réelle ne reflète pas l'état simulé.
+            # Elle sert à retirer sa consommation réelle de la mesure du site (reseau_de_base), pas à décider.
+            self.mesures[c.id] = _nombre(self.hass, brut.get("mesure"))
+            etat.puissance_mesuree_w = None
             etat.besoin_complement = None
             plan = self.plan_eau_chaude(c.id, local.hour)
             prof = self.profils_eau.get(c.id)
@@ -259,7 +290,7 @@ class RoutageSimule:
                     "jours_de_simulation": round((maintenant - self.simulation_depuis.get(c.id, maintenant)) / 86400, 1),
                     "simulation_suffisante": maintenant - self.simulation_depuis.get(c.id, maintenant) >= JOURS_SIMULATION * 86400,
                     "bascules_derniere_heure": self.etats.get(c.id, routage.EtatCharge()).bascules_derniere_heure(maintenant),
-                    "puissance_mesuree_w": self.etats.get(c.id, routage.EtatCharge()).puissance_mesuree_w,
+                    "puissance_mesuree_w": self.mesures.get(c.id),
                     "chauffe_cumulee_h": round(self.etats.get(c.id, routage.EtatCharge()).marche_cumul_s / 3600, 2),
                     "complement": list(c.complement) if c.complement else None,
                     "eau_chaude": self.profils_eau[c.id].vers_dict() if c.id in self.profils_eau else None,

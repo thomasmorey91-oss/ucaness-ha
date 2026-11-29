@@ -1612,3 +1612,42 @@ async def test_reperage_recharge_exclut_les_entites_d_ucan(hass, fake_client):
         e = registre.async_get_or_create(dom, DOMAIN, uid, device_id=appareil.id, suggested_object_id=f"uhome_{uid}")
         hass.states.async_set(e.entity_id, "0", attrs)
     assert recharge_ha.reperer(hass) == []
+
+
+async def test_arbitrage_chauffe_eau_puis_vehicule_en_simulation(hass, fake_client):
+    """3 000 W de surplus : le chauffe-eau (priorité 1, 2 000 W) se sert d'abord, le véhicule
+    (priorité 2) n'a plus que 1 000 W, sous ses 6 A ; sans le chauffe-eau, il aurait eu 13 A."""
+    hass.states.async_set("switch.chauffe_eau", "off")
+    hass.states.async_set("number.borne_courant", "16", {"unit_of_measurement": "A", "min": 6, "max": 32})
+    hass.states.async_set("sensor.em", "-3000", {"device_class": "power", "unit_of_measurement": "W"})
+    entry = await _entry_with_options(
+        hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1}, routage=CE_OPTIONS,
+        recharge={"type": "borne", "intensite": "number.borne_courant", "phases": 1, "intensite_max_a": 32, "priorite": 2})
+    from custom_components.ucaness import recommandation as _r
+    entry.runtime_data.fonctions.recommandation = _r.Recommandation(_r.SURPLUS_SEUL, "t", "r")
+    rt, sim = entry.runtime_data.routage, entry.runtime_data.recharge_sim
+    rt.decider("essai")
+    sim.decider("essai")
+    assert rt.etats["switch.chauffe_eau"].allumee
+    assert not sim.decision.en_charge and "1000" in sim.decision.motif
+    # La simulation ne gonfle plus le surplus : le chauffe-eau simulé compte dans la mesure du site.
+    rt.decider("essai")
+    assert rt.etats["switch.chauffe_eau"].allumee and rt.reseau_simule(-3000) == -1000
+
+
+async def test_arbitrage_vehicule_prioritaire(hass, fake_client):
+    hass.states.async_set("switch.chauffe_eau", "off")
+    hass.states.async_set("number.borne_courant", "16", {"unit_of_measurement": "A", "min": 6, "max": 32})
+    hass.states.async_set("sensor.em", "-3000", {"device_class": "power", "unit_of_measurement": "W"})
+    ce = {"charges": [{**CE_OPTIONS["charges"][0], "priorite": 2}]}
+    entry = await _entry_with_options(
+        hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1}, routage=ce,
+        recharge={"type": "borne", "intensite": "number.borne_courant", "phases": 1, "intensite_max_a": 32, "priorite": 1})
+    from custom_components.ucaness import recommandation as _r
+    entry.runtime_data.fonctions.recommandation = _r.Recommandation(_r.SURPLUS_SEUL, "t", "r")
+    rt, sim = entry.runtime_data.routage, entry.runtime_data.recharge_sim
+    for c in rt.charges:
+        rt.etats.pop(c.id, None)
+    sim.decider("essai")                       # le véhicule prend 13 A (2 990 W)
+    rt.decider("essai")                        # il ne reste que 10 W : chauffe-eau à l'arrêt
+    assert sim.decision.intensite_a == 13 and not rt.etats["switch.chauffe_eau"].allumee

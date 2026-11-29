@@ -115,7 +115,12 @@ class RechargeSimulee:
         maintenant, local = time.time(), dt_util.now()
         vehicule = self._vehicule(local)
         self.vehicule_branche = vehicule.branche
-        d = recharge_sim.decider(self.profil, self.strategie, self.etat, vehicule, m.reseau_w,
+        reseau_w = m.reseau_w
+        routage = getattr(self.entry.runtime_data, "routage", None)
+        if reseau_w is not None and routage is not None:
+            # Arbitrage : les charges du routage au moins aussi prioritaires que le véhicule se servent d'abord.
+            reseau_w = routage.reseau_de_base(reseau_w) + routage.puissance_simulee(priorite_max=self.profil.priorite)
+        d = recharge_sim.decider(self.profil, self.strategie, self.etat, vehicule, reseau_w,
                                  m.pilotable, m.pilotable_lent, maintenant, local, self._heures_creuses())
         self.decision = d
         if d.changement:
@@ -123,7 +128,8 @@ class RechargeSimulee:
                 maintenant, self.entry.data[CONF_DEVICE_CODE], EQUIPEMENT, journal.SIMULATION, d.motif,
                 {"puissance_w": round(d.puissance_w), "intensite_a": d.intensite_a},
                 details={"contrainte": d.contrainte, "strategie": self.strategie, "declencheur": declencheur,
-                         "reseau_w": None if m.reseau_w is None else round(m.reseau_w)},
+                         "reseau_w": None if m.reseau_w is None else round(m.reseau_w),
+                         "reseau_simule_w": None if reseau_w is None else round(reseau_w)},
             ))
             self._store.async_delay_save(self._donnees, 60)
         for rappel in list(self._ecouteurs):
@@ -141,6 +147,7 @@ class RechargeSimulee:
             "strategie": self.strategie,
             "equipement": self.profil.type,
             "modulable": self.profil.modulable,
+            "priorite": self.profil.priorite,
             "branche": self.vehicule_branche,
             "source_branche": "entite" if self.profil.branche else "puissance",
             "en_charge_simule": bool(d and d.en_charge),

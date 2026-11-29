@@ -2,6 +2,14 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `lot-3-arbitrage`)
+
+### Intégration 0.15.0 : arbitrage chauffe-eau, véhicule et autres charges (lot 3, simulation)
+- Priorité du véhicule face aux charges du routage (questionnaire de recharge, étape « Habitudes » ; 2 par défaut, le chauffe-eau étant à 1).
+- Les charges au moins aussi prioritaires que le véhicule se servent d'abord dans le surplus ; un véhicule plus prioritaire que toutes les charges passe avant elles.
+- Correction de la simulation du routage : rien n'étant commandé, la mesure du site est corrigée « comme si » les charges simulées tournaient (maison sans la consommation réelle mesurée des charges déclarées, plus leur puissance simulée). Avant, le surplus simulé n'était pas diminué par les charges simulées en marche. La mesure de puissance d'une charge ne sert plus à détecter le thermostat en simulation (elle ne reflète pas l'état simulé).
+- Journal : `reseau_simule_w` à côté de `reseau_w`.
+
 ## 29/11/2026 (branche `recharge-exclure-ucan`)
 
 ### Intégration 0.14.2
