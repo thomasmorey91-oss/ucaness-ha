@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.19.0';
+const UC_VERSION = '0.20.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -558,7 +558,35 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_circuits": "Circuits secourus à définir avec l'installateur : l'autonomie réelle dépend de ce qui y est raccordé",
   "t_b_section_titre": "**{titre}** :",
   "t_prov_detail_grid_power": "Calculé : maison + batterie − solaire. L'installation n'a pas de mesure au point de raccordement.",
-  "t_prov_detail_portail": "Estimation du portail UCanPower, mise à jour toutes les 5 minutes : pas de mesure récente au point de raccordement."
+  "t_prov_detail_portail": "Estimation du portail UCanPower, mise à jour toutes les 5 minutes : pas de mesure récente au point de raccordement.",
+  "carte_bilan_periode_nom": "UCANESS bilan par période",
+  "carte_bilan_periode_desc": "Bilan d'énergie du jour, de la semaine, du mois ou d'une période choisie : autoproduction, autoconsommation, solaire, achat, revente, batterie.",
+  "bp_titre": "Période du bilan",
+  "bp_jour": "Jour",
+  "bp_semaine": "Semaine",
+  "bp_mois": "Mois",
+  "bp_periode": "Période",
+  "bp_du": "Du",
+  "bp_au": "au",
+  "bp_precedent": "Période précédente",
+  "bp_suivant": "Période suivante",
+  "bp_sans_entite": "Compteurs d'énergie de l'UHome introuvables.",
+  "bp_erreur": "Bilan indisponible : {message}",
+  "bp_chargement": "Calcul du bilan…",
+  "bp_graphique": "Solaire et achat au réseau, pas par pas",
+  "bp_autoproduction": "Autoproduction",
+  "bp_autoproduction_aide": "part de la maison couverte sans acheter au réseau",
+  "bp_autoconsommation": "Autoconsommation",
+  "bp_autoconsommation_aide": "part du solaire utilisée sur place",
+  "bp_solaire": "Solaire",
+  "bp_maison": "Maison",
+  "bp_achat": "Achat au réseau",
+  "bp_revente": "Revente",
+  "bp_charge": "Batterie chargée",
+  "bp_dont_reseau": "dont réseau {kwh}",
+  "bp_decharge": "Batterie déchargée",
+  "bp_boucle": "Bilan bouclé à {pct} % près (pertes de conversion).",
+  "bp_boucle_ecart": "Écart de bilan de {pct} % : compteurs incomplets sur la période ?"
  },
  "en": {
   "meteo": "Weather: {etat}",
@@ -1043,7 +1071,35 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_circuits": "Backed-up circuits to be defined with the installer: actual autonomy depends on what is connected",
   "t_b_section_titre": "**{titre}**:",
   "t_prov_detail_grid_power": "Calculated: home + battery − solar. The installation has no measurement at the grid connection.",
-  "t_prov_detail_portail": "UCanPower portal estimate, updated every 5 minutes: no recent measurement at the grid connection."
+  "t_prov_detail_portail": "UCanPower portal estimate, updated every 5 minutes: no recent measurement at the grid connection.",
+  "carte_bilan_periode_nom": "UCANESS period summary",
+  "carte_bilan_periode_desc": "Energy summary for the day, week, month or a chosen period: self-sufficiency, self-consumption, solar, purchase, feed-in, battery.",
+  "bp_titre": "Summary period",
+  "bp_jour": "Day",
+  "bp_semaine": "Week",
+  "bp_mois": "Month",
+  "bp_periode": "Period",
+  "bp_du": "From",
+  "bp_au": "to",
+  "bp_precedent": "Previous period",
+  "bp_suivant": "Next period",
+  "bp_sans_entite": "UHome energy counters not found.",
+  "bp_erreur": "Summary unavailable: {message}",
+  "bp_chargement": "Computing the summary…",
+  "bp_graphique": "Solar and grid purchase, step by step",
+  "bp_autoproduction": "Self-sufficiency",
+  "bp_autoproduction_aide": "share of the home covered without buying from the grid",
+  "bp_autoconsommation": "Self-consumption",
+  "bp_autoconsommation_aide": "share of solar used on site",
+  "bp_solaire": "Solar",
+  "bp_maison": "Home",
+  "bp_achat": "Grid purchase",
+  "bp_revente": "Feed-in",
+  "bp_charge": "Battery charged",
+  "bp_dont_reseau": "of which grid {kwh}",
+  "bp_decharge": "Battery discharged",
+  "bp_boucle": "Summary balanced within {pct}% (conversion losses).",
+  "bp_boucle_ecart": "Summary gap of {pct}%: incomplete counters over the period?"
  },
  "zh-Hans": {
   "meteo": "天气：{etat}",
@@ -1528,7 +1584,35 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_circuits": "备用回路需与安装商确定：实际续航取决于所接负载",
   "t_b_section_titre": "**{titre}**：",
   "t_prov_detail_grid_power": "计算值：家庭 + 电池 − 太阳能。本系统在并网点没有测量。",
-  "t_prov_detail_portail": "UCanPower 平台估算值，每 5 分钟更新：并网点没有最新测量。"
+  "t_prov_detail_portail": "UCanPower 平台估算值，每 5 分钟更新：并网点没有最新测量。",
+  "carte_bilan_periode_nom": "UCANESS 分时段能量总结",
+  "carte_bilan_periode_desc": "当天、本周、本月或自选时段的能量总结：自给率、自用率、太阳能、购电、上网、电池。",
+  "bp_titre": "总结时段",
+  "bp_jour": "日",
+  "bp_semaine": "周",
+  "bp_mois": "月",
+  "bp_periode": "时段",
+  "bp_du": "从",
+  "bp_au": "到",
+  "bp_precedent": "上一时段",
+  "bp_suivant": "下一时段",
+  "bp_sans_entite": "未找到 UHome 电能计数器。",
+  "bp_erreur": "无法生成总结：{message}",
+  "bp_chargement": "正在计算总结…",
+  "bp_graphique": "太阳能与电网购电，逐时段",
+  "bp_autoproduction": "自给率",
+  "bp_autoproduction_aide": "无需从电网购电即可覆盖的家庭用电比例",
+  "bp_autoconsommation": "自用率",
+  "bp_autoconsommation_aide": "太阳能在本地使用的比例",
+  "bp_solaire": "太阳能",
+  "bp_maison": "家庭",
+  "bp_achat": "电网购电",
+  "bp_revente": "上网",
+  "bp_charge": "电池充电",
+  "bp_dont_reseau": "其中电网 {kwh}",
+  "bp_decharge": "电池放电",
+  "bp_boucle": "能量平衡误差 {pct}% 以内（转换损耗）。",
+  "bp_boucle_ecart": "能量平衡偏差 {pct}%：该时段计数器数据不完整？"
  },
  "de": {
   "meteo": "Wetter: {etat}",
@@ -2013,7 +2097,35 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_circuits": "Notstromkreise mit dem Installateur festzulegen: die tatsächliche Autonomie hängt davon ab, was angeschlossen ist",
   "t_b_section_titre": "**{titre}**:",
   "t_prov_detail_grid_power": "Berechnet: Haus + Batterie − Solar. Die Anlage hat keine Messung am Netzanschluss.",
-  "t_prov_detail_portail": "Schätzung des UCanPower-Portals, alle 5 Minuten aktualisiert: keine aktuelle Messung am Netzanschluss."
+  "t_prov_detail_portail": "Schätzung des UCanPower-Portals, alle 5 Minuten aktualisiert: keine aktuelle Messung am Netzanschluss.",
+  "carte_bilan_periode_nom": "UCANESS Bilanz nach Zeitraum",
+  "carte_bilan_periode_desc": "Energiebilanz für Tag, Woche, Monat oder einen gewählten Zeitraum: Autarkie, Eigenverbrauch, Solar, Bezug, Einspeisung, Batterie.",
+  "bp_titre": "Bilanzzeitraum",
+  "bp_jour": "Tag",
+  "bp_semaine": "Woche",
+  "bp_mois": "Monat",
+  "bp_periode": "Zeitraum",
+  "bp_du": "Vom",
+  "bp_au": "bis",
+  "bp_precedent": "Vorheriger Zeitraum",
+  "bp_suivant": "Nächster Zeitraum",
+  "bp_sans_entite": "Energiezähler des UHome nicht gefunden.",
+  "bp_erreur": "Bilanz nicht verfügbar: {message}",
+  "bp_chargement": "Bilanz wird berechnet…",
+  "bp_graphique": "Solar und Netzbezug, Schritt für Schritt",
+  "bp_autoproduction": "Autarkie",
+  "bp_autoproduction_aide": "Anteil des Hauses ohne Netzbezug gedeckt",
+  "bp_autoconsommation": "Eigenverbrauch",
+  "bp_autoconsommation_aide": "Anteil des Solarstroms vor Ort genutzt",
+  "bp_solaire": "Solar",
+  "bp_maison": "Haus",
+  "bp_achat": "Netzbezug",
+  "bp_revente": "Einspeisung",
+  "bp_charge": "Batterie geladen",
+  "bp_dont_reseau": "davon Netz {kwh}",
+  "bp_decharge": "Batterie entladen",
+  "bp_boucle": "Bilanz auf {pct} % genau ausgeglichen (Umwandlungsverluste).",
+  "bp_boucle_ecart": "Bilanzabweichung von {pct} %: Zähler im Zeitraum unvollständig?"
  },
  "it": {
   "meteo": "Meteo: {etat}",
@@ -2498,7 +2610,35 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_circuits": "Circuiti di emergenza da definire con l'installatore: l'autonomia reale dipende da ciò che vi è collegato",
   "t_b_section_titre": "**{titre}**:",
   "t_prov_detail_grid_power": "Calcolato: casa + batteria − solare. L'impianto non ha una misura al punto di connessione.",
-  "t_prov_detail_portail": "Stima del portale UCanPower, aggiornata ogni 5 minuti: nessuna misura recente al punto di connessione."
+  "t_prov_detail_portail": "Stima del portale UCanPower, aggiornata ogni 5 minuti: nessuna misura recente al punto di connessione.",
+  "carte_bilan_periode_nom": "UCANESS bilancio per periodo",
+  "carte_bilan_periode_desc": "Bilancio energetico del giorno, della settimana, del mese o di un periodo scelto: autosufficienza, autoconsumo, solare, acquisto, cessione, batteria.",
+  "bp_titre": "Periodo del bilancio",
+  "bp_jour": "Giorno",
+  "bp_semaine": "Settimana",
+  "bp_mois": "Mese",
+  "bp_periode": "Periodo",
+  "bp_du": "Dal",
+  "bp_au": "al",
+  "bp_precedent": "Periodo precedente",
+  "bp_suivant": "Periodo successivo",
+  "bp_sans_entite": "Contatori di energia dell'UHome non trovati.",
+  "bp_erreur": "Bilancio non disponibile: {message}",
+  "bp_chargement": "Calcolo del bilancio…",
+  "bp_graphique": "Solare e acquisto dalla rete, passo per passo",
+  "bp_autoproduction": "Autosufficienza",
+  "bp_autoproduction_aide": "quota della casa coperta senza acquistare dalla rete",
+  "bp_autoconsommation": "Autoconsumo",
+  "bp_autoconsommation_aide": "quota del solare usata in casa",
+  "bp_solaire": "Solare",
+  "bp_maison": "Casa",
+  "bp_achat": "Acquisto dalla rete",
+  "bp_revente": "Cessione",
+  "bp_charge": "Batteria caricata",
+  "bp_dont_reseau": "di cui rete {kwh}",
+  "bp_decharge": "Batteria scaricata",
+  "bp_boucle": "Bilancio chiuso entro il {pct} % (perdite di conversione).",
+  "bp_boucle_ecart": "Scarto di bilancio del {pct} %: contatori incompleti nel periodo?"
  },
  "es": {
   "meteo": "Tiempo: {etat}",
@@ -2983,7 +3123,35 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_circuits": "Circuitos de respaldo a definir con el instalador: la autonomía real depende de lo que esté conectado",
   "t_b_section_titre": "**{titre}**:",
   "t_prov_detail_grid_power": "Calculado: casa + batería − solar. La instalación no tiene medición en el punto de conexión.",
-  "t_prov_detail_portail": "Estimación del portal UCanPower, actualizada cada 5 minutos: sin medición reciente en el punto de conexión."
+  "t_prov_detail_portail": "Estimación del portal UCanPower, actualizada cada 5 minutos: sin medición reciente en el punto de conexión.",
+  "carte_bilan_periode_nom": "UCANESS balance por periodo",
+  "carte_bilan_periode_desc": "Balance de energía del día, la semana, el mes o un periodo elegido: autosuficiencia, autoconsumo, solar, compra, venta, batería.",
+  "bp_titre": "Periodo del balance",
+  "bp_jour": "Día",
+  "bp_semaine": "Semana",
+  "bp_mois": "Mes",
+  "bp_periode": "Periodo",
+  "bp_du": "Del",
+  "bp_au": "al",
+  "bp_precedent": "Periodo anterior",
+  "bp_suivant": "Periodo siguiente",
+  "bp_sans_entite": "No se encuentran los contadores de energía del UHome.",
+  "bp_erreur": "Balance no disponible: {message}",
+  "bp_chargement": "Calculando el balance…",
+  "bp_graphique": "Solar y compra a la red, paso a paso",
+  "bp_autoproduction": "Autosuficiencia",
+  "bp_autoproduction_aide": "parte de la casa cubierta sin comprar a la red",
+  "bp_autoconsommation": "Autoconsumo",
+  "bp_autoconsommation_aide": "parte del solar usada en casa",
+  "bp_solaire": "Solar",
+  "bp_maison": "Casa",
+  "bp_achat": "Compra a la red",
+  "bp_revente": "Venta",
+  "bp_charge": "Batería cargada",
+  "bp_dont_reseau": "de ello red {kwh}",
+  "bp_decharge": "Batería descargada",
+  "bp_boucle": "Balance cuadrado al {pct} % (pérdidas de conversión).",
+  "bp_boucle_ecart": "Desfase del balance del {pct} %: ¿contadores incompletos en el periodo?"
  },
  "pt": {
   "meteo": "Meteorologia: {etat}",
@@ -3468,7 +3636,35 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_s_hyp_circuits": "Circuitos de emergência a definir com o instalador: a autonomia real depende do que estiver ligado",
   "t_b_section_titre": "**{titre}**:",
   "t_prov_detail_grid_power": "Calculado: casa + bateria − solar. A instalação não tem medição no ponto de ligação.",
-  "t_prov_detail_portail": "Estimativa do portal UCanPower, atualizada a cada 5 minutos: sem medição recente no ponto de ligação."
+  "t_prov_detail_portail": "Estimativa do portal UCanPower, atualizada a cada 5 minutos: sem medição recente no ponto de ligação.",
+  "carte_bilan_periode_nom": "UCANESS balanço por período",
+  "carte_bilan_periode_desc": "Balanço de energia do dia, da semana, do mês ou de um período escolhido: autossuficiência, autoconsumo, solar, compra, venda, bateria.",
+  "bp_titre": "Período do balanço",
+  "bp_jour": "Dia",
+  "bp_semaine": "Semana",
+  "bp_mois": "Mês",
+  "bp_periode": "Período",
+  "bp_du": "De",
+  "bp_au": "a",
+  "bp_precedent": "Período anterior",
+  "bp_suivant": "Período seguinte",
+  "bp_sans_entite": "Contadores de energia do UHome não encontrados.",
+  "bp_erreur": "Balanço indisponível: {message}",
+  "bp_chargement": "A calcular o balanço…",
+  "bp_graphique": "Solar e compra à rede, passo a passo",
+  "bp_autoproduction": "Autossuficiência",
+  "bp_autoproduction_aide": "parte da casa coberta sem comprar à rede",
+  "bp_autoconsommation": "Autoconsumo",
+  "bp_autoconsommation_aide": "parte do solar usada no local",
+  "bp_solaire": "Solar",
+  "bp_maison": "Casa",
+  "bp_achat": "Compra à rede",
+  "bp_revente": "Venda",
+  "bp_charge": "Bateria carregada",
+  "bp_dont_reseau": "dos quais rede {kwh}",
+  "bp_decharge": "Bateria descarregada",
+  "bp_boucle": "Balanço fechado a {pct} % (perdas de conversão).",
+  "bp_boucle_ecart": "Diferença de balanço de {pct} %: contadores incompletos no período?"
  }
 }/* I18N-FIN */;
 let UC_LANG_VUE = null;   // dernière langue vue, pour les appels sans hass (configuration, sélecteur de cartes)
@@ -8279,6 +8475,225 @@ function ucActiver(hass, fonction) {
   return el;
 }
 
+/* custom:ucaness-bilan-periode-card (lot 4) : bilan d'énergie du jour, de la semaine, du mois ou d'une période
+ * choisie, depuis les statistiques longues de Home Assistant (compteurs totaux de l'UHome, variation par heure ou
+ * par jour). Solaire, maison, achat, revente, batterie chargée (dont part venue du réseau) et déchargée séparés ;
+ * autoproduction = 1 − achat / maison ; autoconsommation = 1 − revente / solaire ; contrôle du bilan
+ * (solaire + achat + décharge = maison + revente + charge, aux pertes près).
+ *   Entités trouvées seules sur l'intégration ucaness ; sinon solaire, achat, revente, maison, charge, decharge. */
+const UC_BILAN_CLES = {
+  solaire: 'energy_solar_total', achat: 'energy_grid_import_total', revente: 'energy_grid_export_total',
+  maison: 'energy_load_total', charge: 'energy_battery_charge_total', decharge: 'energy_battery_discharge_total',
+};
+const UC_BILAN_PERIODES = ['jour', 'semaine', 'mois', 'periode'];
+const UC_BILAN_LIBELLES = { jour: 'bp_jour', semaine: 'bp_semaine', mois: 'bp_mois', periode: 'bp_periode' };
+
+function ucBilanEntites(hass, c) {
+  const out = {};
+  const reg = Object.values((hass && hass.entities) || {});
+  for (const [role, cle] of Object.entries(UC_BILAN_CLES)) {
+    out[role] = c[role] || (reg.find((e) => e.platform === 'ucaness' && e.translation_key === cle) || {}).entity_id || null;
+  }
+  return out;
+}
+
+/* Bornes [début, fin[ de la période qui contient `ref` (décalée de `pas` périodes), en heure locale. */
+function ucBilanBornes(type, ref, pas, debutPerso, finPerso) {
+  const d = new Date(ref);
+  d.setHours(0, 0, 0, 0);
+  if (type === 'periode') {
+    const a = new Date(debutPerso); a.setHours(0, 0, 0, 0);
+    const b = new Date(finPerso); b.setHours(0, 0, 0, 0); b.setDate(b.getDate() + 1);
+    return [a, b];
+  }
+  if (type === 'jour') {
+    d.setDate(d.getDate() + pas);
+    const f = new Date(d); f.setDate(f.getDate() + 1);
+    return [d, f];
+  }
+  if (type === 'semaine') {
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * pas);
+    const f = new Date(d); f.setDate(f.getDate() + 7);
+    return [d, f];
+  }
+  d.setDate(1);
+  d.setMonth(d.getMonth() + pas);
+  const f = new Date(d); f.setMonth(f.getMonth() + 1);
+  return [d, f];
+}
+
+/* Bilan à partir des variations horaires (ou journalières) : { role: [{start, change}] }. Pur, testé à part. */
+function ucBilanCalcul(series) {
+  const somme = (role) => (series[role] || []).reduce((t, p) => t + (Number(p.change) || 0), 0);
+  const b = { solaire: somme('solaire'), achat: somme('achat'), revente: somme('revente'), maison: somme('maison'),
+    charge: somme('charge'), decharge: somme('decharge') };
+  // Part de la charge venue du réseau, pas par pas : ce que le solaire non revendu ne couvre pas, au plus l'achat
+  // du pas. Exacte sans soleil (charge de nuit) ; borne basse sinon (marquée estimée).
+  const parPas = {};
+  for (const [role, pts] of Object.entries(series)) {
+    for (const p of pts || []) {
+      const k = String(p.start);
+      parPas[k] = parPas[k] || {};
+      parPas[k][role] = (parPas[k][role] || 0) + (Number(p.change) || 0);
+    }
+  }
+  b.chargeReseau = Object.values(parPas).reduce((t, x) =>
+    t + Math.min(x.achat || 0, Math.max(0, (x.charge || 0) - Math.max(0, (x.solaire || 0) - (x.revente || 0)))), 0);
+  b.autoproduction = b.maison > 0 ? Math.max(0, Math.min(1, 1 - b.achat / b.maison)) : null;
+  b.autoconsommation = b.solaire > 0 ? Math.max(0, Math.min(1, 1 - b.revente / b.solaire)) : null;
+  const entrees = b.solaire + b.achat + b.decharge;
+  const sorties = b.maison + b.revente + b.charge;
+  b.ecart = entrees > 0 ? (entrees - sorties) / entrees : null;     // pertes de conversion et arrondis
+  b.pas = Object.keys(parPas).sort().map((k) => ({ start: k, solaire: parPas[k].solaire || 0, achat: parPas[k].achat || 0 }));
+  return b;
+}
+
+class UcanessBilanPeriodeCard extends HTMLElement {
+  setConfig(config) {
+    this._config = Object.assign({ periode: 'jour' }, config || {});
+    this._type = UC_BILAN_PERIODES.includes(this._config.periode) ? this._config.periode : 'jour';
+    this._pas = 0;
+    const auj = new Date();
+    const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    const il7 = new Date(auj); il7.setDate(il7.getDate() - 6);
+    this._perso = [iso(il7), iso(auj)];
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    this._bilan = null;
+    this._charger();
+  }
+
+  set hass(hass) {
+    const premier = !this._hass;
+    this._hass = hass;
+    if (premier) this._charger();
+  }
+
+  getCardSize() { return 6; }
+
+  getGridOptions() { return { columns: 12, rows: 'auto' }; }
+
+  async _charger() {
+    const h = this._hass;
+    if (!h || !h.callWS || !this._config) { this._render(); return; }
+    const ent = ucBilanEntites(h, this._config);
+    const [debut, fin] = ucBilanBornes(this._type, new Date(), this._pas, this._perso[0], this._perso[1]);
+    this._bornes = [debut, fin];
+    const ids = Object.values(ent).filter(Boolean);
+    if (!ids.length) { this._bilan = null; this._erreur = ucT(h, 'bp_sans_entite'); this._render(); return; }
+    const jours = (fin - debut) / 86400000;
+    const jeton = (this._jeton = (this._jeton || 0) + 1);
+    this._chargement = true;
+    this._render();
+    try {
+      const r = await h.callWS({ type: 'recorder/statistics_during_period', start_time: debut.toISOString(), end_time: fin.toISOString(),
+        statistic_ids: ids, period: jours > 62 ? 'day' : 'hour', types: ['change'], units: { energy: 'kWh' } });
+      if (jeton !== this._jeton) return;
+      const series = {};
+      for (const [role, id] of Object.entries(ent)) series[role] = id ? (r[id] || []) : [];
+      this._bilan = ucBilanCalcul(series);
+      this._sansMaison = !ent.maison;
+      this._erreur = null;
+    } catch (err) {
+      this._bilan = null;
+      this._erreur = ucT(h, 'bp_erreur', { message: (err && err.message) || String(err) });
+    }
+    this._chargement = false;
+    this._render();
+  }
+
+  _titrePeriode() {
+    const h = this._hass;
+    const [d, f] = this._bornes || ucBilanBornes(this._type, new Date(), this._pas, this._perso[0], this._perso[1]);
+    const lang = ucLang(h);
+    const fmt = (x, o) => x.toLocaleDateString(lang, o);
+    const dernier = new Date(f); dernier.setDate(dernier.getDate() - 1);
+    if (this._type === 'jour') return fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
+    if (this._type === 'mois') return fmt(d, { month: 'long', year: 'numeric' });
+    return `${fmt(d, { day: 'numeric', month: 'short' })} – ${fmt(dernier, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  }
+
+  _render() {
+    if (!this.shadowRoot || !this._config) return;
+    const h = this._hass;
+    const b = this._bilan;
+    const kwh = (v) => `${ucNombre(h, v, v >= 100 ? 0 : 1)} kWh`;
+    const pct = (v) => (v === null || v === undefined ? '—' : `${Math.round(v * 100)} %`);
+    const onglets = UC_BILAN_PERIODES.map((p) => `<button type="button" class="og${p === this._type ? ' on' : ''}" aria-pressed="${p === this._type}" data-p="${p}">${esc(ucT(h, UC_BILAN_LIBELLES[p]))}</button>`).join('');
+    const nav = this._type === 'periode'
+      ? `<div class="pe"><label>${esc(ucT(h, 'bp_du'))} <input type="date" data-i="0" value="${esc(this._perso[0])}"></label>
+         <label>${esc(ucT(h, 'bp_au'))} <input type="date" data-i="1" value="${esc(this._perso[1])}"></label></div>`
+      : `<div class="nv"><button type="button" class="fl" data-n="-1" aria-label="${esc(ucT(h, 'bp_precedent'))}">‹</button>
+         <span class="tp">${esc(this._titrePeriode())}</span>
+         <button type="button" class="fl" data-n="1" aria-label="${esc(ucT(h, 'bp_suivant'))}"${this._pas >= 0 ? ' disabled' : ''}>›</button></div>`;
+    const tuile = (cle, val, sous, couleur) => `<div class="tu"><span class="l">${esc(ucT(h, cle))}</span><span class="v" style="color:${couleur}">${esc(val)}</span>${sous ? `<span class="s">${esc(sous)}</span>` : ''}</div>`;
+    let corps = '';
+    if (this._erreur) corps = `<p class="er" role="alert">${esc(this._erreur)}</p>`;
+    else if (!b) corps = `<p class="vi">${esc(ucT(h, 'bp_chargement'))}</p>`;
+    else {
+      const max = Math.max(0.001, ...b.pas.map((x) => Math.max(x.solaire, x.achat)));
+      const barres = b.pas.length > 1 && b.pas.length <= 62 ? `<div class="gr" role="img" aria-label="${esc(ucT(h, 'bp_graphique'))}">${b.pas.map((x) =>
+        `<div class="co"><i class="so" style="height:${(x.solaire / max) * 100}%"></i><i class="ac" style="height:${(x.achat / max) * 100}%"></i></div>`).join('')}</div>
+        <div class="lg"><span><i class="so"></i>${esc(ucT(h, 'bp_solaire'))}</span><span><i class="ac"></i>${esc(ucT(h, 'bp_achat'))}</span></div>` : '';
+      corps = `<div class="ta">
+          <div class="gd"><span class="p">${esc(pct(b.autoproduction))}</span><span class="k">${esc(ucT(h, 'bp_autoproduction'))}</span><span class="x">${esc(ucT(h, 'bp_autoproduction_aide'))}</span></div>
+          <div class="gd"><span class="p">${esc(pct(b.autoconsommation))}</span><span class="k">${esc(ucT(h, 'bp_autoconsommation'))}</span><span class="x">${esc(ucT(h, 'bp_autoconsommation_aide'))}</span></div>
+        </div>
+        <div class="tus">
+          ${tuile('bp_solaire', kwh(b.solaire), '', '#F5C542')}
+          ${tuile('bp_maison', this._sansMaison ? '—' : kwh(b.maison), '', '#00FFFF')}
+          ${tuile('bp_achat', kwh(b.achat), '', '#9CC9F5')}
+          ${tuile('bp_revente', kwh(b.revente), '', '#2ECC71')}
+          ${tuile('bp_charge', kwh(b.charge), ucT(h, 'bp_dont_reseau', { kwh: `≈ ${kwh(b.chargeReseau)}` }), '#7FE3A0')}
+          ${tuile('bp_decharge', kwh(b.decharge), '', '#7FE3A0')}
+        </div>
+        ${barres}
+        ${b.ecart === null ? '' : `<p class="bo">${esc(ucT(h, Math.abs(b.ecart) <= 0.05 ? 'bp_boucle' : 'bp_boucle_ecart', { pct: ucNombre(h, Math.abs(b.ecart) * 100, 1) }))}</p>`}`;
+    }
+    this.shadowRoot.innerHTML = `<style>${UC_BASE_CSS}
+        :host { display: block; }
+        .ogs { display: flex; flex-wrap: wrap; gap: 6px; }
+        button { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--uc-tab-border);
+          background: rgba(11, 79, 143, .35); color: var(--uc-text); font: inherit; font-size: 14px; cursor: pointer; }
+        button.on { border-color: #00D1D6; background: rgba(0, 209, 214, .22); }
+        button:disabled { opacity: .4; cursor: default; }
+        button:focus-visible, input:focus-visible { outline: 2px solid #00D1D6; outline-offset: 2px; }
+        .nv { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; }
+        .tp { font-weight: 700; color: var(--uc-value); text-transform: capitalize; text-align: center; }
+        .pe { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; font-size: 14px; color: var(--uc-label); }
+        .pe input { min-height: 44px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--uc-tab-border); background: #0A2448; color: var(--uc-text); font: inherit; font-size: 16px; }
+        .ta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .gd { display: flex; flex-direction: column; align-items: center; padding: 8px; border-radius: 10px; border: 1px solid var(--uc-tab-border); background: rgba(6, 27, 61, .55); text-align: center; }
+        .gd .p { font: 700 28px var(--uc-font); color: var(--uc-value); }
+        .gd .k { font-size: 13px; color: var(--uc-label); }
+        .gd .x { font-size: 11px; color: var(--uc-muted); }
+        .tus { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-top: 8px; }
+        .tu { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1px solid var(--uc-tab-border); border-radius: 8px; background: rgba(6, 27, 61, .55); }
+        .tu .l { font-size: 12px; color: var(--uc-label); }
+        .tu .v { font: 700 18px var(--uc-font); }
+        .tu .s { font-size: 11px; color: var(--uc-muted); }
+        .gr { display: flex; align-items: flex-end; gap: 2px; height: 90px; margin-top: 10px; }
+        .co { flex: 1 1 0; display: flex; align-items: flex-end; gap: 1px; height: 100%; }
+        .co i, .lg i { display: block; flex: 1 1 0; border-radius: 2px 2px 0 0; }
+        .so { background: #F5C542; } .ac { background: #4A90D9; }
+        .lg { display: flex; gap: 14px; margin-top: 4px; font-size: 12px; color: var(--uc-muted); }
+        .lg span { display: inline-flex; align-items: center; gap: 4px; } .lg i { width: 10px; height: 10px; flex: none; border-radius: 2px; }
+        .bo { margin: 8px 0 0; font-size: 12px; color: var(--uc-muted); }
+        .er { color: #FF8A8E; font-size: 14px; } .vi { color: var(--uc-muted); font-size: 14px; }
+        @media (prefers-reduced-motion: no-preference) { .co i { transition: height .4s ease; } }
+      </style>
+      <div class="ogs" role="group" aria-label="${esc(ucT(h, 'bp_titre'))}">${onglets}</div>${nav}${corps}`;
+    const r = this.shadowRoot;
+    r.querySelectorAll('.og').forEach((el) => el.addEventListener('click', () => { this._type = el.dataset.p; this._pas = 0; this._charger(); }));
+    r.querySelectorAll('.fl').forEach((el) => el.addEventListener('click', () => { this._pas = Math.min(0, this._pas + Number(el.dataset.n)); this._charger(); }));
+    r.querySelectorAll('input[type="date"]').forEach((el) => el.addEventListener('change', () => {
+      if (!el.value) return;
+      this._perso[Number(el.dataset.i)] = el.value;
+      if (this._perso[0] > this._perso[1]) this._perso.reverse();
+      this._charger();
+    }));
+  }
+}
+
 /* ------------------------------------------------------------------ enregistrement */
 
 const UC_CARDS = [
@@ -8303,6 +8718,7 @@ const UC_CARDS = [
   ['ucaness-forecast-card', UcanessForecastCard, ucT(null, 'carte_forecast_nom'), ucT(null, 'carte_forecast_desc')],
   ['ucaness-gauge-card', UcanessGaugeCard, ucT(null, 'carte_gauge_nom'), ucT(null, 'carte_gauge_desc')],
   ['ucaness-trophees-card', UcanessTropheesCard, ucT(null, 'carte_trophees_nom'), ucT(null, 'carte_trophees_desc')],
+  ['ucaness-bilan-periode-card', UcanessBilanPeriodeCard, ucT(null, 'carte_bilan_periode_nom'), ucT(null, 'carte_bilan_periode_desc')],
   ['ucaness-commandes-card', UcanessCommandesCard, ucT(null, 'carte_commandes_nom'), ucT(null, 'carte_commandes_desc')],
 ];
 
@@ -8316,4 +8732,4 @@ for (const [tag, cls, name, description] of UC_CARDS) {
 
 console.info(`%c UCANESS HOME ASSISTANT %c ${UC_VERSION} `, 'background:#0B4F8F;color:#fff;font-weight:700', 'background:#00D1D6;color:#06203F');
 
-export { ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
+export { UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };

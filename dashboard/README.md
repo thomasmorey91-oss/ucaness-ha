@@ -39,7 +39,7 @@ Depuis la version 0.5.0 des cartes : panneaux arrondis et boutons en relief, ani
 
 1. **Fichiers.** Copier `www/ucaness/` dans `config/www/ucaness/` (application « Samba share » ou « File editor »). Le dossier `www` est servi à l'adresse `/local/`.
 2. **Ressource.** Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource :
-   - URL : `/local/ucaness/ucaness-cards.js?v=0.19.0`
+   - URL : `/local/ucaness/ucaness-cards.js?v=0.20.0`
    - Type : module JavaScript
 
    Changer le numéro après `?v=` à chaque mise à jour du fichier, pour forcer les navigateurs à le recharger.
@@ -232,6 +232,16 @@ type: custom:ucaness-commandes-card
 ```
 
 Sous les appareils pilotés, « Ce qu'Ucan peut piloter » (0.16.0) liste toutes les fonctions de commande avec leur statut. Le bouton « Activer » (0.17.0) ouvre une fenêtre qui explique la fonction et déroule le questionnaire des options de l'intégration sans quitter le tableau de bord.
+
+### `custom:ucaness-bilan-periode-card` (0.20.0)
+
+Bilan d'énergie du jour, de la semaine, du mois ou d'une période choisie (onglets, flèches vers les périodes précédentes, dates libres) : autoproduction et autoconsommation, solaire, maison, achat, revente, batterie chargée (dont part venue du réseau, ≈) et déchargée, barres solaire / achat, contrôle du bilan. Lit les statistiques longues de Home Assistant ; les compteurs de l'UHome sont trouvés seuls.
+
+```yaml
+type: custom:ucaness-bilan-periode-card
+periode: jour          # jour, semaine, mois ou periode
+# solaire: sensor.…    # pour remplacer un compteur trouvé seul (achat, revente, maison, charge, decharge)
+```
 
 ### Provenance des chiffres (0.19.0)
 
