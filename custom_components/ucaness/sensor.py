@@ -50,7 +50,8 @@ async def async_setup_entry(
     async_add_entities(
         [*(UcanessSensor(coordinator, entry, m) for m in parser.MEASURES), UcanessInstallation(coordinator, entry),
          UcanessVehicule(coordinator, entry), UcanessMesure(coordinator, entry, "reseau_mesure"),
-         UcanessMesure(coordinator, entry, "surplus"), UcanessRoutage(coordinator, entry)]
+         UcanessMesure(coordinator, entry, "surplus"), UcanessRoutage(coordinator, entry),
+         UcanessFonctions(coordinator, entry, "fonctions"), UcanessFonctions(coordinator, entry, "suggestions")]
     )
 
 
@@ -237,3 +238,40 @@ class UcanessRoutage(CoordinatorEntity[UcanessCoordinator], SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return self.coordinator.routage.attributs()
+
+
+class UcanessFonctions(CoordinatorEntity[UcanessCoordinator], SensorEntity):
+    """Fonctions d'Ucan et leur statut (« fonctions »), ou suggestions chiffrées (« suggestions »,
+    sensor.ucan_suggestions, lu par Ucan dans la conversation et le résumé du soir). Lecture seule."""
+
+    _attr_has_entity_name = True
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator: UcanessCoordinator, entry: UcanessConfigEntry, cle: str) -> None:
+        super().__init__(coordinator)
+        self._cle = cle
+        self._attr_translation_key = cle
+        self._attr_icon = "mdi:puzzle-check-outline" if cle == "fonctions" else "mdi:lightbulb-on-outline"
+        self._attr_unique_id = f"{entry.data[CONF_DEVICE_CODE]}_{cle}"
+        self._attr_device_info = device_info(entry, coordinator)
+        self.entity_id = "sensor.ucaness_fonctions" if cle == "fonctions" else "sensor.ucan_suggestions"
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.coordinator.fonctions.ecouter(self.async_write_ha_state))
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> int:
+        f = self.coordinator.fonctions
+        if self._cle == "suggestions":
+            return len(f.en_vigueur)
+        return sum(1 for e in f.etats() if e.statut == "active")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        f = self.coordinator.fonctions
+        return f.attributs_suggestions() if self._cle == "suggestions" else f.attributs_fonctions()

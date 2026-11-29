@@ -98,7 +98,8 @@
           "part_solaire": "Solaranteil zum Starten",
           "plage_debut": "Erlaubtes Zeitfenster: Beginn (optional)",
           "plage_fin": "Erlaubtes Zeitfenster: Ende (optional)",
-          "retirer": "Diesen Verbraucher entfernen"
+          "retirer": "Diesen Verbraucher entfernen",
+          "usage": "Verwendung"
         }
       }
     },
@@ -352,6 +353,24 @@
           "description": "Adresse eines von Home Assistant bereitgestellten Bildes (/api/image/serve/… oder /local/…)."
         }
       }
+    },
+    "ne_plus_proposer": {
+      "name": "Nicht mehr vorschlagen",
+      "description": "Ucan schlägt das Modul, das diese Funktion freischalten würde, nicht mehr vor. „Wiederherstellen“ schlägt es erneut vor. Sonst wird nichts geändert.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Gerät",
+          "description": "Zu verwendender UCANESS-Eintrag (optional bei nur einem Gerät)."
+        },
+        "fonction": {
+          "name": "Funktion",
+          "description": "Schlüssel der Funktion (zum Beispiel chauffe_eau, mode_alerte)."
+        },
+        "retablir": {
+          "name": "Wiederherstellen",
+          "description": "Erneut vorschlagen."
+        }
+      }
     }
   },
   "selector": {
@@ -407,6 +426,14 @@
         "manuel": "Manuell",
         "surplus": "Solarüberschuss",
         "programme": "Zeitplan"
+      }
+    },
+    "usage_charge": {
+      "options": {
+        "chauffe_eau": "Warmwasserbereiter",
+        "piscine": "Poolpumpe",
+        "pac": "Wärmepumpe",
+        "autre": "Sonstiges"
       }
     }
   },
@@ -704,6 +731,12 @@
       },
       "routage": {
         "name": "Überschusssteuerung (Simulation)"
+      },
+      "fonctions": {
+        "name": "Aktive Funktionen"
+      },
+      "suggestions": {
+        "name": "Vorschläge"
       }
     },
     "binary_sensor": {
@@ -841,6 +874,9 @@
     },
     "vehicule_depart_invalide": {
       "message": "Abfahrt abgelehnt: Wählen Sie einen künftigen Zeitpunkt innerhalb der nächsten 7 Tage."
+    },
+    "fonction_inconnue": {
+      "message": "Unbekannte Funktion: {fonction}."
     }
   }
 }

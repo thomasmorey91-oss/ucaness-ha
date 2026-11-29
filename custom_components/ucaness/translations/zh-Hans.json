@@ -98,7 +98,8 @@
           "part_solaire": "启动所需的光伏占比",
           "plage_debut": "允许时段：开始（可选）",
           "plage_fin": "允许时段：结束（可选）",
-          "retirer": "移除此负载"
+          "retirer": "移除此负载",
+          "usage": "用途"
         }
       }
     },
@@ -352,6 +353,24 @@
           "description": "由 Home Assistant 提供的图片地址（/api/image/serve/… 或 /local/…）。"
         }
       }
+    },
+    "ne_plus_proposer": {
+      "name": "不再建议",
+      "description": "Ucan 不再建议可解锁此功能的模块。“恢复”会重新建议。不会更改其他任何内容。",
+      "fields": {
+        "config_entry_id": {
+          "name": "设备",
+          "description": "要使用的 UCANESS 条目（只有一台设备时可选）。"
+        },
+        "fonction": {
+          "name": "功能",
+          "description": "功能键（例如 chauffe_eau、mode_alerte）。"
+        },
+        "retablir": {
+          "name": "恢复",
+          "description": "重新建议。"
+        }
+      }
     }
   },
   "selector": {
@@ -407,6 +426,14 @@
         "manuel": "手动",
         "surplus": "光伏余电",
         "programme": "定时"
+      }
+    },
+    "usage_charge": {
+      "options": {
+        "chauffe_eau": "热水器",
+        "piscine": "泳池泵",
+        "pac": "热泵",
+        "autre": "其他"
       }
     }
   },
@@ -704,6 +731,12 @@
       },
       "routage": {
         "name": "余电分配（模拟）"
+      },
+      "fonctions": {
+        "name": "已启用功能"
+      },
+      "suggestions": {
+        "name": "建议"
       }
     },
     "binary_sensor": {
@@ -841,6 +874,9 @@
     },
     "vehicule_depart_invalide": {
       "message": "出发时间被拒绝：请选择未来 7 天内的时间。"
+    },
+    "fonction_inconnue": {
+      "message": "未知功能：{fonction}。"
     }
   }
 }

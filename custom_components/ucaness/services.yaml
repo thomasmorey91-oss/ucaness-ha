@@ -230,3 +230,21 @@ definir_image_vehicule:
       example: "/api/image/serve/0123456789abcdef/original"
       selector:
         text:
+
+ne_plus_proposer:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ucaness
+    fonction:
+      required: true
+      example: chauffe_eau
+      selector:
+        text:
+    retablir:
+      required: false
+      default: false
+      selector:
+        boolean:

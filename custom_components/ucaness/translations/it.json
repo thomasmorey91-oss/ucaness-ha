@@ -98,7 +98,8 @@
           "part_solaire": "Quota solare richiesta per avviare",
           "plage_debut": "Fascia consentita: inizio (facoltativo)",
           "plage_fin": "Fascia consentita: fine (facoltativo)",
-          "retirer": "Rimuovere questo carico"
+          "retirer": "Rimuovere questo carico",
+          "usage": "Uso"
         }
       }
     },
@@ -352,6 +353,24 @@
           "description": "Indirizzo di un'immagine servita da Home Assistant (/api/image/serve/… o /local/…)."
         }
       }
+    },
+    "ne_plus_proposer": {
+      "name": "Non suggerire più",
+      "description": "Ucan smette di suggerire il modulo che sbloccherebbe questa funzione. «Ripristina» la suggerisce di nuovo. Nient'altro viene modificato.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Voce UCANESS da usare (facoltativo se c'è un solo dispositivo)."
+        },
+        "fonction": {
+          "name": "Funzione",
+          "description": "Chiave della funzione (per esempio chauffe_eau, mode_alerte)."
+        },
+        "retablir": {
+          "name": "Ripristina",
+          "description": "Suggerirla di nuovo."
+        }
+      }
     }
   },
   "selector": {
@@ -407,6 +426,14 @@
         "manuel": "Manuale",
         "surplus": "Surplus solare",
         "programme": "Programmato"
+      }
+    },
+    "usage_charge": {
+      "options": {
+        "chauffe_eau": "Scaldabagno",
+        "piscine": "Pompa della piscina",
+        "pac": "Pompa di calore",
+        "autre": "Altro"
       }
     }
   },
@@ -704,6 +731,12 @@
       },
       "routage": {
         "name": "Instradamento del surplus (simulazione)"
+      },
+      "fonctions": {
+        "name": "Funzioni attive"
+      },
+      "suggestions": {
+        "name": "Suggerimenti"
       }
     },
     "binary_sensor": {
@@ -841,6 +874,9 @@
     },
     "vehicule_depart_invalide": {
       "message": "Partenza rifiutata: scegli un orario futuro entro i prossimi 7 giorni."
+    },
+    "fonction_inconnue": {
+      "message": "Funzione sconosciuta: {fonction}."
     }
   }
 }

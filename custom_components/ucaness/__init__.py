@@ -18,6 +18,7 @@ from homeassistant.helpers.typing import ConfigType
 from . import assistant
 from .mesure_ha import SuiviMesure
 from .routage_ha import RoutageSimule
+from .fonctions_ha import Fonctions
 from .cle_application import cle_effective
 from .reglages import CONF_REGLAGES
 from .api import UcanessClient
@@ -65,9 +66,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: UcanessConfigEntry) -> b
     # Routage du surplus vers les charges déclarées : SIMULATION seulement, aucun relais commandé.
     coordinator.routage = RoutageSimule(hass, entry)
     await coordinator.routage.charger()
+    # Fonctions disponibles ou en attente, et suggestions chiffrées (lecture seule).
+    coordinator.fonctions = Fonctions(hass, entry)
+    await coordinator.fonctions.charger()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(coordinator.suivi_mesure.demarrer())
     entry.async_on_unload(coordinator.routage.demarrer())
+    entry.async_on_unload(coordinator.fonctions.demarrer())
     entry.async_on_unload(entry.add_update_listener(_async_reload))
 
     # Assistant d'installation : à chaque lecture de l'onduleur, l'étape suivante est signalée dans

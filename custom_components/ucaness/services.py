@@ -60,12 +60,18 @@ SERVICE_OPTIMISER = "optimiser_charge"
 SERVICE_PLAN = "plages_depuis_plan"
 SERVICE_OFFRES = "evaluer_offres"
 SERVICE_SIMULER = "simuler"
+SERVICE_NE_PLUS_PROPOSER = "ne_plus_proposer"
 
 ATTR_ENTRY = "config_entry_id"
 HHMM = vol.All(cv.string, vol.Match(r"^([01]\d|2[0-3]):?[0-5]\d$"))
 WINDOW = vol.Schema({vol.Required("debut"): HHMM, vol.Required("fin"): HHMM})
 
 TEST_SCHEMA = vol.Schema({vol.Optional(ATTR_ENTRY): cv.string})
+NE_PLUS_PROPOSER_SCHEMA = vol.Schema({
+    vol.Optional(ATTR_ENTRY): cv.string,
+    vol.Required("fonction"): cv.string,
+    vol.Optional("retablir", default=False): cv.boolean,
+})
 WINDOWS_SCHEMA = vol.Schema(
     {
         vol.Optional(ATTR_ENTRY): cv.string,
@@ -512,6 +518,18 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     hass.services.async_register(
         DOMAIN, SERVICE_TEST, tester_api, schema=TEST_SCHEMA, supports_response=SupportsResponse.ONLY
     )
+
+    async def ne_plus_proposer(call: ServiceCall) -> None:
+        """« Ne plus proposer » une suggestion d'Ucan (ou la rétablir). Rien d'autre n'est modifié."""
+        from .capacites import PAR_CLE
+        entry = _entry(hass, call)
+        fonction = call.data["fonction"]
+        if fonction not in PAR_CLE:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="fonction_inconnue",
+                                         translation_placeholders={"fonction": fonction})
+        await _coordinator(hass, entry).fonctions.ne_plus_proposer(fonction, call.data["retablir"])
+
+    hass.services.async_register(DOMAIN, SERVICE_NE_PLUS_PROPOSER, ne_plus_proposer, schema=NE_PLUS_PROPOSER_SCHEMA)
     hass.services.async_register(
         DOMAIN, SERVICE_WINDOWS, definir_plages_charge, schema=WINDOWS_SCHEMA, supports_response=SupportsResponse.OPTIONAL
     )

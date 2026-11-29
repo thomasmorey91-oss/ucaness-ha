@@ -2,7 +2,15 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
-## 29/11/2026 (branche `fix-pince-zero`)
+## 29/11/2026 (branche `fonctions-suggestions`)
+
+### Intégration 0.11.0 : fonctions disponibles et suggestions chiffrées
+- `sensor.ucaness_fonctions` : chaque fonction d'Ucan et son statut, calculé par le registre des capacités à partir de ce qui est présent (UHome, mesure réseau, contrat, prévision, charges déclarées). Une fonction en attente dit ce qui lui manque (« Chauffe-eau sur surplus · en attente d'un relais sur le chauffe-eau »).
+- `sensor.ucan_suggestions` : chaque soir à 21 h (et 2 min après le démarrage), le gain que le module manquant aurait apporté, calculé sur les 30 derniers jours (injection mesurée, consommation de la maison), extrapolé à l'année en fourchette. Pas d'estimation avant 14 jours ; fourchette basse positive seulement ; « a_annoncer » quand c'est nouveau ou que le gain change de plus de 20 %. Sortie de secours : heures d'autonomie, sans euros.
+- Action `ucaness.ne_plus_proposer` (et `retablir`).
+- Options d'une charge sur le surplus : nouveau champ « Usage » (chauffe-eau, piscine, pompe à chaleur, autre), qui relie la charge à sa fonction.
+
+## 29/11/2026 (PR #52)
 
 ### Intégration 0.10.1
 - Pince de l'UHome : le cloud omet `grid_power` quand il vaut 0 (batterie qui absorbe tout le surplus, constat du 29/11/2026 sur le Green). La valeur absente compte pour 0 W si la réponse porte les autres puissances ; avant, la pince était ignorée.

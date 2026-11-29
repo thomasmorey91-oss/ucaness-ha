@@ -98,7 +98,8 @@
           "part_solaire": "Parte solar necesaria para arrancar",
           "plage_debut": "Franja permitida: inicio (opcional)",
           "plage_fin": "Franja permitida: fin (opcional)",
-          "retirer": "Quitar esta carga"
+          "retirer": "Quitar esta carga",
+          "usage": "Uso"
         }
       }
     },
@@ -352,6 +353,24 @@
           "description": "Dirección de una imagen servida por Home Assistant (/api/image/serve/… o /local/…)."
         }
       }
+    },
+    "ne_plus_proposer": {
+      "name": "Dejar de sugerir",
+      "description": "Ucan deja de sugerir el módulo que desbloquearía esta función. «Restablecer» la sugiere de nuevo. No se modifica nada más.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Aparato",
+          "description": "Entrada UCANESS que usar (opcional si solo hay un aparato)."
+        },
+        "fonction": {
+          "name": "Función",
+          "description": "Clave de la función (por ejemplo chauffe_eau, mode_alerte)."
+        },
+        "retablir": {
+          "name": "Restablecer",
+          "description": "Volver a sugerirla."
+        }
+      }
     }
   },
   "selector": {
@@ -407,6 +426,14 @@
         "manuel": "Manual",
         "surplus": "Excedente solar",
         "programme": "Programado"
+      }
+    },
+    "usage_charge": {
+      "options": {
+        "chauffe_eau": "Termo",
+        "piscine": "Bomba de piscina",
+        "pac": "Bomba de calor",
+        "autre": "Otro"
       }
     }
   },
@@ -704,6 +731,12 @@
       },
       "routage": {
         "name": "Reparto del excedente (simulación)"
+      },
+      "fonctions": {
+        "name": "Funciones activas"
+      },
+      "suggestions": {
+        "name": "Sugerencias"
       }
     },
     "binary_sensor": {
@@ -841,6 +874,9 @@
     },
     "vehicule_depart_invalide": {
       "message": "Salida rechazada: elija una hora futura dentro de los próximos 7 días."
+    },
+    "fonction_inconnue": {
+      "message": "Función desconocida: {fonction}."
     }
   }
 }
