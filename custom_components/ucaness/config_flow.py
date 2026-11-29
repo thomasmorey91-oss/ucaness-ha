@@ -183,6 +183,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                     plage = [str(user_input["plage_debut"])[:5], str(user_input["plage_fin"])[:5]]
                 reste.append({
                     "id": entite, "nom": (user_input.get("nom") or "").strip() or entite,
+                    "usage": user_input.get("usage", "autre"),
                     "type": user_input.get("type", "resistif"), "priorite": int(user_input["priorite"]),
                     "puissance_w": float(user_input["puissance_w"]), "mode": user_input["mode"],
                     "part_solaire": float(user_input["part_solaire"]) / 100, "plage": plage,
@@ -202,6 +203,9 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
             vol.Required("entite", description={"suggested_value": actuelle.get("id")}): EntitySelector(
                 EntitySelectorConfig(domain=["switch", "input_boolean"])),
             vol.Optional("nom", default=actuelle.get("nom", "")): str,
+            vol.Required("usage", default=actuelle.get("usage", "chauffe_eau")): SelectSelector(
+                SelectSelectorConfig(options=["chauffe_eau", "piscine", "pac", "autre"], translation_key="usage_charge",
+                                     mode=SelectSelectorMode.DROPDOWN)),
             vol.Required("type", default=actuelle.get("type", "resistif")): SelectSelector(
                 SelectSelectorConfig(options=["resistif", "pac"], translation_key="type_charge", mode=SelectSelectorMode.LIST)),
             vol.Required("puissance_w", default=actuelle.get("puissance_w", 2000)): nombre(100, 11000, 50, "W"),

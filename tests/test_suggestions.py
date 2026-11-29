@@ -1,0 +1,68 @@
+"""Tests des suggestions chiffrées (suggestions.py, Python pur). Données INVENTÉES.
+
+Usage : pytest -p no:homeassistant -p no:socket tests/test_suggestions.py
+"""
+import importlib.util
+import pathlib
+import sys
+from datetime import date, timedelta
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("ucaness_suggestions", ROOT / "custom_components" / "ucaness" / "suggestions.py")
+S = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = S
+spec.loader.exec_module(S)
+
+D0 = date(2026, 11, 1)
+
+
+def jours(valeurs):
+    return {D0 + timedelta(days=i): v for i, v in enumerate(valeurs)}
+
+
+def test_pas_d_estimation_avant_14_jours():
+    assert S.chauffe_eau(jours([5] * 13), 2, 0.17, 0.04) is None
+    assert S.sortie_secours(13.8, jours([15] * 13)) is None
+
+
+def test_chauffe_eau_plafonne_au_besoin_et_fourchette():
+    inj = jours([0, 0, 1, 1] + [5] * 20 + [0.5] * 6)            # 30 jours
+    s = S.chauffe_eau(inj, 2.0, 0.17, 0.04)
+    assert s.periode == {"debut": "2026-11-01", "fin": "2026-11-30", "jours": 30}
+    bas, haut = s.kwh_an
+    assert haut == pytest.approx(2.0 * 365)                       # plafonné au besoin
+    assert 0 <= bas < haut
+    assert s.euros_an[1] == pytest.approx(haut * 0.13)
+    assert any("sans correction de saison" in h for h in s.hypotheses)
+
+
+def test_sortie_de_secours_en_heures_sans_euros():
+    s = S.sortie_secours(13.8, jours([16.8] * 20))
+    assert s.euros_an is None and s.heures_autonomie == pytest.approx(13.8 / 0.7, abs=0.1)
+
+
+def test_valides_refus_et_gain_nul():
+    nul = S.chauffe_eau(jours([0] * 20), 2, 0.17, 0.04)
+    ok = S.sortie_secours(13.8, jours([16.8] * 20))
+    assert S.valides([nul, ok, None], []) == [ok]
+    assert S.valides([ok], ["mode_alerte"]) == []
+
+
+def test_ecart_de_prix_negatif_jamais_propose():
+    s = S.chauffe_eau(jours([5] * 20), 2, 0.03, 0.04)
+    assert S.valides([s], []) == []
+
+
+def test_annonce_seulement_si_nouveau_ou_change_nettement():
+    s = S.chauffe_eau(jours([5] * 20), 2, 0.17, 0.04)
+    ref = s.valeur_reference
+    assert S.a_annoncer([s], {}) == [s]
+    assert S.a_annoncer([s], {"chauffe_eau": ref * 1.1}) == []
+    assert S.a_annoncer([s], {"chauffe_eau": ref * 1.5}) == [s]
+
+
+def test_export_lisible():
+    d = S.chauffe_eau(jours([5] * 20), 2, 0.17, 0.04).vers_dict()
+    assert set(d["euros_an"]) == {"bas", "haut"} and d["fonction"] == "chauffe_eau"

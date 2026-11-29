@@ -98,7 +98,8 @@
           "part_solaire": "Parte solar necessária para arrancar",
           "plage_debut": "Período permitido: início (opcional)",
           "plage_fin": "Período permitido: fim (opcional)",
-          "retirer": "Retirar esta carga"
+          "retirer": "Retirar esta carga",
+          "usage": "Utilização"
         }
       }
     },
@@ -352,6 +353,24 @@
           "description": "Endereço de uma imagem servida pelo Home Assistant (/api/image/serve/… ou /local/…)."
         }
       }
+    },
+    "ne_plus_proposer": {
+      "name": "Deixar de sugerir",
+      "description": "O Ucan deixa de sugerir o módulo que desbloquearia esta função. «Repor» volta a sugeri-la. Nada mais é alterado.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Aparelho",
+          "description": "Entrada UCANESS a usar (opcional se houver apenas um aparelho)."
+        },
+        "fonction": {
+          "name": "Função",
+          "description": "Chave da função (por exemplo chauffe_eau, mode_alerte)."
+        },
+        "retablir": {
+          "name": "Repor",
+          "description": "Voltar a sugerir."
+        }
+      }
     }
   },
   "selector": {
@@ -407,6 +426,14 @@
         "manuel": "Manual",
         "surplus": "Excedente solar",
         "programme": "Programado"
+      }
+    },
+    "usage_charge": {
+      "options": {
+        "chauffe_eau": "Termoacumulador",
+        "piscine": "Bomba da piscina",
+        "pac": "Bomba de calor",
+        "autre": "Outro"
       }
     }
   },
@@ -704,6 +731,12 @@
       },
       "routage": {
         "name": "Encaminhamento do excedente (simulação)"
+      },
+      "fonctions": {
+        "name": "Funções ativas"
+      },
+      "suggestions": {
+        "name": "Sugestões"
       }
     },
     "binary_sensor": {
@@ -841,6 +874,9 @@
     },
     "vehicule_depart_invalide": {
       "message": "Partida recusada: escolha uma hora futura nos próximos 7 dias."
+    },
+    "fonction_inconnue": {
+      "message": "Função desconhecida: {fonction}."
     }
   }
 }

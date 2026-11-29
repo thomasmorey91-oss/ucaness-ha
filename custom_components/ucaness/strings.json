@@ -98,7 +98,8 @@
           "part_solaire": "Solar share required to start",
           "plage_debut": "Allowed window: start (optional)",
           "plage_fin": "Allowed window: end (optional)",
-          "retirer": "Remove this load"
+          "retirer": "Remove this load",
+          "usage": "Use"
         }
       }
     },
@@ -352,6 +353,24 @@
           "description": "Address of an image served by Home Assistant (/api/image/serve/… or /local/…)."
         }
       }
+    },
+    "ne_plus_proposer": {
+      "name": "Stop suggesting",
+      "description": "Ucan stops suggesting the module that would unlock this function. \"Restore\" suggests it again. Nothing else is changed.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "UCANESS entry to use (optional if there is only one device)."
+        },
+        "fonction": {
+          "name": "Function",
+          "description": "Function key (for example chauffe_eau, mode_alerte)."
+        },
+        "retablir": {
+          "name": "Restore",
+          "description": "Suggest it again."
+        }
+      }
     }
   },
   "selector": {
@@ -407,6 +426,14 @@
         "manuel": "Manual",
         "surplus": "Solar surplus",
         "programme": "Scheduled"
+      }
+    },
+    "usage_charge": {
+      "options": {
+        "chauffe_eau": "Water heater",
+        "piscine": "Pool pump",
+        "pac": "Heat pump",
+        "autre": "Other"
       }
     }
   },
@@ -704,6 +731,12 @@
       },
       "routage": {
         "name": "Surplus routing (simulation)"
+      },
+      "fonctions": {
+        "name": "Active functions"
+      },
+      "suggestions": {
+        "name": "Suggestions"
       }
     },
     "binary_sensor": {
@@ -841,6 +874,9 @@
     },
     "vehicule_depart_invalide": {
       "message": "Departure refused: choose a future time within the next 7 days."
+    },
+    "fonction_inconnue": {
+      "message": "Unknown function: {fonction}."
     }
   }
 }

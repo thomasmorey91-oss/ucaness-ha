@@ -1352,3 +1352,67 @@ async def test_pince_uhome_valeur_omise_vaut_zero(hass, fake_client):
         assert reseau.attributes["source"] == "cloud_mesure" and float(reseau.state) == 0
     finally:
         FakeClient.pince_w = 420
+
+
+# ------------------------------------------------------------------ fonctions et suggestions (lots 0 et 4)
+
+async def test_fonctions_en_attente_puis_detectee(hass, fake_client):
+    hass.states.async_set("sensor.em", "-500", {"device_class": "power", "unit_of_measurement": "W"})
+    entry = await _entry_with_options(hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1})
+    fonctions = {f["cle"]: f for f in hass.states.get("sensor.ucaness_fonctions").attributes["fonctions"]}
+    assert fonctions["chauffe_eau"]["statut"] == "en_attente"
+    assert fonctions["chauffe_eau"]["message"] == "Chauffe-eau sur surplus · en attente d'un relais sur le chauffe-eau"
+    assert fonctions["mode_alerte"]["statut"] == "en_attente" and fonctions["suivi"]["statut"] == "active"
+    hass.states.async_set("switch.cet", "off")
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "routage": {"charges": [
+        {"id": "switch.cet", "nom": "Magna Aqua", "usage": "chauffe_eau", "type": "pac", "priorite": 1,
+         "puissance_w": 700, "mode": "surplus", "part_solaire": 1.0, "plage": None}]}})
+    await hass.async_block_till_done()
+    fonctions = {f["cle"]: f for f in hass.states.get("sensor.ucaness_fonctions").attributes["fonctions"]}
+    assert fonctions["chauffe_eau"]["statut"] == "detectee"
+
+
+async def test_suggestions_chiffrees_et_ne_plus_proposer(hass, fake_client):
+    from datetime import date as _d
+    entry = await _entry_with_options(hass, reglages={
+        "type_tarif": "Heures pleines / heures creuses", "prix_hp": 0.25, "prix_hc": 0.18, "prix_injection": 0.04,
+        "capacite": 15.36, "plancher": 13})
+    jours = {_d(2026, 11, 1) + timedelta(days=i): 4.0 for i in range(20)}
+    maison = {_d(2026, 11, 1) + timedelta(days=i): 16.8 for i in range(20)}
+
+    async def faux_par_jour(entite, type_, n):
+        return jours if "injection" in entite else maison
+    fonctions = entry.runtime_data.fonctions
+    fonctions._par_jour = faux_par_jour
+    await fonctions.analyser()
+    await hass.async_block_till_done()
+    etat = hass.states.get("sensor.ucan_suggestions")
+    sugg = {s["fonction"]: s for s in etat.attributes["suggestions"]}
+    assert set(sugg) == {"chauffe_eau", "mode_alerte"} and etat.state == "2"
+    assert sugg["chauffe_eau"]["euros_an"]["bas"] == round(2.0 * 365 * 0.14) and sugg["chauffe_eau"]["a_annoncer"]
+    assert sugg["mode_alerte"]["euros_an"] is None and sugg["mode_alerte"]["heures_autonomie"] > 0
+    await fonctions.analyser()                                  # même gain : plus à annoncer
+    sugg = {s["fonction"]: s for s in hass.states.get("sensor.ucan_suggestions").attributes["suggestions"]}
+    assert not sugg["chauffe_eau"]["a_annoncer"]
+    await hass.services.async_call(DOMAIN, "ne_plus_proposer", {"fonction": "chauffe_eau"}, blocking=True)
+    etat = hass.states.get("sensor.ucan_suggestions")
+    assert [s["fonction"] for s in etat.attributes["suggestions"]] == ["mode_alerte"]
+    assert etat.attributes["ne_plus_proposer"] == ["chauffe_eau"]
+    await hass.services.async_call(DOMAIN, "ne_plus_proposer", {"fonction": "chauffe_eau", "retablir": True}, blocking=True)
+    assert hass.states.get("sensor.ucan_suggestions").state == "2"
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "ne_plus_proposer", {"fonction": "inconnue"}, blocking=True)
+
+
+async def test_suggestions_aucune_avant_14_jours(hass, fake_client):
+    from datetime import date as _d
+    entry = await _entry_with_options(hass, reglages={"prix_hp": 0.25, "prix_hc": 0.18, "prix_injection": 0.04,
+                                                       "type_tarif": "Heures pleines / heures creuses"})
+    fonctions = entry.runtime_data.fonctions
+
+    async def peu(entite, type_, n):
+        return {_d(2026, 11, 1) + timedelta(days=i): 4.0 for i in range(10)}
+    fonctions._par_jour = peu
+    await fonctions.analyser()
+    etat = hass.states.get("sensor.ucan_suggestions")
+    assert etat.state == "0" and etat.attributes["jours_historique"] == 10
