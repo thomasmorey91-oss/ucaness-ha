@@ -121,7 +121,8 @@
           "puissance": "实测充电功率（可选）",
           "energie": "充电电量（可选）",
           "intensite_min_a": "可接受的最小电流",
-          "intensite_max_a": "允许的最大电流"
+          "intensite_max_a": "允许的最大电流",
+          "branche": "车辆已插枪（可选：充电桩或车辆状态）"
         }
       },
       "recharge_prise": {
@@ -133,7 +134,8 @@
           "type_prise": "插座类型",
           "intensite_vehicule": "车辆可调电流（可选）",
           "puissance_prise_w": "充电功率",
-          "reprise": "断电后车辆会自动恢复充电吗？"
+          "reprise": "断电后车辆会自动恢复充电吗？",
+          "branche": "车辆已插枪（可选：充电桩或车辆状态）"
         }
       },
       "recharge_suivi": {

@@ -88,3 +88,25 @@ def test_remarques_sans_bloquer():
 def test_lecture_tolerante_d_un_profil_enregistre():
     assert R.Profil.depuis_dict({"type": "inconnu", "champ_retire": 1}).type == R.AUCUN
     assert R.Profil.depuis_dict(None).type == R.AUCUN and not R.Profil().pilotable
+
+
+def test_etat_branche_neutre():
+    eb = R.etat_branche
+    assert eb("binary_sensor", "on") is True and eb("binary_sensor", "off") is False
+    assert eb("sensor", "Connected: waiting for car demand") is True
+    assert eb("sensor", "Charging") is True and eb("sensor", "Paused by user") is True
+    assert eb("sensor", "Ready") is False and eb("sensor", "Disconnected") is False
+    assert eb("sensor", "Débranché") is False and eb("sensor", "Branché") is True
+    assert eb("sensor", "unavailable") is None and eb("sensor", "Erreur 42") is None
+
+
+def test_reperage_de_l_entite_branche():
+    entites = [
+        R.Entite("number.borne_courant", "b", "number", unite="A", mini=6, maxi=32, nom="Borne courant"),
+        R.Entite("sensor.borne_status", "b", "sensor", nom="Borne Status"),
+        R.Entite("binary_sensor.voiture_cable", "v", "binary_sensor", device_class="plug", nom="Câble"),
+    ]
+    [borne] = R.reperer(entites)
+    assert borne.branche == "sensor.borne_status"
+    assert R.depuis_candidat(borne).branche == "sensor.borne_status"
+    assert R.reperer_branche(entites) == ["binary_sensor.voiture_cable"]

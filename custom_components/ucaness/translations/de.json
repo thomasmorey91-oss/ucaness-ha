@@ -121,7 +121,8 @@
           "puissance": "Gemessene Ladeleistung (optional)",
           "energie": "Ladeenergie (optional)",
           "intensite_min_a": "Minimal akzeptierter Strom",
-          "intensite_max_a": "Maximal erlaubter Strom"
+          "intensite_max_a": "Maximal erlaubter Strom",
+          "branche": "Fahrzeug angeschlossen (optional: Status der Wallbox oder des Fahrzeugs)"
         }
       },
       "recharge_prise": {
@@ -133,7 +134,8 @@
           "type_prise": "Steckdosentyp",
           "intensite_vehicule": "Vom Fahrzeug einstellbarer Strom (optional)",
           "puissance_prise_w": "Ladeleistung",
-          "reprise": "Setzt das Auto das Laden nach einer Unterbrechung selbst fort?"
+          "reprise": "Setzt das Auto das Laden nach einer Unterbrechung selbst fort?",
+          "branche": "Fahrzeug angeschlossen (optional: Status der Wallbox oder des Fahrzeugs)"
         }
       },
       "recharge_suivi": {

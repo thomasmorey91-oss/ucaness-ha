@@ -52,6 +52,7 @@ class Profil:
     puissance_souscrite_kva: float | None = None
     plafond_soutirage_w: float | None = None
     reprise_apres_coupure: bool | None = None   # la voiture reprend-elle seule après une remise sous tension ?
+    branche: str | None = None                  # entité « véhicule branché » : borne ou véhicule (facultatif)
     # habitudes déclarées (servent à la recommandation ; l'apprentissage les affinera)
     km_jour: float | None = None
     presence: str | None = None                  # journee, soir, variable
@@ -159,7 +160,55 @@ class Candidat:
     energie: str | None = None
     intensite_max_a: int | None = None
     phases: int | None = None
+    branche: str | None = None
     nom: str = ""
+
+
+MOTS_ETAT = ("status", "statut", "etat", "état", "state")
+MOTS_BRANCHE = ("plug", "branch", "cable", "câble", "connect")
+
+# État « véhicule branché » lu sur une entité de borne ou de véhicule, sans supposer de marque.
+# Les formulations « non branché » sont testées d'abord (« disconnected » contient « connected »).
+TEXTES_DEBRANCHE = ("disconnected", "not connected", "unplugged", "no car", "no vehicle", "not plugged",
+                    "débranché", "debranche", "non connecté", "non connecte", "déconnecté", "deconnecte",
+                    "ready", "available", "disponible", "idle", "standby", "en attente de véhicule")
+TEXTES_BRANCHE = ("connected", "plugged", "charging", "paused", "waiting", "scheduled", "locked", "finished",
+                  "complete", "branché", "branche", "connecté", "connecte", "en charge", "en pause", "terminé")
+
+
+def etat_branche(domaine: str, etat: str | None) -> bool | None:
+    """Véhicule branché (True), débranché (False) ou inconnu (None), d'après l'état d'une entité."""
+    if etat is None:
+        return None
+    texte = str(etat).strip().lower()
+    if texte in ("", "unknown", "unavailable", "none"):
+        return None
+    if domaine in ("binary_sensor", "input_boolean", "switch"):
+        return {"on": True, "off": False}.get(texte)
+    if any(m in texte for m in TEXTES_DEBRANCHE):
+        return False
+    if any(m in texte for m in TEXTES_BRANCHE):
+        return True
+    return None
+
+
+def _entite_branche(liste: list["Entite"]) -> str | None:
+    """Entité d'état de branchement d'un appareil : capteur « prise » (plug), sinon capteur d'état."""
+    for e in liste:
+        if e.domaine == "binary_sensor" and (e.device_class == "plug"
+                                             or any(m in f"{e.entity_id} {e.nom}".lower() for m in MOTS_BRANCHE)):
+            return e.entity_id
+    for e in liste:
+        if e.domaine in ("sensor", "select") and e.device_class in (None, "enum") and not e.unite \
+                and any(m in f"{e.entity_id} {e.nom}".lower() for m in MOTS_ETAT):
+            return e.entity_id
+    return None
+
+
+def reperer_branche(entites: Iterable["Entite"]) -> list[str]:
+    """Entités « véhicule branché » probables, toutes intégrations confondues (borne ou véhicule)."""
+    return [e.entity_id for e in entites if e.domaine == "binary_sensor" and (
+        e.device_class == "plug" or any(m in f"{e.entity_id} {e.nom}".lower() for m in MOTS_BRANCHE))]
 
 
 MOTS_RECHARGE = ("charg", "borne", "wallbox", "evse", "ev ", "ev_", "recharge", "voiture", "vehic", "car ", "ocpp")
@@ -191,12 +240,13 @@ def reperer(entites: Iterable[Entite]) -> list[Candidat]:
                 commande=switchs[0].entity_id if switchs else None,
                 puissance=puissances[0].entity_id if puissances else None,
                 energie=energies[0].entity_id if energies else None,
-                intensite_max_a=int(min(cible.maxi or 16, INTENSITE_MAX_A)), nom=nom,
+                intensite_max_a=int(min(cible.maxi or 16, INTENSITE_MAX_A)), branche=_entite_branche(liste), nom=nom,
             ))
         elif switchs and puissances and any(m in texte for m in MOTS_RECHARGE):
             out.append(Candidat(appareil, PRISE, commande=switchs[0].entity_id,
                                 puissance=puissances[0].entity_id,
-                                energie=energies[0].entity_id if energies else None, nom=nom))
+                                energie=energies[0].entity_id if energies else None,
+                                branche=_entite_branche(liste), nom=nom))
     return sorted(out, key=lambda c: (c.type != BORNE, c.nom))
 
 
@@ -208,6 +258,7 @@ def depuis_candidat(c: Candidat, base: Profil | None = None) -> Profil:
     p.intensite = c.intensite if c.type == BORNE else None
     p.puissance = c.puissance or p.puissance
     p.energie = c.energie or p.energie
+    p.branche = c.branche or p.branche
     if c.intensite_max_a:
         p.intensite_max_a = c.intensite_max_a
     return p

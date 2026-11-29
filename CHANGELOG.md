@@ -2,6 +2,13 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/11/2026 (branche `recharge-vehicule-branche`)
+
+### Intégration 0.14.1 : véhicule branché
+- Questionnaire de recharge (borne et prise) : champ facultatif « Véhicule branché », prérempli avec l'entité repérée sur la borne (capteur d'état) ou sur le véhicule (capteur « prise »), sans supposer de marque.
+- Lecture neutre de l'état : binaire (on/off) ou texte d'état de borne (« Connected », « Charging », « Ready », « Débranché »…) ; état inconnu → repli sur la puissance mesurée.
+- `sensor.ucan_recharge_simulee` : attributs `branche` et `source_branche`.
+
 ## 29/11/2026 (branche `lot-3-recharge-simulee`)
 
 ### Intégration 0.14.0 : recharge du véhicule en simulation (lot 3)

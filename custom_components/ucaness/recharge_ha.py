@@ -19,11 +19,11 @@ def profil(entry: UcanessConfigEntry) -> recharge.Profil:
     return recharge.Profil.depuis_dict(entry.options.get(CONF_RECHARGE))
 
 
-def reperer(hass: HomeAssistant) -> list[recharge.Candidat]:
+def _entites(hass: HomeAssistant) -> list[recharge.Entite]:
     registre = er.async_get(hass)
     entites = []
     for inscrite in registre.entities.values():
-        if inscrite.disabled_by or inscrite.domain not in ("switch", "number", "sensor"):
+        if inscrite.disabled_by or inscrite.domain not in ("switch", "number", "sensor", "binary_sensor", "select"):
             continue
         etat = hass.states.get(inscrite.entity_id)
         attributs = etat.attributes if etat is not None else {}
@@ -34,4 +34,18 @@ def reperer(hass: HomeAssistant) -> list[recharge.Candidat]:
             mini=attributs.get("min"), maxi=attributs.get("max"),
             nom=str(attributs.get("friendly_name") or inscrite.original_name or ""),
         ))
-    return recharge.reperer(entites)
+    return entites
+
+
+def reperer(hass: HomeAssistant) -> list[recharge.Candidat]:
+    return recharge.reperer(_entites(hass))
+
+
+def reperer_branche(hass: HomeAssistant) -> list[str]:
+    return recharge.reperer_branche(_entites(hass))
+
+
+def branche(hass: HomeAssistant, p: recharge.Profil) -> bool | None:
+    """Véhicule branché d'après l'entité choisie ; None si aucune ou état illisible."""
+    etat = hass.states.get(p.branche) if p.branche else None
+    return recharge.etat_branche(p.branche.split(".")[0], etat.state) if etat is not None else None
