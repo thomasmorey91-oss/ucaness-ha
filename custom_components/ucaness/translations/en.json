@@ -39,7 +39,8 @@
           "app_secret": "Personal UCanpower application secret (optional)",
           "write_enabled": "Write allowed (work mode and charge windows only)",
           "configurer_vehicule": "Set up your electric vehicle in the next step",
-          "configurer_mesure": "Choose the grid connection meter in the next step"
+          "configurer_mesure": "Choose the grid connection meter in the next step",
+          "configurer_routage": "Configure a load on solar surplus (simulation) in the next step"
         }
       },
       "vehicule_marque": {
@@ -82,6 +83,22 @@
         "data": {
           "entites": "Meter power entities",
           "sens": "Measurement direction"
+        }
+      },
+      "routage_charge": {
+        "title": "Load on solar surplus (simulation)",
+        "description": "Every 30 s, Ucan decides whether it would switch this load on with the solar surplus, by priority, and logs it. **Simulation only: no relay is switched.** Real activation will come after 7 days of reviewed simulation. Loads already declared: {charges}.",
+        "data": {
+          "entite": "Load relay",
+          "nom": "Name",
+          "type": "Load type",
+          "puissance_w": "Rated power",
+          "priorite": "Priority (1 = highest)",
+          "mode": "Mode",
+          "part_solaire": "Solar share required to start",
+          "plage_debut": "Allowed window: start (optional)",
+          "plage_fin": "Allowed window: end (optional)",
+          "retirer": "Remove this load"
         }
       }
     },
@@ -377,6 +394,20 @@
         "normal": "Import positive (export negative)",
         "inverse": "Inverted (import negative)"
       }
+    },
+    "type_charge": {
+      "options": {
+        "resistif": "Resistive (water heater, heater, pool)",
+        "pac": "Heat pump (minimum on and off time 10 min)"
+      }
+    },
+    "mode_charge": {
+      "options": {
+        "arret": "Off",
+        "manuel": "Manual",
+        "surplus": "Solar surplus",
+        "programme": "Scheduled"
+      }
     }
   },
   "issues": {
@@ -670,6 +701,9 @@
       },
       "surplus": {
         "name": "Solar surplus"
+      },
+      "routage": {
+        "name": "Surplus routing (simulation)"
       }
     },
     "binary_sensor": {

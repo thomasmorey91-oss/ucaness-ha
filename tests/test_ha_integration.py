@@ -1223,3 +1223,74 @@ async def test_unite_inconnue_signalee(hass, fake_client):
     hass.states.async_set("sensor.linky_papp", "1200", {"device_class": "power", "unit_of_measurement": "VA"})
     entry = await _entry_with_options(hass, mesure_reseau={"entites": ["sensor.linky_papp"], "sens": 1})
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"mesure_unite_inconnue_{entry.entry_id}") is not None
+
+
+# ------------------------------------------------------------------ routage du surplus, simulation (lot 2)
+
+CE_OPTIONS = {"charges": [{"id": "switch.chauffe_eau", "nom": "Chauffe-eau", "type": "resistif", "priorite": 1,
+                           "puissance_w": 2000, "mode": "surplus", "part_solaire": 1.0, "plage": None}]}
+
+
+async def test_options_charge_sur_le_surplus(hass, fake_client):
+    hass.states.async_set("switch.chauffe_eau", "off")
+    entry = await _entry_with_options(hass)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "scan_interval": 60, "app_key": "", "app_secret": "", "write_enabled": False, "configurer_routage": True})
+    assert flow["step_id"] == "routage_charge"
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "entite": "switch.chauffe_eau", "nom": "Chauffe-eau", "type": "resistif", "puissance_w": 2000,
+        "priorite": 1, "mode": "surplus", "part_solaire": 100, "plage_debut": "10:00:00", "plage_fin": "17:00:00"})
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    [charge] = entry.options["routage"]["charges"]
+    assert charge["plage"] == ["10:00", "17:00"] and charge["part_solaire"] == 1.0 and charge["priorite"] == 1
+
+
+async def test_routage_simule_decide_journalise_et_ne_commande_rien(hass, fake_client):
+    from homeassistant.core import callback as _cb
+    appels = []
+    hass.states.async_set("switch.chauffe_eau", "off")
+    hass.states.async_set("sensor.em", "-2600", {"device_class": "power", "unit_of_measurement": "W"})
+
+    @_cb
+    def _espion(event):
+        if event.data.get("domain") in ("switch", "homeassistant", "input_boolean"):
+            appels.append(event.data)
+    hass.bus.async_listen("call_service", _espion)
+    await _entry_with_options(hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1}, routage=CE_OPTIONS)
+    etat = hass.states.get("sensor.ucaness_routage")
+    assert etat.state == "1"
+    [ce] = etat.attributes["charges"]
+    assert ce["en_marche_simule"] is True and "priorité 1" in ce["motif"]
+    assert etat.attributes["mode"] == "simulation" and etat.attributes["journal"][-1]["etat"] == "on"
+    assert hass.states.get("switch.chauffe_eau").state == "off"           # rien n'a été commandé
+    assert appels == []
+
+
+async def test_routage_simule_repli_si_compteur_absent(hass, fake_client):
+    hass.states.async_set("switch.chauffe_eau", "off")
+    await _entry_with_options(hass, routage=CE_OPTIONS)                     # pas de compteur local
+    [ce] = hass.states.get("sensor.ucaness_routage").attributes["charges"]
+    assert ce["en_marche_simule"] is False and ce["contrainte"] == "mesure"
+
+
+async def test_routage_sans_charge_indisponible(hass, fake_client):
+    await _entry_with_options(hass, scan_interval=60)
+    assert hass.states.get("sensor.ucaness_routage").state == "unavailable"
+
+
+async def test_routage_simule_suit_le_soleil_dans_le_temps(hass, fake_client, freezer):
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+    hass.states.async_set("switch.chauffe_eau", "off")
+    hass.states.async_set("sensor.em", "-2600", {"device_class": "power", "unit_of_measurement": "W"})
+    await _entry_with_options(hass, mesure_reseau={"entites": ["sensor.em"], "sens": 1}, routage=CE_OPTIONS)
+    assert hass.states.get("sensor.ucaness_routage").state == "1"
+    for _ in range(14):                                  # nuage : soutirage, 7 min par pas de 30 s
+        freezer.tick(timedelta(seconds=30))
+        hass.states.async_set("sensor.em", "1500", {"device_class": "power", "unit_of_measurement": "W"})
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    etat = hass.states.get("sensor.ucaness_routage")
+    assert etat.state == "0" and etat.attributes["journal"][-1]["etat"] == "off"
+    assert hass.states.get("switch.chauffe_eau").state == "off"

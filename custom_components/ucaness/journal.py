@@ -83,6 +83,6 @@ class Journal:
         return [asdict(d) for d in self._entrees]
 
     @classmethod
-    def depuis_dict(cls, donnees: Iterable[dict[str, Any]] | None) -> "Journal":
+    def depuis_dict(cls, donnees: Iterable[dict[str, Any]] | None, taille_max: int = TAILLE_MAX) -> "Journal":
         champs = Decision.__dataclass_fields__
-        return cls(Decision(**{k: v for k, v in d.items() if k in champs}) for d in (donnees or ()))
+        return cls((Decision(**{k: v for k, v in d.items() if k in champs}) for d in (donnees or ())), taille_max)
