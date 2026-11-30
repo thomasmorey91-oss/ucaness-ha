@@ -1600,7 +1600,8 @@ async def test_boucles_plateformes_et_recherche(hass, fake_client, aioclient_moc
                        {"id": "casse", "nom": "Sans lien"}]})
     r = await hass.services.async_call(DOMAIN, "chercher_boucles", {"commune": "Commune A", "recrute_seulement": True},
                                        blocking=True, return_response=True)
-    assert r["commune"] == {"nom": "Commune A", "code_insee": "00001"} and r["demonstration"] is True
+    assert r["commune"] == {"nom": "Commune A", "code_insee": "00001", "centre": [43.55, 3.78]}
+    assert r["demonstration"] is True
     noms = [o["nom"] for o in r["operations"]]
     assert noms[0] == "Boucle du stade" and "Toit de l'école (exemple)" in noms
     assert "Hangar agricole (exemple)" not in noms                  # recrutement inconnu : hors du filtre

@@ -172,6 +172,7 @@ def rechercher(operations: Iterable[Operation], code_insee: str, centre: tuple[f
                 tarif["ecart_hp_pct"] = round((op.tarif["prix_kwh_ttc"] - prix_hp) / prix_hp * 100)
         out.append({
             "id": op.cle, "nom": op.nom, "commune": op.commune_nom, "code_insee": op.code_insee,
+            "position": list(op.position) if op.position else None,
             "distance_km": round(dist, 1) if dist is not None else None, "perimetre_km": op.perimetre_km,
             "etat": op.etat, "recrutement": statut, "recrutement_verifie_le": op.recrutement_verifie_le,
             "tarif": tarif, "production": op.production, "pmo": op.pmo, "adhesion_url": op.adhesion_url,

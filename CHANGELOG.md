@@ -2,6 +2,12 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `boucles-carte`)
+
+### Intégration 0.23.1 et cartes 0.26.0 : boucles sur une carte
+- `ucaness.chercher_boucles` renvoie le centre de la commune et la position de chaque boucle.
+- `custom:ucaness-boucles-card` : vues « Liste » et « Carte » sous « Chercher ». Carte sans bibliothèque (tuiles OpenStreetMap, projection Web Mercator) : commune au centre, cercle du rayon, un repère par boucle selon son recrutement ; un appui affiche la fiche. Option `vue`.
+
 ## 30/11/2026 (branche `electricite-partagee`)
 
 ### Intégration 0.23.0 et cartes 0.25.0 : électricité partagée (dernier lot, option A)

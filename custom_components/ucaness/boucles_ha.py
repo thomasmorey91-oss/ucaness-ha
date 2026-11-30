@@ -155,7 +155,8 @@ class Boucles:
         fiches = bc.rechercher(bc.fusionner(listes), commune["code_insee"], commune["centre"], rayon_km,
                                recrute_seulement, dt_util.now().date(), prix_hp)
         return {
-            "commune": {"nom": commune["nom"], "code_insee": commune["code_insee"]},
+            "commune": {"nom": commune["nom"], "code_insee": commune["code_insee"],
+                        "centre": list(commune["centre"]) if commune["centre"] else None},
             "rayon_km": rayon_km, "recrute_seulement": recrute_seulement, "operations": fiches,
             "plateformes": etat_plateformes, "demonstration": demo,
             "liens": [{"nom": "Mon énergie collective", "url": "https://enogrid.com/outils/mon-energie-collective/"}],

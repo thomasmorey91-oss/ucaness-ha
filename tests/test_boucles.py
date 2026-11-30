@@ -88,6 +88,7 @@ def test_recherche_distance_filtre_et_tarif():
     fiches = B.rechercher(ops, "00001", CENTRE, 20, False, JOUR, prix_hp=0.25)
     assert [f["nom"] for f in fiches] == ["Ancien", "Toit de l'école"]          # même distance : ordre du nom
     ecole = next(f for f in fiches if f["nom"] == "Toit de l'école")
+    assert ecole["position"] == [43.56, 3.78]
     assert ecole["distance_km"] == 1.1 and ecole["recrutement"] == "oui" and ecole["tarif"]["ecart_hp_pct"] == -36
     ancien = next(f for f in fiches if f["nom"] == "Ancien")
     assert ancien["recrutement"] == "a_confirmer" and ancien["tarif"] is None
