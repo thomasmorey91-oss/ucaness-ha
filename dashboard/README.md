@@ -39,7 +39,7 @@ Depuis la version 0.5.0 des cartes : panneaux arrondis et boutons en relief, ani
 
 1. **Fichiers.** Copier `www/ucaness/` dans `config/www/ucaness/` (application « Samba share » ou « File editor »). Le dossier `www` est servi à l'adresse `/local/`.
 2. **Ressource.** Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource :
-   - URL : `/local/ucaness/ucaness-cards.js?v=0.22.0`
+   - URL : `/local/ucaness/ucaness-cards.js?v=0.23.0`
    - Type : module JavaScript
 
    Changer le numéro après `?v=` à chaque mise à jour du fichier, pour forcer les navigateurs à le recharger.
@@ -234,6 +234,20 @@ type: custom:ucaness-commandes-card
 ```
 
 Sous les appareils pilotés, « Ce qu'Ucan peut piloter » (0.16.0) liste toutes les fonctions de commande avec leur statut. Le bouton « Activer » (0.17.0) ouvre une fenêtre qui explique la fonction et déroule le questionnaire des options de l'intégration sans quitter le tableau de bord.
+
+### `custom:ucaness-superpose-card` (0.23.0)
+
+Historique superposé par appareil sur une journée (lot 4) : production solaire en fond (aire jaune), consommation de la maison (trait cyan pointillé) et puissance de chaque appareil (un trait par appareil), au pas de 5 minutes depuis les statistiques longues de Home Assistant (moyenne, convertie en W). Navigation jour par jour, légende qui masque ou affiche chaque courbe, valeurs de l'instant au survol. Sous le graphique : énergie du jour et durée de marche de chaque appareil. Les statistiques sur 5 minutes ne sont gardées que quelques jours (10 par défaut dans Home Assistant).
+
+```yaml
+type: custom:ucaness-superpose-card
+appareils:
+  - entity: sensor.prise_lave_linge_puissance
+    name: Lave-linge
+  - sensor.prise_lave_vaisselle_puissance
+```
+
+Options : `appareils` (entités de puissance, avec `name` et `color` facultatifs), `solaire` (`sensor.uhome_6k_puissance_solaire`), `maison` (`sensor.uhome_puissance_maison`, `false` pour la masquer), `seuil_marche_w` (20), `title`, `show_title: false`.
 
 ### `custom:ucaness-regle-card` (0.22.0)
 

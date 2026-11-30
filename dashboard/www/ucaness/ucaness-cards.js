@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.22.0';
+const UC_VERSION = '0.23.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -223,6 +223,21 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS : heure par heure",
   "carte_hours_desc": "Graphique de la journée heure par heure, avec un choix en haut.",
   "veh_titre": "Véhicule",
+  "sup_titre": "Historique par appareil",
+  "sup_aria": "Puissance de chaque appareil face au soleil, sur la journée",
+  "sup_aujourdhui": "Aujourd'hui",
+  "sup_hier": "Hier",
+  "sup_precedent": "Jour précédent",
+  "sup_suivant": "Jour suivant",
+  "sup_solaire": "Solaire",
+  "sup_maison": "Maison",
+  "sup_chargement": "Chargement de l'historique…",
+  "sup_erreur": "Historique indisponible : {message}",
+  "sup_aucun": "Aucun appareil à afficher : ajoutez-les dans l'option « appareils » de la carte.",
+  "sup_energie": "{e} kWh",
+  "sup_marche": "{h} h {m} en marche",
+  "carte_superpose_nom": "UCANESS historique par appareil",
+  "carte_superpose_desc": "Puissance de chaque appareil superposée au solaire et à la maison, jour par jour.",
   "rg_titre": "Objectif d'usage · simulateur",
   "rg_note": "Choisissez un appareil et son objectif du jour : Ucan rejoue la règle heure par heure sur le surplus des jours passés. Calcul seul, rien n'est commandé.",
   "rg_appareil": "Appareil",
@@ -798,6 +813,21 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hour by hour",
   "carte_hours_desc": "Hour-by-hour chart of the day, with a selector at the top.",
   "veh_titre": "Vehicle",
+  "sup_titre": "History by appliance",
+  "sup_aria": "Power of each appliance against solar, over the day",
+  "sup_aujourdhui": "Today",
+  "sup_hier": "Yesterday",
+  "sup_precedent": "Previous day",
+  "sup_suivant": "Next day",
+  "sup_solaire": "Solar",
+  "sup_maison": "Home",
+  "sup_chargement": "Loading history…",
+  "sup_erreur": "History unavailable: {message}",
+  "sup_aucun": "No appliance to show: add them in the card's \"appareils\" option.",
+  "sup_energie": "{e} kWh",
+  "sup_marche": "{h} h {m} running",
+  "carte_superpose_nom": "UCANESS history by appliance",
+  "carte_superpose_desc": "Power of each appliance overlaid on solar and home, day by day.",
   "rg_titre": "Usage goal · simulator",
   "rg_note": "Choose an appliance and its daily goal: Ucan replays the rule hour by hour on the surplus of past days. Calculation only, nothing is controlled.",
   "rg_appareil": "Appliance",
@@ -1373,6 +1403,21 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS：逐小时",
   "carte_hours_desc": "当天逐小时图表，顶部可切换。",
   "veh_titre": "车辆",
+  "sup_titre": "按设备的历史",
+  "sup_aria": "全天各设备功率与太阳能对比",
+  "sup_aujourdhui": "今天",
+  "sup_hier": "昨天",
+  "sup_precedent": "前一天",
+  "sup_suivant": "后一天",
+  "sup_solaire": "太阳能",
+  "sup_maison": "住宅",
+  "sup_chargement": "正在加载历史…",
+  "sup_erreur": "历史不可用：{message}",
+  "sup_aucun": "没有可显示的设备：请在卡片的“appareils”选项中添加。",
+  "sup_energie": "{e} kWh",
+  "sup_marche": "运行 {h} 小时 {m} 分",
+  "carte_superpose_nom": "UCANESS 按设备的历史",
+  "carte_superpose_desc": "逐日显示各设备功率，叠加太阳能和住宅用电。",
   "rg_titre": "使用目标 · 模拟器",
   "rg_note": "选择设备及其每日目标：Ucan 在过去几天的余电上逐小时回放规则。仅计算，不发出任何指令。",
   "rg_appareil": "设备",
@@ -1948,6 +1993,21 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: Stunde für Stunde",
   "carte_hours_desc": "Stundendiagramm des Tages, mit Auswahl oben.",
   "veh_titre": "Fahrzeug",
+  "sup_titre": "Verlauf je Gerät",
+  "sup_aria": "Leistung jedes Geräts gegenüber der Sonne, über den Tag",
+  "sup_aujourdhui": "Heute",
+  "sup_hier": "Gestern",
+  "sup_precedent": "Vorheriger Tag",
+  "sup_suivant": "Nächster Tag",
+  "sup_solaire": "Solar",
+  "sup_maison": "Haus",
+  "sup_chargement": "Verlauf wird geladen…",
+  "sup_erreur": "Verlauf nicht verfügbar: {message}",
+  "sup_aucun": "Kein Gerät anzuzeigen: in der Kartenoption „appareils“ hinzufügen.",
+  "sup_energie": "{e} kWh",
+  "sup_marche": "{h} h {m} in Betrieb",
+  "carte_superpose_nom": "UCANESS Verlauf je Gerät",
+  "carte_superpose_desc": "Leistung jedes Geräts über Solar und Haus gelegt, Tag für Tag.",
   "rg_titre": "Nutzungsziel · Simulator",
   "rg_note": "Wähle ein Gerät und sein Tagesziel: Ucan spielt die Regel Stunde für Stunde auf dem Überschuss vergangener Tage nach. Nur Berechnung, es wird nichts gesteuert.",
   "rg_appareil": "Gerät",
@@ -2523,6 +2583,21 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: ora per ora",
   "carte_hours_desc": "Grafico della giornata ora per ora, con una scelta in alto.",
   "veh_titre": "Veicolo",
+  "sup_titre": "Storico per apparecchio",
+  "sup_aria": "Potenza di ogni apparecchio rispetto al sole, nella giornata",
+  "sup_aujourdhui": "Oggi",
+  "sup_hier": "Ieri",
+  "sup_precedent": "Giorno precedente",
+  "sup_suivant": "Giorno successivo",
+  "sup_solaire": "Solare",
+  "sup_maison": "Casa",
+  "sup_chargement": "Caricamento dello storico…",
+  "sup_erreur": "Storico non disponibile: {message}",
+  "sup_aucun": "Nessun apparecchio da mostrare: aggiungili nell'opzione «appareils» della scheda.",
+  "sup_energie": "{e} kWh",
+  "sup_marche": "{h} h {m} in funzione",
+  "carte_superpose_nom": "UCANESS storico per apparecchio",
+  "carte_superpose_desc": "Potenza di ogni apparecchio sovrapposta al solare e alla casa, giorno per giorno.",
   "rg_titre": "Obiettivo d'uso · simulatore",
   "rg_note": "Scegli un apparecchio e il suo obiettivo giornaliero: Ucan riproduce la regola ora per ora sul surplus dei giorni passati. Solo calcolo, nessun comando inviato.",
   "rg_appareil": "Apparecchio",
@@ -3098,6 +3173,21 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico del día hora a hora, con un selector arriba.",
   "veh_titre": "Vehículo",
+  "sup_titre": "Historial por aparato",
+  "sup_aria": "Potencia de cada aparato frente al sol, durante el día",
+  "sup_aujourdhui": "Hoy",
+  "sup_hier": "Ayer",
+  "sup_precedent": "Día anterior",
+  "sup_suivant": "Día siguiente",
+  "sup_solaire": "Solar",
+  "sup_maison": "Casa",
+  "sup_chargement": "Cargando el historial…",
+  "sup_erreur": "Historial no disponible: {message}",
+  "sup_aucun": "Ningún aparato que mostrar: añádalos en la opción «appareils» de la tarjeta.",
+  "sup_energie": "{e} kWh",
+  "sup_marche": "{h} h {m} en marcha",
+  "carte_superpose_nom": "UCANESS historial por aparato",
+  "carte_superpose_desc": "Potencia de cada aparato superpuesta al solar y a la casa, día a día.",
   "rg_titre": "Objetivo de uso · simulador",
   "rg_note": "Elija un aparato y su objetivo diario: Ucan repite la regla hora por hora sobre el excedente de los días pasados. Solo cálculo, no se envía ninguna orden.",
   "rg_appareil": "Aparato",
@@ -3673,6 +3763,21 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico do dia hora a hora, com uma escolha no topo.",
   "veh_titre": "Veículo",
+  "sup_titre": "Histórico por aparelho",
+  "sup_aria": "Potência de cada aparelho face ao sol, ao longo do dia",
+  "sup_aujourdhui": "Hoje",
+  "sup_hier": "Ontem",
+  "sup_precedent": "Dia anterior",
+  "sup_suivant": "Dia seguinte",
+  "sup_solaire": "Solar",
+  "sup_maison": "Casa",
+  "sup_chargement": "A carregar o histórico…",
+  "sup_erreur": "Histórico indisponível: {message}",
+  "sup_aucun": "Nenhum aparelho para mostrar: adicione-os na opção «appareils» do cartão.",
+  "sup_energie": "{e} kWh",
+  "sup_marche": "{h} h {m} em funcionamento",
+  "carte_superpose_nom": "UCANESS histórico por aparelho",
+  "carte_superpose_desc": "Potência de cada aparelho sobreposta ao solar e à casa, dia a dia.",
   "rg_titre": "Objetivo de uso · simulador",
   "rg_note": "Escolha um aparelho e o seu objetivo diário: o Ucan repete a regra hora a hora sobre o excedente dos dias passados. Apenas cálculo, nada é comandado.",
   "rg_appareil": "Aparelho",
@@ -9432,6 +9537,206 @@ class UcanessRegleCard extends HTMLElement {
   }
 }
 
+/* custom:ucaness-superpose-card (lot 4) : historique superposé par appareil sur une journée.
+ *   La production solaire en fond (aire jaune), la consommation de la maison (trait cyan) et la puissance de chaque
+ *   appareil (un trait par appareil), au pas de 5 minutes (statistiques longues de Home Assistant, moyenne, en W).
+ *   Navigation jour par jour ; un appareil se masque en touchant sa légende ; le survol (ou l'appui) affiche les
+ *   valeurs de l'instant. Sous le graphique : énergie du jour et durée de marche de chaque appareil.
+ *   Options : appareils: [{entity, name, color}], solaire (sensor.uhome_6k_puissance_solaire),
+ *   maison (sensor.uhome_puissance_maison, false pour la masquer), seuil_marche_w (20), title, show_title. */
+const UC_SUP_COULEURS = ['#FF8A65', '#7FE3A0', '#B39DDB', '#4FC3F7', '#F48FB1', '#FFF176', '#A1887F', '#90A4AE'];
+const UC_SUP_PAS = 5 * 60000;
+const ucDeuxChiffres = (n) => (n < 10 ? `0${n}` : `${n}`);
+
+/* Séries alignées au pas de 5 min entre debut et fin (null quand rien n'est relevé), énergie (kWh) et durée de marche. */
+function ucSuperposeSeries(stats, ids, debutMs, finMs, seuilW) {
+  const n = Math.max(0, Math.ceil((finMs - debutMs) / UC_SUP_PAS));
+  const out = {};
+  for (const id of ids) {
+    const v = new Array(n).fill(null);
+    for (const p of (stats && stats[id]) || []) {
+      const t = typeof p.start === 'number' ? p.start : Date.parse(p.start);
+      const i = Math.floor((t - debutMs) / UC_SUP_PAS);
+      if (i >= 0 && i < n && typeof p.mean === 'number') v[i] = p.mean;
+    }
+    let wh = 0, marche = 0;
+    for (const x of v) if (x !== null) { wh += x * (UC_SUP_PAS / 3600000); if (x >= seuilW) marche += 1; }
+    out[id] = { v, kwh: wh / 1000, marche_min: marche * 5 };
+  }
+  return { n, series: out };
+}
+
+class UcanessSuperposeCard extends HTMLElement {
+  setConfig(config) {
+    this._config = Object.assign({ solaire: 'sensor.uhome_6k_puissance_solaire', maison: 'sensor.uhome_puissance_maison', seuil_marche_w: 20 }, config || {});
+    this._jour = 0;            // 0 = aujourd'hui, -1 = hier…
+    this._caches = new Set();
+    this._data = null;
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    this._render();
+  }
+
+  set hass(hass) {
+    const premier = !this._hass;
+    this._hass = hass;
+    if (premier) this._charger();
+  }
+
+  getCardSize() { return 6; }
+
+  getGridOptions() { return { columns: 12, rows: 'auto' }; }
+
+  _appareils() {
+    return (this._config.appareils || []).map((a, i) => (typeof a === 'string' ? { entity: a } : a))
+      .filter((a) => a && a.entity)
+      .map((a, i) => ({ entity: a.entity, color: a.color || UC_SUP_COULEURS[i % UC_SUP_COULEURS.length],
+        name: a.name || ((this._hass && this._hass.states[a.entity] && this._hass.states[a.entity].attributes.friendly_name) || a.entity) }));
+  }
+
+  _bornes() {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + this._jour);
+    const f = new Date(d); f.setDate(f.getDate() + 1);
+    return { debut: d.getTime(), fin: Math.min(f.getTime(), Date.now()), finJour: f.getTime() };
+  }
+
+  async _charger() {
+    const h = this._hass;
+    if (!h || typeof h.callWS !== 'function') { this._render(); return; }
+    const c = this._config;
+    const ids = [c.solaire, c.maison || null, ...this._appareils().map((a) => a.entity)].filter(Boolean);
+    const b = this._bornes();
+    this._data = { attente: true };
+    this._render();
+    try {
+      const stats = await h.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(b.debut).toISOString(),
+        end_time: new Date(b.fin).toISOString(), period: '5minute', statistic_ids: ids, types: ['mean'], units: { power: 'W' } }) || {};
+      this._data = { b, ...ucSuperposeSeries(stats, ids, b.debut, b.finJour, Number(c.seuil_marche_w) || 20) };
+    } catch (err) {
+      this._data = { erreur: (err && err.message) || String(err) };
+    }
+    this._render();
+  }
+
+  _graphique() {
+    const h = this._hass;
+    const c = this._config;
+    const d = this._data;
+    const W = 720, H = 240, g = 44, dr = 12, ht = 14, bas = 26;
+    const n = d.n;
+    const visibles = [c.solaire, c.maison, ...this._appareils().map((a) => a.entity)].filter((id) => id && !this._caches.has(id));
+    let maxi = 100;
+    for (const id of visibles) for (const x of d.series[id].v) if (x !== null && x > maxi) maxi = x;
+    const pasAxe = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find((p) => maxi / p <= 5) || 20000;
+    maxi = Math.ceil(maxi / pasAxe) * pasAxe;
+    const X = (i) => g + (i / n) * (W - g - dr);
+    const Y = (w) => ht + (1 - w / maxi) * (H - ht - bas);
+    const trace = (v) => {
+      let p = '', ouvert = false;
+      v.forEach((x, i) => { if (x === null) { ouvert = false; return; } p += `${ouvert ? 'L' : 'M'}${X(i + 0.5).toFixed(1)},${Y(x).toFixed(1)}`; ouvert = true; });
+      return p;
+    };
+    const aire = (v) => {
+      let p = '';
+      let seg = [];
+      const ferme = () => { if (seg.length) { p += `M${X(seg[0][0] + 0.5).toFixed(1)},${Y(0)}` + seg.map(([i, x]) => `L${X(i + 0.5).toFixed(1)},${Y(x).toFixed(1)}`).join('') + `L${X(seg[seg.length - 1][0] + 0.5).toFixed(1)},${Y(0)}Z`; seg = []; } };
+      v.forEach((x, i) => { if (x === null) ferme(); else seg.push([i, x]); });
+      ferme();
+      return p;
+    };
+    const graduations = Array.from({ length: Math.round(maxi / pasAxe) + 1 }, (_, k) => k * pasAxe);
+    const heures = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ucT(h, 'sup_aria'))}">`;
+    svg += graduations.map((w) => `<line x1="${g}" x2="${W - dr}" y1="${Y(w)}" y2="${Y(w)}" class="gr"/><text x="${g - 6}" y="${Y(w) + 4}" class="ax" text-anchor="end">${esc(w >= 1000 ? ucNumber(h, w / 1000, 1) + ' kW' : w + ' W')}</text>`).join('');
+    svg += heures.map((hh) => `<text x="${X(hh * 12)}" y="${H - 8}" class="ax" text-anchor="middle">${hh} h</text>`).join('');
+    if (!this._caches.has(c.solaire)) svg += `<path d="${aire(d.series[c.solaire].v)}" class="sol"/>`;
+    if (c.maison && !this._caches.has(c.maison)) svg += `<path d="${trace(d.series[c.maison].v)}" class="mai"/>`;
+    for (const a of this._appareils()) if (!this._caches.has(a.entity)) svg += `<path d="${trace(d.series[a.entity].v)}" fill="none" stroke="${esc(a.color)}" stroke-width="2"/>`;
+    svg += `<line class="cur" x1="0" x2="0" y1="${ht}" y2="${H - bas}" visibility="hidden"/><rect class="zone" x="${g}" y="${ht}" width="${W - g - dr}" height="${H - ht - bas}" fill="transparent"/></svg>`;
+    return svg;
+  }
+
+  _render() {
+    if (!this.shadowRoot || !this._config) return;
+    const h = this._hass || { states: {} };
+    const c = this._config;
+    const d = this._data;
+    const apps = this._appareils();
+    const lang = ucLang(h);
+    const b = this._bornes();
+    const titreJour = this._jour === 0 ? ucT(h, 'sup_aujourdhui') : this._jour === -1 ? ucT(h, 'sup_hier')
+      : new Date(b.debut).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
+    const legende = [[c.solaire, ucT(h, 'sup_solaire'), '#F5C542'], ...(c.maison ? [[c.maison, ucT(h, 'sup_maison'), '#00D1D6']] : []),
+      ...apps.map((a) => [a.entity, a.name, a.color])];
+    let corps;
+    if (!d || d.attente) corps = `<p class="mu">${esc(ucT(h, 'sup_chargement'))}</p>`;
+    else if (d.erreur) corps = `<p class="er">${esc(ucT(h, 'sup_erreur', { message: d.erreur }))}</p>`;
+    else if (!apps.length) corps = `<p class="mu">${esc(ucT(h, 'sup_aucun'))}</p>`;
+    else {
+      corps = `<div class="gf">${this._graphique()}<div class="bulle" hidden></div></div>
+        <ul class="tb">${apps.map((a) => { const s = d.series[a.entity]; return `<li><span class="pt" style="background:${esc(a.color)}"></span><span class="nm">${esc(a.name)}</span>
+          <span>${esc(ucT(h, 'sup_energie', { e: ucNumber(h, s.kwh, 2) }))}</span><span class="mu">${esc(ucT(h, 'sup_marche', { h: Math.floor(s.marche_min / 60), m: ucDeuxChiffres(s.marche_min % 60) }))}</span></li>`; }).join('')}</ul>`;
+    }
+    this.shadowRoot.innerHTML = `<style>${UC_BASE_CSS}
+        :host { display: block; }
+        .bx { padding: 12px; border: 1px solid var(--uc-card-border); border-radius: 14px; background: var(--uc-card-bg); display: grid; gap: 8px; }
+        .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        h2 { margin: 0; font: 700 18px var(--uc-font); color: var(--uc-value); }
+        .nav { display: flex; align-items: center; gap: 6px; color: #CFE6FF; font-size: 14px; }
+        .nav button { background: none; border: 1px solid var(--uc-tab-border); border-radius: 8px; color: #CFE6FF; font: inherit; padding: 2px 10px; cursor: pointer; }
+        .nav button:disabled { opacity: .35; cursor: default; }
+        .lg { display: flex; flex-wrap: wrap; gap: 6px; }
+        .lg button { display: inline-flex; align-items: center; gap: 5px; background: none; border: 1px solid var(--uc-tab-border); border-radius: 12px; padding: 2px 9px; color: #CFE6FF; font: inherit; font-size: 12px; cursor: pointer; }
+        .lg button[aria-pressed="false"] { opacity: .4; }
+        .lg i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+        .gf { position: relative; }
+        svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+        .gr { stroke: rgba(125, 171, 205, .18); } .ax { fill: var(--uc-muted); font-size: 11px; }
+        .sol { fill: rgba(245, 197, 66, .35); stroke: #F5C542; stroke-width: 1; }
+        .mai { fill: none; stroke: #00D1D6; stroke-width: 1.5; stroke-dasharray: 4 3; }
+        .cur { stroke: rgba(255, 255, 255, .5); }
+        .bulle { position: absolute; top: 4px; padding: 6px 8px; border: 1px solid var(--uc-tab-border); border-radius: 8px; background: rgba(6, 27, 61, .92); font-size: 12px; color: #CFE6FF; pointer-events: none; white-space: nowrap; }
+        .tb { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; color: #CFE6FF; }
+        .tb li { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 8px; align-items: center; }
+        .pt { width: 10px; height: 10px; border-radius: 50%; }
+        .mu { color: var(--uc-muted); margin: 0; font-size: 13px; } .er { color: #F5A3A3; margin: 0; font-size: 13px; }
+      </style>
+      <div class="bx">
+        <div class="hd">${c.show_title === false ? '<span></span>' : `<h2>${esc(c.title || ucT(h, 'sup_titre'))}</h2>`}
+          <div class="nav"><button type="button" id="av" aria-label="${esc(ucT(h, 'sup_precedent'))}">‹</button><span>${esc(titreJour)}</span>
+            <button type="button" id="ap" aria-label="${esc(ucT(h, 'sup_suivant'))}"${this._jour >= 0 ? ' disabled' : ''}>›</button></div></div>
+        <div class="lg">${legende.map(([id, nom, coul]) => `<button type="button" data-id="${esc(id)}" aria-pressed="${!this._caches.has(id)}"><i style="background:${esc(coul)}"></i>${esc(nom)}</button>`).join('')}</div>
+        ${corps}
+      </div>`;
+    const r = this.shadowRoot;
+    r.querySelector('#av').addEventListener('click', () => { this._jour -= 1; this._charger(); });
+    r.querySelector('#ap').addEventListener('click', () => { if (this._jour < 0) { this._jour += 1; this._charger(); } });
+    r.querySelectorAll('.lg button').forEach((bt) => bt.addEventListener('click', () => {
+      const id = bt.dataset.id;
+      if (this._caches.has(id)) this._caches.delete(id); else this._caches.add(id);
+      this._render();
+    }));
+    const zone = r.querySelector('.zone');
+    if (zone && d && d.series) {
+      const svg = r.querySelector('svg'), cur = r.querySelector('.cur'), bulle = r.querySelector('.bulle');
+      const montrer = (ev) => {
+        const box = svg.getBoundingClientRect();
+        const x = ((ev.clientX - box.left) / box.width) * 720;
+        const i = Math.max(0, Math.min(d.n - 1, Math.floor(((x - 44) / (720 - 44 - 12)) * d.n)));
+        cur.setAttribute('x1', x); cur.setAttribute('x2', x); cur.setAttribute('visibility', 'visible');
+        const t = new Date(d.b.debut + i * UC_SUP_PAS);
+        const val = (id) => { const v = d.series[id] && d.series[id].v[i]; return v === null || v === undefined ? '—' : `${ucNumber(h, Math.round(v), 0)} W`; };
+        bulle.innerHTML = `<b>${esc(t.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }))}</b><br>` +
+          legende.filter(([id]) => !this._caches.has(id)).map(([id, nom]) => `${esc(nom)} : ${esc(val(id))}`).join('<br>');
+        bulle.hidden = false;
+        bulle.style.left = `${Math.min(box.width - 160, Math.max(0, ev.clientX - box.left + 10))}px`;
+      };
+      zone.addEventListener('pointermove', montrer);
+      zone.addEventListener('pointerdown', montrer);
+      zone.addEventListener('pointerleave', () => { cur.setAttribute('visibility', 'hidden'); bulle.hidden = true; });
+    }
+  }
+}
+
 const UC_CARDS = [
   ['ucaness-layout-card', UcanessLayoutCard, ucT(null, 'carte_layout_nom'), ucT(null, 'carte_layout_desc')],
   ['ucaness-header-card', UcanessHeaderCard, ucT(null, 'carte_header_nom'), ucT(null, 'carte_header_desc')],
@@ -9456,6 +9761,7 @@ const UC_CARDS = [
   ['ucaness-trophees-card', UcanessTropheesCard, ucT(null, 'carte_trophees_nom'), ucT(null, 'carte_trophees_desc')],
   ['ucaness-bilan-periode-card', UcanessBilanPeriodeCard, ucT(null, 'carte_bilan_periode_nom'), ucT(null, 'carte_bilan_periode_desc')],
   ['ucaness-regle-card', UcanessRegleCard, ucT(null, 'carte_regle_nom'), ucT(null, 'carte_regle_desc')],
+  ['ucaness-superpose-card', UcanessSuperposeCard, ucT(null, 'carte_superpose_nom'), ucT(null, 'carte_superpose_desc')],
   ['ucaness-commandes-card', UcanessCommandesCard, ucT(null, 'carte_commandes_nom'), ucT(null, 'carte_commandes_desc')],
 ];
 
@@ -9469,4 +9775,4 @@ for (const [tag, cls, name, description] of UC_CARDS) {
 
 console.info(`%c UCANESS HOME ASSISTANT %c ${UC_VERSION} `, 'background:#0B4F8F;color:#fff;font-weight:700', 'background:#00D1D6;color:#06203F');
 
-export { UcanessRegleCard, ucRegleAppareils, UC_SILHOUETTES_ABSENTES, ucVehiculePilotage, ucBilanParJour, UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
+export { UcanessSuperposeCard, ucSuperposeSeries, UcanessRegleCard, ucRegleAppareils, UC_SILHOUETTES_ABSENTES, ucVehiculePilotage, ucBilanParJour, UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
