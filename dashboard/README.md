@@ -39,7 +39,7 @@ Depuis la version 0.5.0 des cartes : panneaux arrondis et boutons en relief, ani
 
 1. **Fichiers.** Copier `www/ucaness/` dans `config/www/ucaness/` (application « Samba share » ou « File editor »). Le dossier `www` est servi à l'adresse `/local/`.
 2. **Ressource.** Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource :
-   - URL : `/local/ucaness/ucaness-cards.js?v=0.20.1`
+   - URL : `/local/ucaness/ucaness-cards.js?v=0.21.0`
    - Type : module JavaScript
 
    Changer le numéro après `?v=` à chaque mise à jour du fichier, pour forcer les navigateurs à le recharger.
@@ -188,7 +188,8 @@ La voiture de la maison, telle que réglée dans les options de l'intégration (
 - **Détourage automatique (facultatif)** : lancer `tools/vehicules/installer_detourage.sh`, puis copier `www/ucaness/detourage/` (19 Mo : modèle u2netp, Apache-2.0 ; onnxruntime-web 1.31.1, MIT) dans `/config/www/ucaness/detourage/`. Sans ces fichiers, détourage simple d'un fond uni, avec une tolérance réglable : photographier la voiture devant un mur ou un ciel dégagé.
 - **Charge** : barre avec l'objectif (trait orange) ; si la voiture ne transmet pas sa charge, un champ permet de la saisir au branchement.
 - **Planifier la recharge** : appelle `ucaness.planifier_recharge_vehicule` (calcul seul) et affiche les plages, l'énergie, le coût estimé et la part solaire ; « réseau, batterie maison tenue » signale les plages où la batterie de la maison ne doit pas alimenter la voiture.
-- Options : `entity` (`sensor.ucaness_vehicule`), `charger_entity` (état de la borne, par exemple `sensor.wallbox_status_description`), `title`.
+- **Pilotage de la recharge** (0.21.0) : niveau de gestion (observation, non activé, simulation jour n sur 7), stratégie recommandée avec ses seuils et « Pourquoi ce choix » (motifs, hypothèses, autres stratégies). Pendant la simulation, recharge immédiate de 2, 4 ou 10 h ou suspension, avec compte à rebours (`ucaness.deroger`) : rien n'est envoyé à la borne.
+- Options : `entity` (`sensor.ucaness_vehicule`), `charger_entity` (état de la borne, par exemple `sensor.wallbox_status_description`), `title`, `pilotage: false` (masque le bloc de pilotage), `recommandation` (`sensor.ucan_recharge_recommandee`), `recharge` (`sensor.ucan_recharge_simulee`).
 
 L'image téléversée est servie par Home Assistant à une adresse difficile à deviner mais sans mot de passe, comme le dossier `www` : n'utilisez pas une photo où l'on voit la plaque d'immatriculation ou la maison si cela vous gêne.
 
