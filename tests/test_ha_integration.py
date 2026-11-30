@@ -1575,6 +1575,48 @@ async def test_surveillance_solaire_ciel_clair(hass, fake_client):
     assert etat.attributes["ciel_clair"]["jours_clairs"] == 17
 
 
+async def test_boucles_plateformes_et_recherche(hass, fake_client, aioclient_mock):
+    """Plateforme branchée par les options, commune par geo.api.gouv.fr, fusion avec la démonstration."""
+    entry = await _entry_with_options(hass)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "scan_interval": 60, "app_key": "", "app_secret": "", "write_enabled": False, "configurer_boucles": True})
+    assert flow["step_id"] == "boucles"
+    erreur = await hass.config_entries.options.async_configure(flow["flow_id"], {"nom": "P1", "url": "http://p1"})
+    assert erreur["errors"] == {"url": "adresse_invalide"}
+    await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "nom": "P1", "url": "https://p1.example/", "cle": "secret", "demonstration": True})
+    await hass.async_block_till_done()
+    assert entry.options["boucles"] == {"plateformes": [{"nom": "P1", "url": "https://p1.example", "cle": "secret"}],
+                                        "demonstration": True}
+    aioclient_mock.get("https://geo.api.gouv.fr/communes", json=[
+        {"nom": "Commune A", "code": "00001", "centre": {"type": "Point", "coordinates": [3.78, 43.55]}}])
+    aioclient_mock.get("https://p1.example/ucan/v1/operations", json={"plateforme": "P1", "mis_a_jour": "2026-12-01",
+        "operations": [{"id": "op-1", "nom": "Boucle du stade", "commune": {"nom": "Commune A", "code_insee": "00001"},
+                        "position": {"lat": 43.56, "lon": 3.78}, "etat": "en_service", "recrute_particuliers": "oui",
+                        "recrutement_verifie_le": dt_util.now().date().isoformat(),
+                        "adhesion_url": "https://p1.example/rejoindre", "pmo": {"nom": "Association A"},
+                        "mis_a_jour": "2026-12-01"},
+                       {"id": "casse", "nom": "Sans lien"}]})
+    r = await hass.services.async_call(DOMAIN, "chercher_boucles", {"commune": "Commune A", "recrute_seulement": True},
+                                       blocking=True, return_response=True)
+    assert r["commune"] == {"nom": "Commune A", "code_insee": "00001"} and r["demonstration"] is True
+    noms = [o["nom"] for o in r["operations"]]
+    assert noms[0] == "Boucle du stade" and "Toit de l'école (exemple)" in noms
+    assert "Hangar agricole (exemple)" not in noms                  # recrutement inconnu : hors du filtre
+    p1 = next(p for p in r["plateformes"] if p["nom"] == "P1")
+    assert p1 == {"nom": "P1", "statut": "ok", "ecartees": 1, "mis_a_jour": "2026-12-01"}
+    appel = next(c for c in aioclient_mock.mock_calls if "p1.example" in str(c[1]))
+    assert appel[3]["Authorization"] == "Bearer secret"
+    # Plateforme muette sur une autre commune : statut « erreur », la démonstration reste.
+    aioclient_mock.clear_requests()
+    aioclient_mock.get("https://geo.api.gouv.fr/communes/00002", json={"nom": "Commune B", "code": "00002"})
+    aioclient_mock.get("https://p1.example/ucan/v1/operations", status=500)
+    r = await hass.services.async_call(DOMAIN, "chercher_boucles", {"commune": "00002"}, blocking=True,
+                                       return_response=True)
+    assert next(p for p in r["plateformes"] if p["nom"] == "P1")["statut"] == "erreur"
+
+
 async def test_suggestions_aucune_avant_14_jours(hass, fake_client):
     from datetime import date as _d
     entry = await _entry_with_options(hass, reglages={"prix_hp": 0.25, "prix_hc": 0.18, "prix_injection": 0.04,

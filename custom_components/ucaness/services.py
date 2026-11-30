@@ -69,6 +69,7 @@ SERVICE_NE_PLUS_PROPOSER = "ne_plus_proposer"
 SERVICE_RECOMMANDER = "recommander_recharge"
 SERVICE_DEROGER = "deroger"
 SERVICE_SIMULER_REGLE = "simuler_regle"
+SERVICE_CHERCHER_BOUCLES = "chercher_boucles"
 CHARGE_VEHICULE = "recharge_vehicule"
 
 ATTR_ENTRY = "config_entry_id"
@@ -179,6 +180,12 @@ SIMULER_REGLE_SCHEMA = vol.Schema({
     vol.Optional("debut"): cv.time,
     vol.Optional("fin"): cv.time,
     vol.Optional("jours", default=30): vol.All(vol.Coerce(int), vol.Range(min=7, max=60)),
+})
+CHERCHER_BOUCLES_SCHEMA = vol.Schema({
+    vol.Optional(ATTR_ENTRY): cv.string,
+    vol.Optional("commune"): cv.string,
+    vol.Optional("rayon_km", default=20): vol.All(vol.Coerce(int), vol.In((2, 10, 20))),
+    vol.Optional("recrute_seulement", default=False): cv.boolean,
 })
 SIMULER_SCHEMA = vol.Schema(
     {
@@ -614,6 +621,19 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                           "mode": regle.mode}}
 
     hass.services.async_register(DOMAIN, SERVICE_SIMULER_REGLE, simuler_regle, schema=SIMULER_REGLE_SCHEMA,
+                                 supports_response=SupportsResponse.ONLY)
+
+    async def chercher_boucles(call: ServiceCall) -> ServiceResponse:
+        """Électricité partagée : opérations publiées par les plateformes branchées autour d'une commune
+        (la commune de Home Assistant par défaut). Lecture seule ; l'adhésion se fait chez la plateforme."""
+        entry = _entry(hass, call)
+        d = call.data
+        prix_hp = reglages.valeur(hass, entry, "prix_hp")
+        return await _coordinator(hass, entry).boucles.chercher(
+            d.get("commune"), d["rayon_km"], d["recrute_seulement"],
+            float(prix_hp) if isinstance(prix_hp, (int, float)) else None)
+
+    hass.services.async_register(DOMAIN, SERVICE_CHERCHER_BOUCLES, chercher_boucles, schema=CHERCHER_BOUCLES_SCHEMA,
                                  supports_response=SupportsResponse.ONLY)
 
     async def recommander_recharge(call: ServiceCall) -> ServiceResponse:

@@ -70,7 +70,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.24.3';
+const UC_VERSION = '0.25.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -224,6 +224,42 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS : heure par heure",
   "carte_hours_desc": "Graphique de la journée heure par heure, avec un choix en haut.",
   "veh_titre": "Véhicule",
+  "bcl_titre": "Électricité partagée",
+  "bcl_note": "Boucles d'autoconsommation collective publiées par les plateformes partenaires, autour de votre commune. L'adhésion se fait sur la plateforme.",
+  "bcl_commune": "Commune",
+  "bcl_commune_aide": "Nom ou code Insee",
+  "bcl_rayon": "Rayon",
+  "bcl_km": "{km} km",
+  "bcl_filtre_recrute": "Recrute des particuliers",
+  "bcl_chercher": "Chercher",
+  "bcl_recherche": "Recherche en cours…",
+  "bcl_erreur": "La recherche a échoué : {message}",
+  "bcl_commune_introuvable": "Commune introuvable. Vérifiez le nom ou le code Insee.",
+  "bcl_autour": "Autour de {commune}, {km} km",
+  "bcl_aucune_plateforme": "aucune plateforme branchée",
+  "bcl_demonstration": "Démonstration : les boucles marquées « exemple » sont fictives.",
+  "bcl_cache": "{nom} ne répond pas : dernière réponse connue affichée.",
+  "bcl_muette": "{nom} ne répond pas.",
+  "bcl_aucune": "Aucune boucle recensée pour cette commune.",
+  "bcl_ailleurs": "Chercher aussi sur :",
+  "bcl_recrute": "Recrute des particuliers",
+  "bcl_a_confirmer": "À confirmer",
+  "bcl_ne_recrute_pas": "Ne recrute pas",
+  "bcl_distance": "{km} km · {commune}",
+  "bcl_etat_en_projet": "en projet",
+  "bcl_etat_en_service": "en service",
+  "bcl_etat_complete": "complète",
+  "bcl_etat_terminee": "terminée",
+  "bcl_puissance": "{kwc} kWc",
+  "bcl_pmo": "Organisateur : {nom}",
+  "bcl_tarif": "{prix} € le kWh partagé",
+  "bcl_ecart_hp": "{pct} % face à vos heures pleines",
+  "bcl_tarif_a_demander": "Tarif à demander",
+  "bcl_eligibilite": "Éligibilité à vérifier auprès de l'organisateur.",
+  "bcl_source": "Source : {plateformes}, mise à jour le {date}",
+  "bcl_rejoindre": "Rejoindre",
+  "carte_boucles_nom": "UCANESS électricité partagée",
+  "carte_boucles_desc": "Boucles d'autoconsommation collective publiées par les plateformes, autour d'une commune.",
   "sv_titre": "Estimé avant l'ajout, mesuré après",
   "sv_en_cours": "Comparaison avec l'estimation : jour {n} sur {total}",
   "sv_estime": "Estimé : {bas} à {haut} € par an",
@@ -829,6 +865,42 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hour by hour",
   "carte_hours_desc": "Hour-by-hour chart of the day, with a selector at the top.",
   "veh_titre": "Vehicle",
+  "bcl_titre": "Shared electricity",
+  "bcl_note": "Collective self-consumption loops published by partner platforms around your town. Joining happens on the platform.",
+  "bcl_commune": "Town",
+  "bcl_commune_aide": "Name or INSEE code",
+  "bcl_rayon": "Radius",
+  "bcl_km": "{km} km",
+  "bcl_filtre_recrute": "Recruiting households",
+  "bcl_chercher": "Search",
+  "bcl_recherche": "Searching…",
+  "bcl_erreur": "The search failed: {message}",
+  "bcl_commune_introuvable": "Town not found. Check the name or INSEE code.",
+  "bcl_autour": "Around {commune}, {km} km",
+  "bcl_aucune_plateforme": "no platform connected",
+  "bcl_demonstration": "Demonstration: loops marked “example” are fictitious.",
+  "bcl_cache": "{nom} is not responding: last known answer shown.",
+  "bcl_muette": "{nom} is not responding.",
+  "bcl_aucune": "No loop listed for this town.",
+  "bcl_ailleurs": "Also search on:",
+  "bcl_recrute": "Recruiting households",
+  "bcl_a_confirmer": "To be confirmed",
+  "bcl_ne_recrute_pas": "Not recruiting",
+  "bcl_distance": "{km} km · {commune}",
+  "bcl_etat_en_projet": "planned",
+  "bcl_etat_en_service": "in operation",
+  "bcl_etat_complete": "full",
+  "bcl_etat_terminee": "ended",
+  "bcl_puissance": "{kwc} kWp",
+  "bcl_pmo": "Organiser: {nom}",
+  "bcl_tarif": "€{prix} per shared kWh",
+  "bcl_ecart_hp": "{pct}% compared with your peak-hour price",
+  "bcl_tarif_a_demander": "Price on request",
+  "bcl_eligibilite": "Eligibility to be checked with the organiser.",
+  "bcl_source": "Source: {plateformes}, updated {date}",
+  "bcl_rejoindre": "Join",
+  "carte_boucles_nom": "UCANESS shared electricity",
+  "carte_boucles_desc": "Collective self-consumption loops published by platforms around a town.",
   "sv_titre": "Estimated before, measured after",
   "sv_en_cours": "Comparison with the estimate: day {n} of {total}",
   "sv_estime": "Estimated: {bas} to {haut} € per year",
@@ -1434,6 +1506,42 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS：逐小时",
   "carte_hours_desc": "当天逐小时图表，顶部可切换。",
   "veh_titre": "车辆",
+  "bcl_titre": "共享电力",
+  "bcl_note": "合作平台在您所在市镇周边发布的集体自发自用社区。加入需在平台上完成。",
+  "bcl_commune": "市镇",
+  "bcl_commune_aide": "名称或 INSEE 代码",
+  "bcl_rayon": "半径",
+  "bcl_km": "{km} 公里",
+  "bcl_filtre_recrute": "招募家庭",
+  "bcl_chercher": "搜索",
+  "bcl_recherche": "正在搜索…",
+  "bcl_erreur": "搜索失败：{message}",
+  "bcl_commune_introuvable": "未找到该市镇。请检查名称或 INSEE 代码。",
+  "bcl_autour": "{commune} 周边 {km} 公里",
+  "bcl_aucune_plateforme": "尚未接入平台",
+  "bcl_demonstration": "演示：标为“示例”的社区为虚构。",
+  "bcl_cache": "{nom} 无响应：显示最近一次结果。",
+  "bcl_muette": "{nom} 无响应。",
+  "bcl_aucune": "该市镇暂无已登记的社区。",
+  "bcl_ailleurs": "也可以在以下平台搜索：",
+  "bcl_recrute": "招募家庭",
+  "bcl_a_confirmer": "待确认",
+  "bcl_ne_recrute_pas": "不招募",
+  "bcl_distance": "{km} 公里 · {commune}",
+  "bcl_etat_en_projet": "筹备中",
+  "bcl_etat_en_service": "运行中",
+  "bcl_etat_complete": "已满员",
+  "bcl_etat_terminee": "已结束",
+  "bcl_puissance": "{kwc} kWp",
+  "bcl_pmo": "组织方：{nom}",
+  "bcl_tarif": "共享电每度 {prix} €",
+  "bcl_ecart_hp": "与您的高峰电价相比 {pct}%",
+  "bcl_tarif_a_demander": "价格需询问",
+  "bcl_eligibilite": "是否符合条件请向组织方确认。",
+  "bcl_source": "来源：{plateformes}，更新于 {date}",
+  "bcl_rejoindre": "加入",
+  "carte_boucles_nom": "UCANESS 共享电力",
+  "carte_boucles_desc": "平台在某市镇周边发布的集体自发自用社区。",
   "sv_titre": "加装前估算，加装后实测",
   "sv_en_cours": "与估算对比：第 {n} 天，共 {total} 天",
   "sv_estime": "估算：每年 {bas} 至 {haut} €",
@@ -2039,6 +2147,42 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: Stunde für Stunde",
   "carte_hours_desc": "Stundendiagramm des Tages, mit Auswahl oben.",
   "veh_titre": "Fahrzeug",
+  "bcl_titre": "Geteilter Strom",
+  "bcl_note": "Von Partnerplattformen veröffentlichte Gemeinschaften der Eigenversorgung rund um Ihre Gemeinde. Der Beitritt erfolgt auf der Plattform.",
+  "bcl_commune": "Gemeinde",
+  "bcl_commune_aide": "Name oder INSEE-Code",
+  "bcl_rayon": "Radius",
+  "bcl_km": "{km} km",
+  "bcl_filtre_recrute": "Nimmt Haushalte auf",
+  "bcl_chercher": "Suchen",
+  "bcl_recherche": "Suche läuft…",
+  "bcl_erreur": "Die Suche ist fehlgeschlagen: {message}",
+  "bcl_commune_introuvable": "Gemeinde nicht gefunden. Prüfen Sie Name oder INSEE-Code.",
+  "bcl_autour": "Rund um {commune}, {km} km",
+  "bcl_aucune_plateforme": "keine Plattform angebunden",
+  "bcl_demonstration": "Demonstration: Als „Beispiel“ markierte Gemeinschaften sind fiktiv.",
+  "bcl_cache": "{nom} antwortet nicht: letzte bekannte Antwort angezeigt.",
+  "bcl_muette": "{nom} antwortet nicht.",
+  "bcl_aucune": "Für diese Gemeinde ist keine Gemeinschaft erfasst.",
+  "bcl_ailleurs": "Auch suchen auf:",
+  "bcl_recrute": "Nimmt Haushalte auf",
+  "bcl_a_confirmer": "Zu bestätigen",
+  "bcl_ne_recrute_pas": "Nimmt niemanden auf",
+  "bcl_distance": "{km} km · {commune}",
+  "bcl_etat_en_projet": "in Planung",
+  "bcl_etat_en_service": "in Betrieb",
+  "bcl_etat_complete": "voll",
+  "bcl_etat_terminee": "beendet",
+  "bcl_puissance": "{kwc} kWp",
+  "bcl_pmo": "Organisator: {nom}",
+  "bcl_tarif": "{prix} € je geteilter kWh",
+  "bcl_ecart_hp": "{pct} % gegenüber Ihrem Hochtarif",
+  "bcl_tarif_a_demander": "Preis auf Anfrage",
+  "bcl_eligibilite": "Teilnahmeberechtigung beim Organisator prüfen.",
+  "bcl_source": "Quelle: {plateformes}, aktualisiert am {date}",
+  "bcl_rejoindre": "Beitreten",
+  "carte_boucles_nom": "UCANESS geteilter Strom",
+  "carte_boucles_desc": "Von Plattformen veröffentlichte Gemeinschaften der Eigenversorgung rund um eine Gemeinde.",
   "sv_titre": "Vorher geschätzt, nachher gemessen",
   "sv_en_cours": "Vergleich mit der Schätzung: Tag {n} von {total}",
   "sv_estime": "Geschätzt: {bas} bis {haut} € pro Jahr",
@@ -2644,6 +2788,42 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: ora per ora",
   "carte_hours_desc": "Grafico della giornata ora per ora, con una scelta in alto.",
   "veh_titre": "Veicolo",
+  "bcl_titre": "Elettricità condivisa",
+  "bcl_note": "Comunità di autoconsumo collettivo pubblicate dalle piattaforme partner attorno al vostro comune. L'adesione avviene sulla piattaforma.",
+  "bcl_commune": "Comune",
+  "bcl_commune_aide": "Nome o codice INSEE",
+  "bcl_rayon": "Raggio",
+  "bcl_km": "{km} km",
+  "bcl_filtre_recrute": "Recluta famiglie",
+  "bcl_chercher": "Cerca",
+  "bcl_recherche": "Ricerca in corso…",
+  "bcl_erreur": "La ricerca non è riuscita: {message}",
+  "bcl_commune_introuvable": "Comune non trovato. Verificate il nome o il codice INSEE.",
+  "bcl_autour": "Attorno a {commune}, {km} km",
+  "bcl_aucune_plateforme": "nessuna piattaforma collegata",
+  "bcl_demonstration": "Dimostrazione: le comunità segnate «esempio» sono fittizie.",
+  "bcl_cache": "{nom} non risponde: mostrata l'ultima risposta nota.",
+  "bcl_muette": "{nom} non risponde.",
+  "bcl_aucune": "Nessuna comunità censita per questo comune.",
+  "bcl_ailleurs": "Cercate anche su:",
+  "bcl_recrute": "Recluta famiglie",
+  "bcl_a_confirmer": "Da confermare",
+  "bcl_ne_recrute_pas": "Non recluta",
+  "bcl_distance": "{km} km · {commune}",
+  "bcl_etat_en_projet": "in progetto",
+  "bcl_etat_en_service": "in funzione",
+  "bcl_etat_complete": "al completo",
+  "bcl_etat_terminee": "conclusa",
+  "bcl_puissance": "{kwc} kWp",
+  "bcl_pmo": "Organizzatore: {nom}",
+  "bcl_tarif": "{prix} € per kWh condiviso",
+  "bcl_ecart_hp": "{pct} % rispetto alla vostra fascia di punta",
+  "bcl_tarif_a_demander": "Prezzo su richiesta",
+  "bcl_eligibilite": "Idoneità da verificare con l'organizzatore.",
+  "bcl_source": "Fonte: {plateformes}, aggiornato il {date}",
+  "bcl_rejoindre": "Aderire",
+  "carte_boucles_nom": "UCANESS elettricità condivisa",
+  "carte_boucles_desc": "Comunità di autoconsumo collettivo pubblicate dalle piattaforme attorno a un comune.",
   "sv_titre": "Stimato prima, misurato dopo",
   "sv_en_cours": "Confronto con la stima: giorno {n} di {total}",
   "sv_estime": "Stimato: da {bas} a {haut} € all'anno",
@@ -3249,6 +3429,42 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico del día hora a hora, con un selector arriba.",
   "veh_titre": "Vehículo",
+  "bcl_titre": "Electricidad compartida",
+  "bcl_note": "Comunidades de autoconsumo colectivo publicadas por las plataformas asociadas alrededor de su municipio. La adhesión se hace en la plataforma.",
+  "bcl_commune": "Municipio",
+  "bcl_commune_aide": "Nombre o código INSEE",
+  "bcl_rayon": "Radio",
+  "bcl_km": "{km} km",
+  "bcl_filtre_recrute": "Busca hogares",
+  "bcl_chercher": "Buscar",
+  "bcl_recherche": "Buscando…",
+  "bcl_erreur": "La búsqueda ha fallado: {message}",
+  "bcl_commune_introuvable": "Municipio no encontrado. Compruebe el nombre o el código INSEE.",
+  "bcl_autour": "Alrededor de {commune}, {km} km",
+  "bcl_aucune_plateforme": "ninguna plataforma conectada",
+  "bcl_demonstration": "Demostración: las comunidades marcadas «ejemplo» son ficticias.",
+  "bcl_cache": "{nom} no responde: se muestra la última respuesta conocida.",
+  "bcl_muette": "{nom} no responde.",
+  "bcl_aucune": "Ninguna comunidad registrada para este municipio.",
+  "bcl_ailleurs": "Busque también en:",
+  "bcl_recrute": "Busca hogares",
+  "bcl_a_confirmer": "Por confirmar",
+  "bcl_ne_recrute_pas": "No busca",
+  "bcl_distance": "{km} km · {commune}",
+  "bcl_etat_en_projet": "en proyecto",
+  "bcl_etat_en_service": "en servicio",
+  "bcl_etat_complete": "completa",
+  "bcl_etat_terminee": "terminada",
+  "bcl_puissance": "{kwc} kWp",
+  "bcl_pmo": "Organizador: {nom}",
+  "bcl_tarif": "{prix} € el kWh compartido",
+  "bcl_ecart_hp": "{pct} % frente a su precio de punta",
+  "bcl_tarif_a_demander": "Precio a consultar",
+  "bcl_eligibilite": "Elegibilidad a comprobar con el organizador.",
+  "bcl_source": "Fuente: {plateformes}, actualizado el {date}",
+  "bcl_rejoindre": "Unirse",
+  "carte_boucles_nom": "UCANESS electricidad compartida",
+  "carte_boucles_desc": "Comunidades de autoconsumo colectivo publicadas por las plataformas alrededor de un municipio.",
   "sv_titre": "Estimado antes, medido después",
   "sv_en_cours": "Comparación con la estimación: día {n} de {total}",
   "sv_estime": "Estimado: de {bas} a {haut} € al año",
@@ -3854,6 +4070,42 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico do dia hora a hora, com uma escolha no topo.",
   "veh_titre": "Veículo",
+  "bcl_titre": "Eletricidade partilhada",
+  "bcl_note": "Comunidades de autoconsumo coletivo publicadas pelas plataformas parceiras em torno do seu município. A adesão faz-se na plataforma.",
+  "bcl_commune": "Município",
+  "bcl_commune_aide": "Nome ou código INSEE",
+  "bcl_rayon": "Raio",
+  "bcl_km": "{km} km",
+  "bcl_filtre_recrute": "Recruta famílias",
+  "bcl_chercher": "Pesquisar",
+  "bcl_recherche": "A pesquisar…",
+  "bcl_erreur": "A pesquisa falhou: {message}",
+  "bcl_commune_introuvable": "Município não encontrado. Verifique o nome ou o código INSEE.",
+  "bcl_autour": "Em torno de {commune}, {km} km",
+  "bcl_aucune_plateforme": "nenhuma plataforma ligada",
+  "bcl_demonstration": "Demonstração: as comunidades marcadas «exemplo» são fictícias.",
+  "bcl_cache": "{nom} não responde: mostrada a última resposta conhecida.",
+  "bcl_muette": "{nom} não responde.",
+  "bcl_aucune": "Nenhuma comunidade registada para este município.",
+  "bcl_ailleurs": "Pesquise também em:",
+  "bcl_recrute": "Recruta famílias",
+  "bcl_a_confirmer": "A confirmar",
+  "bcl_ne_recrute_pas": "Não recruta",
+  "bcl_distance": "{km} km · {commune}",
+  "bcl_etat_en_projet": "em projeto",
+  "bcl_etat_en_service": "em funcionamento",
+  "bcl_etat_complete": "completa",
+  "bcl_etat_terminee": "terminada",
+  "bcl_puissance": "{kwc} kWp",
+  "bcl_pmo": "Organizador: {nom}",
+  "bcl_tarif": "{prix} € por kWh partilhado",
+  "bcl_ecart_hp": "{pct} % face ao seu preço de ponta",
+  "bcl_tarif_a_demander": "Preço a pedir",
+  "bcl_eligibilite": "Elegibilidade a verificar junto do organizador.",
+  "bcl_source": "Fonte: {plateformes}, atualizado a {date}",
+  "bcl_rejoindre": "Aderir",
+  "carte_boucles_nom": "UCANESS eletricidade partilhada",
+  "carte_boucles_desc": "Comunidades de autoconsumo coletivo publicadas pelas plataformas em torno de um município.",
   "sv_titre": "Estimado antes, medido depois",
   "sv_en_cours": "Comparação com a estimativa: dia {n} de {total}",
   "sv_estime": "Estimado: {bas} a {haut} € por ano",
@@ -9680,6 +9932,139 @@ class UcanessRegleCard extends HTMLElement {
   }
 }
 
+/* custom:ucaness-boucles-card : électricité partagée. Recherche, par commune, des opérations d'autoconsommation
+ *   collective publiées par les plateformes branchées (service ucaness.chercher_boucles, contrat d'API Ucan).
+ *   Aucune liste tenue à la main : chaque fiche cite sa plateforme et sa date. L'adhésion se fait chez la plateforme
+ *   (bouton « Rejoindre ») ; l'éligibilité est toujours à vérifier auprès de l'organisateur (PMO).
+ *   Options : title, show_title (true), rayon_km (20), recrute_seulement (false). */
+class UcanessBouclesCard extends HTMLElement {
+  setConfig(config) {
+    this._config = Object.assign({}, config || {});
+    this._f = { commune: '', rayon: Number(this._config.rayon_km) || 20, recrute: !!this._config.recrute_seulement };
+    this._res = null;
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    this._render();
+  }
+
+  set hass(hass) {
+    const premier = !this._hass;
+    this._hass = hass;
+    if (premier) { this._render(); this._chercher(); }    // première recherche : la commune de Home Assistant
+  }
+
+  getCardSize() { return 6; }
+
+  getGridOptions() { return { columns: 12, rows: 'auto' }; }
+
+  _lire() {
+    const r = this.shadowRoot;
+    if (!r.querySelector('#co')) return;
+    this._f = { commune: r.querySelector('#co').value.trim(), rayon: Number(r.querySelector('#ra').value), recrute: r.querySelector('#rc').checked };
+  }
+
+  async _chercher() {
+    if (!this._hass) return;
+    this._lire();
+    const f = this._f;
+    const data = { rayon_km: f.rayon, recrute_seulement: f.recrute };
+    if (f.commune) data.commune = f.commune;
+    this._res = { attente: true };
+    this._render();
+    try {
+      const r = await this._hass.callWS({ type: 'call_service', domain: 'ucaness', service: 'chercher_boucles', service_data: data, return_response: true });
+      this._res = r.response || {};
+      if (!f.commune && this._res.commune) this._f.commune = this._res.commune.nom || '';
+    } catch (err) {
+      this._res = { erreur: ucT(this._hass, 'bcl_erreur', { message: (err && err.message) || String(err) }) };
+    }
+    this._render();
+  }
+
+  _fiche(o) {
+    const h = this._hass;
+    const badge = { oui: ['ok', 'bcl_recrute'], a_confirmer: ['ac', 'bcl_a_confirmer'], non: ['no', 'bcl_ne_recrute_pas'] }[o.recrutement] || ['ac', 'bcl_a_confirmer'];
+    const lieu = o.distance_km === null || o.distance_km === undefined ? esc(o.commune)
+      : esc(ucT(h, 'bcl_distance', { km: ucNumber(h, o.distance_km, 1), commune: o.commune }));
+    const t = o.tarif;
+    const tarif = t ? esc(ucT(h, 'bcl_tarif', { prix: ucNumber(h, t.prix_kwh_ttc, Number.isInteger(Math.round(t.prix_kwh_ttc * 1e6) / 1e4) ? 2 : 4) }))
+        + (t.ecart_hp_pct !== null && t.ecart_hp_pct !== undefined ? ` · ${esc(ucT(h, 'bcl_ecart_hp', { pct: ucNumber(h, t.ecart_hp_pct, 0) }))}` : '')
+      : esc(ucT(h, 'bcl_tarif_a_demander'));
+    const prod = o.production && o.production.puissance_kwc ? ` · ${esc(ucT(h, 'bcl_puissance', { kwc: ucNumber(h, o.production.puissance_kwc, 0) }))}` : '';
+    const date = String(o.mis_a_jour || '').slice(0, 10);
+    return `<li class="fi">
+        <div class="tt"><b>${esc(o.nom)}</b><span class="bd ${badge[0]}">${esc(ucT(h, badge[1]))}</span></div>
+        <div class="li">${lieu} · ${esc(ucT(h, { en_projet: 'bcl_etat_en_projet', en_service: 'bcl_etat_en_service', complete: 'bcl_etat_complete', terminee: 'bcl_etat_terminee' }[o.etat] || 'bcl_etat_en_service'))}${prod}</div>
+        <div class="li">${esc(ucT(h, 'bcl_pmo', { nom: (o.pmo && o.pmo.nom) || '' }))}</div>
+        <div class="li">${tarif}</div>
+        <div class="mu">${esc(ucT(h, 'bcl_eligibilite'))}</div>
+        <div class="mu">${esc(ucT(h, 'bcl_source', { plateformes: (o.sources || []).join(', '), date }))}</div>
+        <a class="uc-key btn" href="${esc(o.adhesion_url)}" target="_blank" rel="noopener noreferrer">${esc(ucT(h, 'bcl_rejoindre'))}</a>
+      </li>`;
+  }
+
+  _resultat() {
+    const h = this._hass;
+    const r = this._res;
+    if (!r) return '';
+    if (r.attente) return `<p class="mu">${esc(ucT(h, 'bcl_recherche'))}</p>`;
+    if (r.erreur === 'commune_introuvable' || (!r.erreur && !r.commune)) return `<p class="er">${esc(ucT(h, 'bcl_commune_introuvable'))}</p>`;
+    if (r.erreur) return `<p class="er">${esc(r.erreur)}</p>`;
+    const pl = r.plateformes || [];
+    const muettes = pl.filter((p) => p.statut !== 'ok');
+    const entete = `<p class="mu">${esc(ucT(h, 'bcl_autour', { commune: r.commune.nom, km: r.rayon_km }))}${pl.length ? '' : ` · ${esc(ucT(h, 'bcl_aucune_plateforme'))}`}</p>`
+      + (r.demonstration ? `<p class="dm">${esc(ucT(h, 'bcl_demonstration'))}</p>` : '')
+      + muettes.map((p) => `<p class="mu">${esc(ucT(h, p.statut === 'cache' ? 'bcl_cache' : 'bcl_muette', { nom: p.nom }))}</p>`).join('');
+    const ops = r.operations || [];
+    if (!ops.length) {
+      const liens = (r.liens || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nom)}</a>`).join(' · ');
+      return `${entete}<p class="li">${esc(ucT(h, 'bcl_aucune'))}</p>${liens ? `<p class="li">${esc(ucT(h, 'bcl_ailleurs'))} ${liens}</p>` : ''}`;
+    }
+    return `${entete}<ul class="ls">${ops.map((o) => this._fiche(o)).join('')}</ul>`;
+  }
+
+  _render() {
+    if (!this.shadowRoot || !this._config) return;
+    const h = this._hass || { states: {} };
+    const c = this._config;
+    const f = this._f;
+    this.shadowRoot.innerHTML = `<style>${UC_BASE_CSS}
+        :host { display: block; }
+        .bx { padding: 12px; border: 1px solid var(--uc-card-border); border-radius: 14px; background: var(--uc-card-bg); display: grid; gap: 10px; }
+        h2 { margin: 0; font: 700 18px var(--uc-font); color: var(--uc-value); }
+        .mu { margin: 0; font-size: 12px; color: var(--uc-muted); }
+        .er { margin: 0; font-size: 13px; color: #F5A3A3; }
+        .dm { margin: 0; font-size: 12px; color: #FFD27A; }
+        .fm { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-items: end; }
+        label { display: grid; gap: 3px; font-size: 12px; color: var(--uc-label); }
+        input, select { box-sizing: border-box; width: 100%; min-width: 0; font: inherit; font-size: 14px; color: var(--uc-text); background: rgba(6, 27, 61, .7); border: 1px solid var(--uc-tab-border); border-radius: 8px; padding: 5px 7px; }
+        label.ck { grid-auto-flow: column; justify-content: start; align-items: center; gap: 6px; }
+        label.ck input { width: auto; }
+        .btn { display: inline-block; padding: 7px 13px; border: 1px solid #2AB7E2; border-radius: 10px; background: linear-gradient(180deg, #154B84, #0B2C55); color: #fff; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none; justify-self: start; }
+        .ls { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+        .fi { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--uc-tab-border); border-radius: 10px; background: rgba(6, 27, 61, .55); }
+        .tt { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; color: var(--uc-value); }
+        .bd { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid; }
+        .bd.ok { color: #7EE2A8; border-color: #2E8B57; } .bd.ac { color: #FFD27A; border-color: #B8860B; } .bd.no { color: var(--uc-muted); border-color: var(--uc-tab-border); }
+        .li { font-size: 13px; color: #CFE6FF; }
+        .li a { color: #7FD3F7; }
+      </style>
+      <div class="bx">
+        ${c.show_title === false ? '' : `<h2>${esc(c.title || ucT(h, 'bcl_titre'))}</h2>`}
+        <p class="mu">${esc(ucT(h, 'bcl_note'))}</p>
+        <div class="fm">
+          <label>${esc(ucT(h, 'bcl_commune'))}<input id="co" type="text" value="${esc(f.commune)}" placeholder="${esc(ucT(h, 'bcl_commune_aide'))}"></label>
+          <label>${esc(ucT(h, 'bcl_rayon'))}<select id="ra">${[2, 10, 20].map((n) => `<option value="${n}"${n === f.rayon ? ' selected' : ''}>${esc(ucT(h, 'bcl_km', { km: n }))}</option>`).join('')}</select></label>
+          <label class="ck"><input id="rc" type="checkbox"${f.recrute ? ' checked' : ''}>${esc(ucT(h, 'bcl_filtre_recrute'))}</label>
+          <button type="button" class="uc-key btn" id="go">${esc(ucT(h, 'bcl_chercher'))}</button>
+        </div>
+        ${this._resultat()}
+      </div>`;
+    const r = this.shadowRoot;
+    r.querySelector('#go').addEventListener('click', () => this._chercher());
+    r.querySelector('#co').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') this._chercher(); });
+  }
+}
+
 /* custom:ucaness-superpose-card (lot 4) : historique superposé par appareil sur une journée.
  *   La production solaire en fond (aire jaune), la consommation de la maison (trait cyan) et la puissance de chaque
  *   appareil (un trait par appareil), au pas de 5 minutes (statistiques longues de Home Assistant, moyenne, en W).
@@ -9904,6 +10289,7 @@ const UC_CARDS = [
   ['ucaness-trophees-card', UcanessTropheesCard, ucT(null, 'carte_trophees_nom'), ucT(null, 'carte_trophees_desc')],
   ['ucaness-bilan-periode-card', UcanessBilanPeriodeCard, ucT(null, 'carte_bilan_periode_nom'), ucT(null, 'carte_bilan_periode_desc')],
   ['ucaness-regle-card', UcanessRegleCard, ucT(null, 'carte_regle_nom'), ucT(null, 'carte_regle_desc')],
+  ['ucaness-boucles-card', UcanessBouclesCard, ucT(null, 'carte_boucles_nom'), ucT(null, 'carte_boucles_desc')],
   ['ucaness-superpose-card', UcanessSuperposeCard, ucT(null, 'carte_superpose_nom'), ucT(null, 'carte_superpose_desc')],
   ['ucaness-commandes-card', UcanessCommandesCard, ucT(null, 'carte_commandes_nom'), ucT(null, 'carte_commandes_desc')],
 ];

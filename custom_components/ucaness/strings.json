@@ -41,7 +41,8 @@
           "configurer_vehicule": "Set up your electric vehicle in the next step",
           "configurer_mesure": "Choose the grid connection meter in the next step",
           "configurer_routage": "Configure a load on solar surplus (simulation) in the next step",
-          "configurer_recharge": "Configure vehicle charging in the next step"
+          "configurer_recharge": "Configure vehicle charging in the next step",
+          "configurer_boucles": "Configure shared electricity (platforms) in the next step"
         }
       },
       "vehicule_marque": {
@@ -176,6 +177,17 @@
           "sonde": "Tank temperature probe (optional)",
           "compteur_eau": "Hot water meter (optional)"
         }
+      },
+      "boucles": {
+        "title": "Shared electricity: platforms",
+        "description": "Add a platform that publishes its collective self-consumption operations in the Ucan API format (one per pass). Connected platforms: {plateformes}. The API key stays in Home Assistant.",
+        "data": {
+          "nom": "Platform name",
+          "url": "Platform address (https://…)",
+          "cle": "API key (optional)",
+          "retirer": "Remove all connected platforms",
+          "demonstration": "Demonstration: show fictitious operations"
+        }
       }
     },
     "error": {
@@ -186,7 +198,8 @@
       "intensites_invalides": "Inconsistent currents: 6 A ≤ minimum ≤ maximum ≤ 32 A.",
       "mesure_requise": "Select the charging power measurement.",
       "puissance_prise_invalide": "Socket power: between 500 and 3,700 W.",
-      "type_prise_invalide": "Unknown socket type."
+      "type_prise_invalide": "Unknown socket type.",
+      "adresse_invalide": "Enter a name and an address starting with https://."
     }
   },
   "services": {
@@ -529,6 +542,28 @@
         "jours": {
           "name": "Days",
           "description": "Number of past days to replay (7 to 60)."
+        }
+      }
+    },
+    "chercher_boucles": {
+      "name": "Find shared-electricity loops",
+      "description": "Collective self-consumption operations published by the connected platforms around a town (Home Assistant's town by default). Read only: joining happens on the platform.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "UCANESS entry to use (optional with a single device)."
+        },
+        "commune": {
+          "name": "Town",
+          "description": "Town name or INSEE code; empty = the town of Home Assistant's location."
+        },
+        "rayon_km": {
+          "name": "Radius",
+          "description": "Distance from the town centre, in km."
+        },
+        "recrute_seulement": {
+          "name": "Recruiting households only",
+          "description": "Only operations that say they recruit households, checked less than 90 days ago."
         }
       }
     }

@@ -30,6 +30,7 @@ from . import vehicules
 from .reglages import CONF_REGLAGES
 from .mesure_ha import CONF_MESURE, candidats as candidats_compteur, config as config_mesure
 from .routage_ha import CONF_ROUTAGE
+from .boucles_ha import CONF_BOUCLES, plateformes as plateformes_boucles
 from .routage import MODES as MODES_ROUTAGE
 from . import ballon, recharge
 from .reglages import valeur as valeur_reglage
@@ -139,7 +140,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 CONF_WRITE_ENABLED: bool(user_input.get(CONF_WRITE_ENABLED, False)),
             }
             # Les réglages du pilotage (reglages.py) et le véhicule vivent aussi dans les options : on les garde.
-            for cle in (CONF_REGLAGES, CONF_VEHICULE, CONF_MESURE, CONF_ROUTAGE, CONF_RECHARGE):
+            for cle in (CONF_REGLAGES, CONF_VEHICULE, CONF_MESURE, CONF_ROUTAGE, CONF_RECHARGE, CONF_BOUCLES):
                 if cle in options:
                     data[cle] = options[cle]
             self._data = data
@@ -148,6 +149,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 ("configurer_mesure", self.async_step_mesure_reseau),
                 ("configurer_routage", self.async_step_routage_usage),
                 ("configurer_recharge", self.async_step_recharge_equipement),
+                ("configurer_boucles", self.async_step_boucles),
                 ("configurer_vehicule", self.async_step_vehicule_marque),
             ) if user_input.get(case)]
             return await self._suivante()
@@ -164,10 +166,43 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 vol.Optional("configurer_mesure", default=False): bool,
                 vol.Optional("configurer_routage", default=False): bool,
                 vol.Optional("configurer_recharge", default=False): bool,
+                vol.Optional("configurer_boucles", default=False): bool,
                 vol.Optional("configurer_vehicule", default=False): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
+
+    # ---------------------------------------------------------------- électricité partagée (plateformes)
+
+    async def async_step_boucles(self, user_input: dict[str, Any] | None = None):
+        """Plateformes qui exposent le contrat d'API Ucan : une par passage ; démonstration (données fictives)."""
+        actuel = dict(self._data.get(CONF_BOUCLES) or {})
+        liste = plateformes_boucles(self._data)
+        erreurs: dict[str, str] = {}
+        if user_input is not None:
+            if user_input.get("retirer"):
+                liste = []
+            nom, url = (user_input.get("nom") or "").strip(), (user_input.get("url") or "").strip().rstrip("/")
+            if nom or url:
+                if not nom or not url.startswith("https://"):
+                    erreurs["url"] = "adresse_invalide"
+                else:
+                    liste = [p for p in liste if p["nom"] != nom] + [
+                        {"nom": nom, "url": url, "cle": (user_input.get("cle") or "").strip()}]
+            if not erreurs:
+                self._data[CONF_BOUCLES] = {**actuel, "plateformes": liste,
+                                            "demonstration": bool(user_input.get("demonstration"))}
+                return await self._suivante()
+        schema = vol.Schema({
+            vol.Optional("nom", default=""): str,
+            vol.Optional("url", default=""): str,
+            vol.Optional("cle", default=""): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+            vol.Optional("retirer", default=False): bool,
+            vol.Optional("demonstration", default=bool(actuel.get("demonstration"))): bool,
+        })
+        return self.async_show_form(
+            step_id="boucles", data_schema=schema, errors=erreurs,
+            description_placeholders={"plateformes": ", ".join(p["nom"] for p in liste) or "—"})
 
     async def _suivante(self):
         """Étape cochée suivante, ou enregistrement des options."""

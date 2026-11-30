@@ -41,7 +41,8 @@
           "configurer_vehicule": "在下一步设置您的电动汽车",
           "configurer_mesure": "在下一步选择并网点电表",
           "configurer_routage": "在下一步配置一个使用光伏余电的负载（模拟）",
-          "configurer_recharge": "在下一步配置车辆充电"
+          "configurer_recharge": "在下一步配置车辆充电",
+          "configurer_boucles": "在下一步配置共享电力（平台）"
         }
       },
       "vehicule_marque": {
@@ -176,6 +177,17 @@
           "sonde": "水箱温度探头（可选）",
           "compteur_eau": "热水表（可选）"
         }
+      },
+      "boucles": {
+        "title": "共享电力：平台",
+        "description": "添加一个以 Ucan API 格式发布其集体自发自用项目的平台（每次添加一个）。已接入平台：{plateformes}。API 密钥保存在 Home Assistant 中。",
+        "data": {
+          "nom": "平台名称",
+          "url": "平台地址（https://…）",
+          "cle": "API 密钥（可选）",
+          "retirer": "移除所有已接入的平台",
+          "demonstration": "演示：显示虚构项目"
+        }
       }
     },
     "error": {
@@ -186,7 +198,8 @@
       "intensites_invalides": "电流不一致：6 A ≤ 最小值 ≤ 最大值 ≤ 32 A。",
       "mesure_requise": "请选择充电功率测量实体。",
       "puissance_prise_invalide": "插座功率：500 至 3700 W。",
-      "type_prise_invalide": "未知的插座类型。"
+      "type_prise_invalide": "未知的插座类型。",
+      "adresse_invalide": "请填写名称和以 https:// 开头的地址。"
     }
   },
   "services": {
@@ -529,6 +542,28 @@
         "jours": {
           "name": "天数",
           "description": "回放的过去天数（7 至 60）。"
+        }
+      }
+    },
+    "chercher_boucles": {
+      "name": "查找共享电力社区",
+      "description": "已接入平台在某市镇周边发布的集体自发自用项目（默认为 Home Assistant 所在市镇）。只读：加入需在平台上完成。",
+      "fields": {
+        "config_entry_id": {
+          "name": "设备",
+          "description": "要使用的 UCANESS 条目（只有一台设备时可选）。"
+        },
+        "commune": {
+          "name": "市镇",
+          "description": "名称或 INSEE 代码；留空 = Home Assistant 位置所在市镇。"
+        },
+        "rayon_km": {
+          "name": "半径",
+          "description": "到市镇中心的距离（公里）。"
+        },
+        "recrute_seulement": {
+          "name": "仅限招募家庭的项目",
+          "description": "仅显示声明招募家庭、且在 90 天内核实过的项目。"
         }
       }
     }

@@ -19,6 +19,7 @@ from . import assistant
 from .mesure_ha import SuiviMesure
 from .routage_ha import RoutageSimule
 from .recharge_sim_ha import RechargeSimulee
+from .boucles_ha import Boucles
 from .fonctions_ha import Fonctions
 from .surveillance_pv_ha import SurveillancePV
 from .cle_application import cle_effective
@@ -70,6 +71,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: UcanessConfigEntry) -> b
     await coordinator.routage.charger()
     # Fonctions disponibles ou en attente, et suggestions chiffrées (lecture seule).
     coordinator.fonctions = Fonctions(hass, entry)
+    # Électricité partagée : opérations publiées par les plateformes branchées (lecture seule).
+    coordinator.boucles = Boucles(hass, entry)
     await coordinator.fonctions.charger()
     # Recharge du véhicule selon la stratégie recommandée : SIMULATION seulement, rien n'est commandé.
     coordinator.recharge_sim = RechargeSimulee(hass, entry)
