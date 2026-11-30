@@ -24,6 +24,7 @@ Rejouable : une étape déjà faite est sautée.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import sys
 from datetime import datetime, timedelta
@@ -174,8 +175,8 @@ async def integration_ucan(ha: Ha) -> None:
     res = await ha.options(entree["entry_id"], [{
         "scan_interval": 60, "app_key": "demo", "app_secret": "demo", "write_enabled": True,
         "configurer_mesure": False, "configurer_routage": False, "configurer_recharge": False,
-        "configurer_boucles": False, "configurer_vehicule": False,
-    }])
+        "configurer_boucles": True, "configurer_vehicule": False,
+    }, {"demonstration": True}])  # électricité partagée : plateformes fictives
     print("Options Ucan :", res.get("type"))
 
 
@@ -238,6 +239,30 @@ async def langue_invite(nom: str, mdp: str, langue: str) -> None:
     print(f"Compte {nom} : interface en {langue}")
 
 
+async def figeur(ha: Ha) -> None:
+    """Jeton du figeur (états des appareils figés) et 7 jours d'historique de ces appareils."""
+    dossier = Path(os.environ.get("DEMO_DONNEES", "/data"))
+    fige = dossier / "fige.json"
+    if not fige.exists():
+        return
+    jeton = dossier / "jeton"
+    if not jeton.exists():
+        cle = await ha.ws({"type": "auth/long_lived_access_token", "client_name": "Figeur de la démonstration",
+                           "lifespan": 3650})
+        jeton.write_text(cle)
+        jeton.chmod(0o600)
+        print("Jeton du figeur créé")
+    stats = json.loads(fige.read_text(encoding="utf-8")).get("stats", {})
+    for eid, s in stats.items():
+        lignes = [{"start": datetime.fromtimestamp(l["start"], TZ).isoformat(), "mean": l["mean"],
+                   "min": l["min"], "max": l["max"]} for l in s["lignes"]]
+        await ha.ws({"type": "recorder/import_statistics", "metadata": {
+            "statistic_id": eid, "source": "recorder", "name": None, "unit_of_measurement": s.get("unite"),
+            "has_mean": True, "mean_type": 1, "has_sum": False, "unit_class": "power" if s.get("unite") == "W" else None,
+        }, "stats": lignes})
+    print(f"Appareils figés : {len(stats)} historiques importés")
+
+
 async def historique(ha: Ha) -> None:
     """7 jours de puissance moyenne horaire de la maison et des MPPT, tirés des mesures rejouées."""
     chemin = os.environ.get("SIMU_MESURES", "")
@@ -276,6 +301,7 @@ async def main() -> None:
         await asyncio.sleep(5)
         await ha.action("script", "demo_valeurs_de_depart")
         await historique(ha)
+        await figeur(ha)
         await ha._ws.close()
     await langue_invite(invite, invite_mdp, os.environ.get("DEMO_INVITE_LANGUE", "zh-Hans"))
     print("Démonstration prête.")

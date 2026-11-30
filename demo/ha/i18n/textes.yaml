@@ -286,3 +286,42 @@ textes:
       演示住宅：电池为**模拟**设备，回放真实测量数据。您在此处的任何操作都不会影响真实电池。
 
       模拟器：荷电状态 {{ state_attr('sensor.demo_simulateur','soc') }} %，模式 {{ '分时套利（Peak Fill）' if (state_attr('sensor.demo_simulateur','reglages') or {}).get('work_mode') == 1 else '自发自用（Match Load）' }}，模拟故障：{{ {'aucun': '无', 'batterie': '电池', 'temperature': '温度', 'liaison': '云端连接', 'champ': '光伏组串'}.get(states('sensor.demo_simulateur'), states('sensor.demo_simulateur')) }}。
+
+  # Vues Appareils et Pilotage (maison réelle, appareils figés)
+  - {fr: "Appareils", en: "Devices", zh: "设备"}
+  - {fr: "Appareils pilotés", en: "Controlled devices", zh: "受控设备"}
+  - {fr: "Appareils pilotés par Ucan", en: "Devices controlled by Ucan", zh: "由 Ucan 控制的设备"}
+  - {fr: "Autres appareils", en: "Other devices", zh: "其他设备"}
+  - {fr: "Borne", en: "EV charger", zh: "充电桩"}
+  - {fr: "Hi-fi salon", en: "Living room hi-fi", zh: "客厅音响"}
+  - {fr: "Historique par appareil", en: "History by device", zh: "各设备历史"}
+  - {fr: "Lancer maintenant", en: "Start now", zh: "立即启动"}
+  - {fr: "Lave-linge", en: "Washing machine", zh: "洗衣机"}
+  - {fr: "Lave-vaisselle", en: "Dishwasher", zh: "洗碗机"}
+  - {fr: "Lessive prête", en: "Laundry ready", zh: "衣物已就绪"}
+  - {fr: "Objectif d'usage · simulateur", en: "Usage goal · simulator", zh: "使用目标 · 模拟器"}
+  - {fr: "Programme lancé ? La prise va couper le courant jusqu'au meilleur moment.", en: "Programme started? The plug will cut the power until the best moment.", zh: "程序已启动？插座将断电，直到最佳时间。"}
+  - {fr: "Rétablir le courant et lancer la lessive maintenant ?", en: "Restore power and start the wash now?", zh: "恢复供电并立即开始洗衣？"}
+  - {fr: "Sèche-serviettes", en: "Towel radiator", zh: "毛巾加热架"}
+  - {fr: "Sèche-serviettes (estimé)", en: "Towel radiator (estimated)", zh: "毛巾加热架（估算）"}
+  - {fr: "TV chambre", en: "Bedroom TV", zh: "卧室电视"}
+  - {fr: "TV salon", en: "Living room TV", zh: "客厅电视"}
+  - {fr: "Électricité partagée", en: "Shared electricity", zh: "共享电力"}
+  - fr: >-
+      {%- if is_state('input_boolean.jarvis_lessive_en_attente', 'on') -%} En attente du bon moment {%- elif states('sensor.prise_lave_linge_puissance') | float(0) > 5 -%} En marche {%- else -%} Arrêt {%- endif -%}
+    en: >-
+      {%- if is_state('input_boolean.jarvis_lessive_en_attente', 'on') -%} Waiting for the right moment {%- elif states('sensor.prise_lave_linge_puissance') | float(0) > 5 -%} Running {%- else -%} Off {%- endif -%}
+    zh: >-
+      {%- if is_state('input_boolean.jarvis_lessive_en_attente', 'on') -%} 等待最佳时间 {%- elif states('sensor.prise_lave_linge_puissance') | float(0) > 5 -%} 运行中 {%- else -%} 关闭 {%- endif -%}
+  - fr: >-
+      {%- set lim = states('input_datetime.jarvis_lessive_depart_limite') -%} {%- if is_state('input_boolean.jarvis_lessive_en_attente', 'on') -%} **Lessive en attente** du bon moment · départ au plus tard {{ as_datetime(lim).strftime('%d/%m à %H:%M') if as_datetime(lim) is not none else '—' }} {%- else -%} Aucune lessive en attente {%- endif -%} {{ ' · simulation' if is_state('input_boolean.jarvis_lessive_simulation', 'on') else '' }}
+    en: >-
+      {%- set lim = states('input_datetime.jarvis_lessive_depart_limite') -%} {%- if is_state('input_boolean.jarvis_lessive_en_attente', 'on') -%} **Laundry waiting** for the right moment · latest start {{ as_datetime(lim).strftime('%d/%m at %H:%M') if as_datetime(lim) is not none else '—' }} {%- else -%} No laundry waiting {%- endif -%} {{ ' · simulation' if is_state('input_boolean.jarvis_lessive_simulation', 'on') else '' }}
+    zh: >-
+      {%- set lim = states('input_datetime.jarvis_lessive_depart_limite') -%} {%- if is_state('input_boolean.jarvis_lessive_en_attente', 'on') -%} **衣物等待中**，等待最佳时间 · 最晚启动 {{ as_datetime(lim).strftime('%m/%d %H:%M') if as_datetime(lim) is not none else '—' }} {%- else -%} 没有等待中的衣物 {%- endif -%} {{ ' · 模拟' if is_state('input_boolean.jarvis_lessive_simulation', 'on') else '' }}
+  - fr: >-
+      {%- set t = state_attr('climate.seche_serviettes', 'current_temperature') -%} {{ (t | round(1) | string | replace('.', ',') ~ ' °C · ') if t is number else '' }} {{- 'Chauffe' if state_attr('climate.seche_serviettes', 'hvac_action') == 'heating' else 'Arrêt' }}
+    en: >-
+      {%- set t = state_attr('climate.seche_serviettes', 'current_temperature') -%} {{ (t | round(1) | string ~ ' °C · ') if t is number else '' }} {{- 'Heating' if state_attr('climate.seche_serviettes', 'hvac_action') == 'heating' else 'Off' }}
+    zh: >-
+      {%- set t = state_attr('climate.seche_serviettes', 'current_temperature') -%} {{ (t | round(1) | string ~ ' °C · ') if t is number else '' }} {{- '加热中' if state_attr('climate.seche_serviettes', 'hvac_action') == 'heating' else '关闭' }}

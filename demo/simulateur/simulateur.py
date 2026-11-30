@@ -35,7 +35,7 @@ from zoneinfo import ZoneInfo
 
 from aiohttp import web
 
-from . import donnees
+from . import donnees, figeur
 
 _LOGGER = logging.getLogger("simulateur")
 
@@ -506,9 +506,11 @@ def main() -> None:
 
     async def demarrage(app: web.Application) -> None:
         app["boucle"] = asyncio.create_task(boucle(batterie))
+        app["figeur"] = asyncio.create_task(figeur.boucle(str(Path(cfg.etat).parent)))
 
     async def arret(app: web.Application) -> None:
         app["boucle"].cancel()
+        app["figeur"].cancel()
         batterie.sauver()
 
     app.on_startup.append(demarrage)

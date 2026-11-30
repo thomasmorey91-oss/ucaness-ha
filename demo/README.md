@@ -30,6 +30,16 @@ Par défaut, la scène de l'accueil montre une maison générique. Pour montrer 
 
 `demo/prive/` n'est jamais commité.
 
+**Appareils figés.** Les vues Appareils et Pilotage montrent les appareils de la maison réelle
+avec leur dernier état connu, figé : `python demo/figer_appareils.py <copie de home-assistant_v2.db>
+<entités…>` écrit `demo/donnees/fige.json` (dernier état et 7 jours d'historique, lus dans une copie
+de la base). Le simulateur republie ces états chaque minute ; aucun appareil n'existe derrière, les
+boutons et commandes n'ont donc aucun effet. Le jeton qu'il utilise est créé par la mise en service
+(`demo/donnees/jeton`, privé).
+
+**Mesures réelles.** `demo/donnees/mesures.json` peut aussi être tiré d'une copie de la base
+(statistiques à 5 min de la maison et des MPPT), sans jeton.
+
 ## Langues
 
 Trois tableaux de bord : « Ucan » (français), « Ucan (EN) » et « Ucan（中文） ». Les cartes et

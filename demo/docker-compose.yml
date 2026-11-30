@@ -10,6 +10,7 @@ services:
       SIMU_ETAT: /data/etat.json
       SIMU_MESURES: ${SIMU_MESURES:-}
       SIMU_APP_SECRET: demo
+      HA_URL: http://homeassistant:8123
     volumes:
       - ./donnees:/data
     networks: [demo]
@@ -52,7 +53,7 @@ services:
       DEMO_INVITE_LANGUE: ${DEMO_INVITE_LANGUE:-zh-Hans}
       SIMU_MESURES: ${SIMU_MESURES:-}
     volumes:
-      - ./donnees:/data:ro
+      - ./donnees:/data
     networks: [demo]
 
 networks:

@@ -23,7 +23,8 @@ NE_PAS_TRADUIRE = {"type", "path", "entity", "icon", "unit", "kind", "color", "h
                    "navigation_path", "mode_entity", "simulation_entity", "battery_path", "scene",
                    "soc_entity", "state_entity", "logbook_entities", "statistic", "production",
                    "consommation", "achat", "injection", "cout", "economie", "image", "photos", "align",
-                   "theme", "action", "heading_style", "state_content"}
+                   "theme", "action", "heading_style", "state_content", "icon_height",
+                   "collapse_id", "perform_action"}
 
 
 class Inclusion(str):

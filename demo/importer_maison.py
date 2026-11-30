@@ -12,8 +12,9 @@ Résultat dans demo/prive/ (jamais commité) :
   dashboards/carte-maison.yaml  la scène de la maison (photos, animations), sans la borne
   www/, themes/, packages/, custom_sentences/
 
-Retiré : sécurité, caméras, portier, volets, confort, borne, appareils, redirection vers le
-tableau de bord de la tablette. Entités renommées pour une installation neuve de l'intégration.
+Retiré : sécurité, caméras, portier, volets, confort, borne, redirection vers le tableau de bord
+de la tablette. Les vues Appareils et Pilotage sont gardées : leurs appareils sont figés
+(demo/figer_appareils.py), les commandes n'ont aucun effet. Entités renommées pour une installation neuve de l'intégration.
 """
 
 from __future__ import annotations
@@ -34,16 +35,19 @@ ENTITES = {
     "sensor.uhome_6k_puissance_solaire": "sensor.uhome_puissance_solaire",
     "sensor.uhome_6k_production_solaire_totale": "sensor.uhome_production_solaire_totale",
 }
-VUES_GARDEES = ("accueil", "energie")
-EXCLUS = ("/portier", "/cameras", "/ouvertures", "/confort", "/borne", "/appareils", "/plus", "/ucaness-maison/")
+VUES_GARDEES = ("accueil", "energie", "appareils", "pilotage")
+PANNEAUX_EXCLUS = ("Volets",)  # domotique (et prénoms des chambres)
+EXCLUS = ("/portier", "/cameras", "/ouvertures", "/confort", "/borne", "/plus", "/ucaness-maison/")
 NAV = [
     {"title": "Accueil", "icon": "mdi:home", "path": "/ucan-demo/accueil"},
     {"title": "Énergie", "icon": "mdi:home-battery", "path": "/ucan-demo/energie"},
+    {"title": "Appareils", "icon": "mdi:power-plug-outline", "path": "/ucan-demo/appareils"},
     {"title": "Bilan", "icon": "mdi:chart-bar", "path": "/ucan-demo/bilan"},
     {"title": "Démo", "icon": "mdi:test-tube", "path": "/ucan-demo/demo"},
 ]
 RACCOURCIS = [
     {"name": "Pilotage", "icon": "mdi:battery-clock-outline", "navigation_path": "/ucan-demo/energie"},
+    {"name": "Appareils", "icon": "mdi:power-plug-outline", "navigation_path": "/ucan-demo/appareils"},
     {"name": "Bilan", "icon": "mdi:chart-bar", "navigation_path": "/ucan-demo/bilan"},
     {"name": "Démo", "icon": "mdi:test-tube", "navigation_path": "/ucan-demo/demo"},
 ]
@@ -83,7 +87,7 @@ def exclu(carte: dict) -> bool:
 def adapter_cartes(cartes: list) -> tuple[list, dict | None]:
     sortie, scene = [], None
     for c in cartes:
-        if not isinstance(c, dict) or exclu(c):
+        if not isinstance(c, dict) or exclu(c) or c.get("title") in PANNEAUX_EXCLUS:
             continue
         c = copy.deepcopy(c)
         if c.get("type") == "custom:ucaness-flow-card":
