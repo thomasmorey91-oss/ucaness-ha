@@ -41,7 +41,8 @@
           "configurer_vehicule": "Ihr Elektrofahrzeug im nächsten Schritt einrichten",
           "configurer_mesure": "Im nächsten Schritt den Zähler am Netzanschlusspunkt wählen",
           "configurer_routage": "Im nächsten Schritt einen Verbraucher am Solarüberschuss einrichten (Simulation)",
-          "configurer_recharge": "Im nächsten Schritt das Laden des Fahrzeugs einrichten"
+          "configurer_recharge": "Im nächsten Schritt das Laden des Fahrzeugs einrichten",
+          "configurer_boucles": "Geteilten Strom (Plattformen) im nächsten Schritt einrichten"
         }
       },
       "vehicule_marque": {
@@ -176,6 +177,17 @@
           "sonde": "Temperaturfühler des Speichers (optional)",
           "compteur_eau": "Warmwasserzähler (optional)"
         }
+      },
+      "boucles": {
+        "title": "Geteilter Strom: Plattformen",
+        "description": "Fügen Sie eine Plattform hinzu, die ihre Projekte der gemeinschaftlichen Eigenversorgung im Ucan-API-Format veröffentlicht (eine pro Durchgang). Angebundene Plattformen: {plateformes}. Der API-Schlüssel bleibt in Home Assistant.",
+        "data": {
+          "nom": "Name der Plattform",
+          "url": "Adresse der Plattform (https://…)",
+          "cle": "API-Schlüssel (optional)",
+          "retirer": "Alle angebundenen Plattformen entfernen",
+          "demonstration": "Demonstration: fiktive Projekte anzeigen"
+        }
       }
     },
     "error": {
@@ -186,7 +198,8 @@
       "intensites_invalides": "Ungültige Ströme: 6 A ≤ Minimum ≤ Maximum ≤ 32 A.",
       "mesure_requise": "Wählen Sie die Messung der Ladeleistung.",
       "puissance_prise_invalide": "Leistung einer Steckdose: zwischen 500 und 3.700 W.",
-      "type_prise_invalide": "Unbekannter Steckdosentyp."
+      "type_prise_invalide": "Unbekannter Steckdosentyp.",
+      "adresse_invalide": "Geben Sie einen Namen und eine Adresse mit https:// an."
     }
   },
   "services": {
@@ -529,6 +542,28 @@
         "jours": {
           "name": "Tage",
           "description": "Anzahl der nachzuspielenden Tage (7 bis 60)."
+        }
+      }
+    },
+    "chercher_boucles": {
+      "name": "Stromgemeinschaften finden",
+      "description": "Von den angebundenen Plattformen veröffentlichte Projekte der gemeinschaftlichen Eigenversorgung rund um eine Gemeinde (standardmäßig die von Home Assistant). Nur Lesen: Der Beitritt erfolgt auf der Plattform.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Gerät",
+          "description": "Zu verwendender UCANESS-Eintrag (optional bei nur einem Gerät)."
+        },
+        "commune": {
+          "name": "Gemeinde",
+          "description": "Name oder INSEE-Code; leer = Gemeinde des Home-Assistant-Standorts."
+        },
+        "rayon_km": {
+          "name": "Radius",
+          "description": "Entfernung zum Gemeindezentrum in km."
+        },
+        "recrute_seulement": {
+          "name": "Nur mit Aufnahme von Haushalten",
+          "description": "Nur Projekte, die angeben, Haushalte aufzunehmen, vor weniger als 90 Tagen geprüft."
         }
       }
     }

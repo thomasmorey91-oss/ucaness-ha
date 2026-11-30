@@ -41,7 +41,8 @@
           "configurer_vehicule": "Configurer votre véhicule électrique à l'étape suivante",
           "configurer_mesure": "Choisir le compteur au point de raccordement à l'étape suivante",
           "configurer_routage": "Configurer une charge sur le surplus solaire (simulation) à l'étape suivante",
-          "configurer_recharge": "Configurer la recharge du véhicule à l'étape suivante"
+          "configurer_recharge": "Configurer la recharge du véhicule à l'étape suivante",
+          "configurer_boucles": "Configurer l'électricité partagée (plateformes) à l'étape suivante"
         }
       },
       "vehicule_marque": {
@@ -176,6 +177,17 @@
           "sonde": "Sonde de température du ballon (facultatif)",
           "compteur_eau": "Compteur d'eau chaude (facultatif)"
         }
+      },
+      "boucles": {
+        "title": "Électricité partagée : plateformes",
+        "description": "Ajoutez une plateforme qui publie ses opérations d'autoconsommation collective au format de l'API Ucan (une par passage). Plateformes branchées : {plateformes}. La clé d'API reste dans Home Assistant.",
+        "data": {
+          "nom": "Nom de la plateforme",
+          "url": "Adresse de la plateforme (https://…)",
+          "cle": "Clé d'API (facultative)",
+          "retirer": "Retirer toutes les plateformes branchées",
+          "demonstration": "Démonstration : afficher des opérations fictives"
+        }
       }
     },
     "error": {
@@ -186,7 +198,8 @@
       "intensites_invalides": "Intensités incohérentes : 6 A ≤ minimum ≤ maximum ≤ 32 A.",
       "mesure_requise": "Choisissez la mesure de puissance de la recharge.",
       "puissance_prise_invalide": "Puissance d'une prise : entre 500 et 3 700 W.",
-      "type_prise_invalide": "Type de prise inconnu."
+      "type_prise_invalide": "Type de prise inconnu.",
+      "adresse_invalide": "Indiquez un nom et une adresse qui commence par https://."
     }
   },
   "services": {
@@ -529,6 +542,28 @@
         "jours": {
           "name": "Jours",
           "description": "Nombre de jours passés à rejouer (7 à 60)."
+        }
+      }
+    },
+    "chercher_boucles": {
+      "name": "Trouver une boucle d'électricité partagée",
+      "description": "Opérations d'autoconsommation collective publiées par les plateformes branchées autour d'une commune (celle de Home Assistant par défaut). Lecture seule : l'adhésion se fait sur la plateforme.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Appareil",
+          "description": "Entrée UCANESS à utiliser (facultatif s'il n'y a qu'un appareil)."
+        },
+        "commune": {
+          "name": "Commune",
+          "description": "Nom ou code Insee ; vide = la commune de la position de Home Assistant."
+        },
+        "rayon_km": {
+          "name": "Rayon",
+          "description": "Distance au centre de la commune, en km."
+        },
+        "recrute_seulement": {
+          "name": "Recrute des particuliers seulement",
+          "description": "Seulement les opérations qui disent recruter des particuliers, vérifié il y a moins de 90 jours."
         }
       }
     }

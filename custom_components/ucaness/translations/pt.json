@@ -41,7 +41,8 @@
           "configurer_vehicule": "Configurar o seu veículo elétrico no passo seguinte",
           "configurer_mesure": "Escolher o contador do ponto de ligação no passo seguinte",
           "configurer_routage": "Configurar uma carga com o excedente solar (simulação) no passo seguinte",
-          "configurer_recharge": "Configurar o carregamento do veículo no passo seguinte"
+          "configurer_recharge": "Configurar o carregamento do veículo no passo seguinte",
+          "configurer_boucles": "Configurar a eletricidade partilhada (plataformas) no passo seguinte"
         }
       },
       "vehicule_marque": {
@@ -176,6 +177,17 @@
           "sonde": "Sonda de temperatura do depósito (opcional)",
           "compteur_eau": "Contador de água quente (opcional)"
         }
+      },
+      "boucles": {
+        "title": "Eletricidade partilhada: plataformas",
+        "description": "Adicione uma plataforma que publique as suas operações de autoconsumo coletivo no formato da API Ucan (uma por passagem). Plataformas ligadas: {plateformes}. A chave API fica no Home Assistant.",
+        "data": {
+          "nom": "Nome da plataforma",
+          "url": "Endereço da plataforma (https://…)",
+          "cle": "Chave API (opcional)",
+          "retirer": "Remover todas as plataformas ligadas",
+          "demonstration": "Demonstração: mostrar operações fictícias"
+        }
       }
     },
     "error": {
@@ -186,7 +198,8 @@
       "intensites_invalides": "Correntes incoerentes: 6 A ≤ mínimo ≤ máximo ≤ 32 A.",
       "mesure_requise": "Escolha a medição da potência de carregamento.",
       "puissance_prise_invalide": "Potência de uma tomada: entre 500 e 3700 W.",
-      "type_prise_invalide": "Tipo de tomada desconhecido."
+      "type_prise_invalide": "Tipo de tomada desconhecido.",
+      "adresse_invalide": "Indique um nome e um endereço que comece por https://."
     }
   },
   "services": {
@@ -529,6 +542,28 @@
         "jours": {
           "name": "Dias",
           "description": "Número de dias passados a repetir (7 a 60)."
+        }
+      }
+    },
+    "chercher_boucles": {
+      "name": "Encontrar uma comunidade de eletricidade partilhada",
+      "description": "Operações de autoconsumo coletivo publicadas pelas plataformas ligadas em torno de um município (o do Home Assistant por defeito). Só leitura: a adesão faz-se na plataforma.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Entrada UCANESS a usar (opcional com um só dispositivo)."
+        },
+        "commune": {
+          "name": "Município",
+          "description": "Nome ou código INSEE; vazio = município da localização do Home Assistant."
+        },
+        "rayon_km": {
+          "name": "Raio",
+          "description": "Distância ao centro do município, em km."
+        },
+        "recrute_seulement": {
+          "name": "Só se recrutam famílias",
+          "description": "Só as operações que dizem recrutar famílias, verificado há menos de 90 dias."
         }
       }
     }

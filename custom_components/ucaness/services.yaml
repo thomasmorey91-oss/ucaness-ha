@@ -362,3 +362,26 @@ simuler_regle:
           min: 7
           max: 60
           mode: box
+chercher_boucles:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ucaness
+    commune:
+      required: false
+      example: "Lyon"
+      selector:
+        text:
+    rayon_km:
+      required: false
+      default: 20
+      selector:
+        select:
+          options: ["2", "10", "20"]
+    recrute_seulement:
+      required: false
+      default: false
+      selector:
+        boolean:

@@ -2,6 +2,14 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `electricite-partagee`)
+
+### Intégration 0.23.0 et cartes 0.25.0 : électricité partagée (dernier lot, option A)
+- Recherche par commune des opérations d'autoconsommation collective **publiées par les plateformes**, sans liste tenue à la main : contrat d'API Ucan (`docs/boucles-contrat-api.md`), un connecteur générique par plateforme (nom, adresse, clé d'API) dans les options de l'intégration.
+- Service `ucaness.chercher_boucles` (commune par nom ou code Insee, sinon celle de Home Assistant via geo.api.gouv.fr ; rayon 2, 10 ou 20 km ; filtre « Recrute des particuliers ») : réponses validées, fusionnées entre plateformes, distance, recrutement « oui / à confirmer / non » (vérification de moins de 90 jours), tarif ou « Tarif à demander », écart avec le prix des heures pleines. Cache de 24 h et dernière réponse réutilisée si une plateforme est muette. Personnes morales seulement.
+- Option « Démonstration » : boucles fictives, marquées comme telles, pour montrer l'écran avant le premier branchement.
+- Carte `custom:ucaness-boucles-card` : recherche, fiches, bouton « Rejoindre » vers la page d'adhésion de la plateforme. Sept langues (relecture native à prévoir).
+
 ## 30/11/2026 (branche `surveillance-ciel-clair`)
 
 ### Intégration 0.22.0 et cartes 0.24.3 : rendement par ciel clair

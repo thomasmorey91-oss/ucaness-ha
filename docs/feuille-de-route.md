@@ -67,5 +67,5 @@ Les règles de chaque pays sont à confirmer par un professionnel local avant le
 
 ## 5. À trancher en fin de plan (décisions de Thomas du 30/11/2026)
 
-- **Électricité partagée** : dernier lot du plan. Recherche de boucles d'autoconsommation collective, charge des batteries en journée au prix de la boucle, fiche de profil du foyer ; arbitrage de la passation du 30/11/2026 (écran et liens seulement, ou inventaire national des PMO avec import, ou liens vers les plateformes seulement).
+- **Électricité partagée** : dernier lot du plan. Option A retenue le 30/11/2026, sans saisie manuelle : recherche par commune des boucles publiées par les plateformes au format du contrat d'API Ucan (`docs/boucles-contrat-api.md`), faite en 0.23.0. Reste : branchement des plateformes (rencontre du 9/12/2026), charge des batteries en journée au prix de la boucle, fiche de profil du foyer.
 - **Simulateur de règle, variante « avant la batterie »** : compter aussi la part du solaire qui charge aujourd'hui la batterie, pour chiffrer l'arbitrage ballon / batterie (plus juste en hiver). Suppose de décider la priorité du ballon face à la batterie.
