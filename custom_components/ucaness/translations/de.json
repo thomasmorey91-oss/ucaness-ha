@@ -485,6 +485,52 @@
           "description": "2, 4 oder 10 Stunden."
         }
       }
+    },
+    "simuler_regle": {
+      "name": "Regel simulieren (Nutzungsziel)",
+      "description": "Spielt eine Geräteregel Stunde für Stunde auf dem tatsächlich eingespeisten Überschuss vergangener Tage nach: Ziel je Tag erreicht oder nicht, Solaranteil, geschätzte Kosten und Ersparnis. Nur Berechnung, es wird nichts gesteuert.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Gerät",
+          "description": "Zu verwendender UCANESS-Eintrag (optional bei nur einem Gerät)."
+        },
+        "puissance_w": {
+          "name": "Leistung",
+          "description": "Geräteleistung in W."
+        },
+        "besoin_kwh": {
+          "name": "Ziel (kWh)",
+          "description": "Täglich zu liefernde Energie."
+        },
+        "heure_limite": {
+          "name": "Vor",
+          "description": "Uhrzeit, bis zu der das Ziel erreicht sein muss (optional)."
+        },
+        "mode": {
+          "name": "Modus",
+          "description": "Nur Sonne, Sonne dann Niedertarif, Niedertarif oder Zeitfenster."
+        },
+        "part_solaire": {
+          "name": "Solaranteil",
+          "description": "Anteil der Leistung, den der Überschuss zum Start decken muss (0,1 bis 1)."
+        },
+        "modulable": {
+          "name": "Regelbar",
+          "description": "Das Gerät folgt dem Überschuss (regelbare Wallbox) statt Ein/Aus."
+        },
+        "debut": {
+          "name": "Fensterbeginn",
+          "description": "Beginn des erlaubten Zeitfensters (optional)."
+        },
+        "fin": {
+          "name": "Fensterende",
+          "description": "Ende des erlaubten Zeitfensters (optional)."
+        },
+        "jours": {
+          "name": "Tage",
+          "description": "Anzahl der nachzuspielenden Tage (7 bis 60)."
+        }
+      }
     }
   },
   "selector": {
@@ -598,6 +644,14 @@
         "marche": "Ein",
         "arret": "Aus",
         "lever": "Übersteuerung aufheben"
+      }
+    },
+    "mode_regle": {
+      "options": {
+        "surplus": "Nur Sonne",
+        "surplus_puis_creuses": "Sonne, dann Niedertarif",
+        "creuses": "Niedertarif",
+        "programme": "Zeitfenster"
       }
     }
   },
@@ -1057,6 +1111,9 @@
     },
     "charge_inconnue": {
       "message": "Unbekannte Last: {charge}. Bitte in den Ucan-Optionen anlegen."
+    },
+    "prix_manquants": {
+      "message": "Geben Sie in den Tarifeinstellungen mindestens den Hochtarifpreis an."
     }
   }
 }

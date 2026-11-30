@@ -288,3 +288,77 @@ deroger:
             - "2"
             - "4"
             - "10"
+
+simuler_regle:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: ucaness
+    puissance_w:
+      required: true
+      example: 2000
+      selector:
+        number:
+          min: 50
+          max: 50000
+          step: 50
+          unit_of_measurement: W
+          mode: box
+    besoin_kwh:
+      required: true
+      example: 4
+      selector:
+        number:
+          min: 0.1
+          max: 200
+          step: 0.1
+          unit_of_measurement: kWh
+          mode: box
+    heure_limite:
+      required: false
+      example: "18:00:00"
+      selector:
+        time:
+    mode:
+      required: false
+      default: surplus_puis_creuses
+      selector:
+        select:
+          translation_key: mode_regle
+          options:
+            - surplus
+            - surplus_puis_creuses
+            - creuses
+            - programme
+    part_solaire:
+      required: false
+      default: 1
+      selector:
+        number:
+          min: 0.1
+          max: 1
+          step: 0.05
+          mode: slider
+    modulable:
+      required: false
+      default: false
+      selector:
+        boolean:
+    debut:
+      required: false
+      selector:
+        time:
+    fin:
+      required: false
+      selector:
+        time:
+    jours:
+      required: false
+      default: 30
+      selector:
+        number:
+          min: 7
+          max: 60
+          mode: box

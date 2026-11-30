@@ -2,6 +2,13 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `lot-4-objectifs`)
+
+### Intégration 0.19.0 et cartes 0.22.0 : objectifs d'usage et simulateur de règle (lot 4)
+- `regles.py` (Python pur) : une règle d'appareil (puissance, mode, part solaire, tout-ou-rien ou modulable, plage autorisée) et son objectif d'usage (énergie par jour avant une heure). Rejeu heure par heure sur le surplus réellement injecté : soleil d'abord, complément en heures creuses ou au tarif plein selon le mode ; objectif tenu ou non chaque jour, coût, gain face à la même énergie prise au réseau (surplus non revendu déduit). Hypothèses et limites traduites (sept langues).
+- Action `ucaness.simuler_regle` (réponse seule) : lit les statistiques horaires d'injection et les prix des réglages du tarif. Calcul seul, rien n'est commandé.
+- `custom:ucaness-regle-card` : formulaire (appareils déclarés, véhicule, autre ; objectif proposé selon l'usage), résultat et barres par jour. Sept langues.
+
 ## 30/11/2026 (branche `lot-4-vue-vehicule`)
 
 ### Cartes 0.21.0 : vue véhicule (lot 4)

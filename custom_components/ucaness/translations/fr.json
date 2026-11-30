@@ -485,6 +485,52 @@
           "description": "2, 4 ou 10 heures."
         }
       }
+    },
+    "simuler_regle": {
+      "name": "Simuler une règle (objectif d'usage)",
+      "description": "Rejoue une règle d'appareil heure par heure sur le surplus réellement injecté les jours passés : objectif tenu ou non chaque jour, part de soleil, coût et gain estimés. Calcul seul, rien n'est commandé.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Appareil",
+          "description": "Entrée UCANESS à utiliser (facultatif s'il n'y a qu'un appareil)."
+        },
+        "puissance_w": {
+          "name": "Puissance",
+          "description": "Puissance de l'appareil en W."
+        },
+        "besoin_kwh": {
+          "name": "Objectif (kWh)",
+          "description": "Énergie à fournir chaque jour."
+        },
+        "heure_limite": {
+          "name": "Avant",
+          "description": "Heure avant laquelle l'objectif doit être tenu (facultatif)."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "Soleil seul, soleil puis heures creuses, heures creuses, ou plage programmée."
+        },
+        "part_solaire": {
+          "name": "Part solaire",
+          "description": "Part de la puissance que le surplus doit couvrir pour démarrer (0,1 à 1)."
+        },
+        "modulable": {
+          "name": "Modulable",
+          "description": "L'appareil suit le surplus (borne réglable) au lieu de marcher en tout-ou-rien."
+        },
+        "debut": {
+          "name": "Début de plage",
+          "description": "Début de la plage autorisée (facultatif)."
+        },
+        "fin": {
+          "name": "Fin de plage",
+          "description": "Fin de la plage autorisée (facultatif)."
+        },
+        "jours": {
+          "name": "Jours",
+          "description": "Nombre de jours passés à rejouer (7 à 60)."
+        }
+      }
     }
   },
   "selector": {
@@ -598,6 +644,14 @@
         "marche": "Marche",
         "arret": "Arrêt",
         "lever": "Lever la dérogation"
+      }
+    },
+    "mode_regle": {
+      "options": {
+        "surplus": "Soleil seul",
+        "surplus_puis_creuses": "Soleil puis heures creuses",
+        "creuses": "Heures creuses",
+        "programme": "Plage programmée"
       }
     }
   },
@@ -1057,6 +1111,9 @@
     },
     "charge_inconnue": {
       "message": "Charge inconnue : {charge}. Déclarez-la dans les options d'Ucan."
+    },
+    "prix_manquants": {
+      "message": "Indiquez au moins le prix des heures pleines dans les réglages du tarif."
     }
   }
 }

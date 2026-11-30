@@ -485,6 +485,52 @@
           "description": "2、4 或 10 小时。"
         }
       }
+    },
+    "simuler_regle": {
+      "name": "模拟规则（使用目标）",
+      "description": "在过去几天实际送入电网的余电上逐小时回放设备规则：每天是否达到目标、太阳能占比、估计成本和收益。仅计算，不发出任何指令。",
+      "fields": {
+        "config_entry_id": {
+          "name": "设备",
+          "description": "要使用的 UCANESS 条目（只有一台设备时可选）。"
+        },
+        "puissance_w": {
+          "name": "功率",
+          "description": "设备功率（W）。"
+        },
+        "besoin_kwh": {
+          "name": "目标（kWh）",
+          "description": "每天需提供的电量。"
+        },
+        "heure_limite": {
+          "name": "截止时间",
+          "description": "需在此时间前达到目标（可选）。"
+        },
+        "mode": {
+          "name": "模式",
+          "description": "仅太阳能、先太阳能后谷时、谷时或预设时段。"
+        },
+        "part_solaire": {
+          "name": "太阳能占比",
+          "description": "余电需覆盖的功率比例才启动（0.1 至 1）。"
+        },
+        "modulable": {
+          "name": "可调",
+          "description": "设备跟随余电（可调充电桩），而非开/关。"
+        },
+        "debut": {
+          "name": "时段开始",
+          "description": "允许时段的开始（可选）。"
+        },
+        "fin": {
+          "name": "时段结束",
+          "description": "允许时段的结束（可选）。"
+        },
+        "jours": {
+          "name": "天数",
+          "description": "回放的过去天数（7 至 60）。"
+        }
+      }
     }
   },
   "selector": {
@@ -598,6 +644,14 @@
         "marche": "开启",
         "arret": "关闭",
         "lever": "取消干预"
+      }
+    },
+    "mode_regle": {
+      "options": {
+        "surplus": "仅太阳能",
+        "surplus_puis_creuses": "先太阳能后谷时",
+        "creuses": "谷时",
+        "programme": "预设时段"
       }
     }
   },
@@ -1057,6 +1111,9 @@
     },
     "charge_inconnue": {
       "message": "未知负载：{charge}。请在 Ucan 选项中声明。"
+    },
+    "prix_manquants": {
+      "message": "请至少在电价设置中填写峰时价格。"
     }
   }
 }

@@ -485,6 +485,52 @@
           "description": "2, 4 ou 10 horas."
         }
       }
+    },
+    "simuler_regle": {
+      "name": "Simular uma regra (objetivo de uso)",
+      "description": "Repete uma regra do aparelho hora a hora sobre o excedente realmente injetado em dias passados: objetivo cumprido ou não em cada dia, parte solar, custo e poupança estimados. Apenas cálculo, nada é comandado.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Entrada UCANESS a usar (opcional com um só dispositivo)."
+        },
+        "puissance_w": {
+          "name": "Potência",
+          "description": "Potência do aparelho em W."
+        },
+        "besoin_kwh": {
+          "name": "Objetivo (kWh)",
+          "description": "Energia a fornecer por dia."
+        },
+        "heure_limite": {
+          "name": "Antes das",
+          "description": "Hora até à qual o objetivo deve ser cumprido (opcional)."
+        },
+        "mode": {
+          "name": "Modo",
+          "description": "Só sol, sol e depois vazio, vazio ou período programado."
+        },
+        "part_solaire": {
+          "name": "Parte solar",
+          "description": "Parte da potência que o excedente deve cobrir para arrancar (0,1 a 1)."
+        },
+        "modulable": {
+          "name": "Regulável",
+          "description": "O aparelho segue o excedente (carregador regulável) em vez de liga/desliga."
+        },
+        "debut": {
+          "name": "Início do período",
+          "description": "Início do período permitido (opcional)."
+        },
+        "fin": {
+          "name": "Fim do período",
+          "description": "Fim do período permitido (opcional)."
+        },
+        "jours": {
+          "name": "Dias",
+          "description": "Número de dias passados a repetir (7 a 60)."
+        }
+      }
     }
   },
   "selector": {
@@ -598,6 +644,14 @@
         "marche": "Ligado",
         "arret": "Desligado",
         "lever": "Anular a imposição"
+      }
+    },
+    "mode_regle": {
+      "options": {
+        "surplus": "Só sol",
+        "surplus_puis_creuses": "Sol e depois vazio",
+        "creuses": "Vazio",
+        "programme": "Período programado"
       }
     }
   },
@@ -1057,6 +1111,9 @@
     },
     "charge_inconnue": {
       "message": "Carga desconhecida: {charge}. Declare-a nas opções da Ucan."
+    },
+    "prix_manquants": {
+      "message": "Indique pelo menos o preço de ponta nas definições da tarifa."
     }
   }
 }

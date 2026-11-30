@@ -49,7 +49,7 @@ from .const import (
     READBACK_DELAY_S,
 )
 from .coordinator import UcanessConfigEntry, UcanessCoordinator
-from . import catalogue, mise_en_service, optimiseur, reglages, tarifs
+from . import catalogue, mise_en_service, optimiseur, regles, reglages, tarifs
 
 
 def fonctions_ha_injection() -> str:
@@ -68,6 +68,7 @@ SERVICE_SIMULER = "simuler"
 SERVICE_NE_PLUS_PROPOSER = "ne_plus_proposer"
 SERVICE_RECOMMANDER = "recommander_recharge"
 SERVICE_DEROGER = "deroger"
+SERVICE_SIMULER_REGLE = "simuler_regle"
 CHARGE_VEHICULE = "recharge_vehicule"
 
 ATTR_ENTRY = "config_entry_id"
@@ -167,6 +168,18 @@ MODE_SCHEMA = vol.Schema(
 )
 
 
+SIMULER_REGLE_SCHEMA = vol.Schema({
+    vol.Optional(ATTR_ENTRY): cv.string,
+    vol.Required("puissance_w"): vol.All(vol.Coerce(float), vol.Range(min=50, max=50000)),
+    vol.Required("besoin_kwh"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=200)),
+    vol.Optional("heure_limite"): cv.time,
+    vol.Optional("mode", default=regles.SURPLUS_PUIS_CREUSES): vol.In(regles.MODES),
+    vol.Optional("part_solaire", default=1.0): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=1)),
+    vol.Optional("modulable", default=False): cv.boolean,
+    vol.Optional("debut"): cv.time,
+    vol.Optional("fin"): cv.time,
+    vol.Optional("jours", default=30): vol.All(vol.Coerce(int), vol.Range(min=7, max=60)),
+})
 SIMULER_SCHEMA = vol.Schema(
     {
         vol.Optional(ATTR_ENTRY): cv.string,
@@ -564,6 +577,44 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                                          translation_placeholders={"charge": charge}) from err
 
     hass.services.async_register(DOMAIN, SERVICE_DEROGER, deroger, schema=DEROGER_SCHEMA)
+
+    async def simuler_regle(call: ServiceCall) -> ServiceResponse:
+        """Objectif d'usage et simulateur d'une règle sur l'historique (lot 4) : la règle est rejouée heure par
+        heure sur le surplus réellement injecté les jours passés. Calcul seul, rien n'est commandé."""
+        d = call.data
+        entry = _entry(hass, call)
+        valeur = lambda cle: reglages.valeur(hass, entry, cle)  # noqa: E731
+        prix_hp, prix_hc, prix_inj = valeur("prix_hp"), valeur("prix_hc"), valeur("prix_injection")
+        if not isinstance(prix_hp, (int, float)):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="prix_manquants")
+        base = valeur("type_tarif") == reglages.TARIF_BASE
+        heure = lambda v: dt_util.parse_time(str(v)[:8]) if v not in reglages.INCONNU else None  # noqa: E731
+        tarif = regles.Tarif(
+            prix_hp=float(prix_hp),
+            prix_hc=None if base or not isinstance(prix_hc, (int, float)) else float(prix_hc),
+            prix_injection=float(prix_inj) if isinstance(prix_inj, (int, float)) else 0.0,
+            hc_debut=None if base else heure(valeur("hc_debut")),
+            hc_fin=None if base else heure(valeur("hc_fin")),
+        )
+        regle = regles.Regle(
+            puissance_w=d["puissance_w"], besoin_kwh=d["besoin_kwh"], heure_limite=d.get("heure_limite"),
+            mode=d["mode"], part_solaire=d["part_solaire"], modulable=d["modulable"],
+            debut=d.get("debut"), fin=d.get("fin"),
+        )
+        mesures = [(h, k) for h, k in await _statistiques(fonctions_ha_injection(), d["jours"], "change")
+                   if k is not None]
+        if not mesures:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="aucune_mesure_horaire",
+                                         translation_placeholders={"entite": fonctions_ha_injection(),
+                                                                   "jours": str(d["jours"])})
+        resultat = await hass.async_add_executor_job(regles.simuler, regle, mesures, tarif)
+        return {**resultat.vers_dict(tarif), "jours_demandes": d["jours"], "provenance": "simule",
+                "regle": {"puissance_w": regle.puissance_w, "besoin_kwh": regle.besoin_kwh,
+                          "heure_limite": regle.heure_limite.strftime("%H:%M") if regle.heure_limite else None,
+                          "mode": regle.mode}}
+
+    hass.services.async_register(DOMAIN, SERVICE_SIMULER_REGLE, simuler_regle, schema=SIMULER_REGLE_SCHEMA,
+                                 supports_response=SupportsResponse.ONLY)
 
     async def recommander_recharge(call: ServiceCall) -> ServiceResponse:
         """Stratégie de recharge recommandée pour ce foyer, expliquée. Calcul seul, rien n'est commandé."""
