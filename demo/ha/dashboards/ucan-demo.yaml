@@ -47,75 +47,7 @@ views:
         name: 'Batterie en simulation : aucune consigne envoyée'
       info_template: '{%- if is_state(''binary_sensor.jarvis_heures_creuses'', ''on'') -%} Heures creuses {%- else -%} Heures pleines · creuses à {{ states(''input_datetime.jarvis_hc_debut'')[:5] }} {%-
         endif -%}'
-    - type: custom:ucaness-flow-card
-      scene: 3d
-      vivant: true
-      ucan:
-        x: 1.5
-        y: 22
-        w: 6
-      aspect_ratio: 1.5
-      image_area:
-        x: 0
-        y: 0
-        w: 100
-      details: false
-      mode_entity: sensor.uhome_mode
-      battery_path: /ucan-demo/energie
-      nodes:
-        solar:
-          entity: sensor.uhome_6k_puissance_solaire
-          x: 63
-          y: 6
-          routes:
-          - - - 66
-              - 57
-            - - 60
-              - 58.5
-            - - 56.5
-              - 59
-          leader:
-          - - 61
-            - 17
-          - - 65
-            - 52
-        grid:
-          entity: sensor.uhome_puissance_reseau
-          limit_kw: 10
-          x: 84
-          y: 36
-          route:
-          - - 97
-            - 63
-          - - 86
-            - 72
-          - - 57
-            - 72.5
-        battery:
-          entity: sensor.uhome_puissance_batterie
-          soc_entity: sensor.uhome_soc
-          hide_label: true
-          x: 64.5
-          y: 71
-          align: left
-          uhome:
-            x: 52.5
-            y: 57.5
-            w: 4.5
-            ratio: 2.36
-        home:
-          entity: sensor.uhome_puissance_maison
-          x: 43
-          y: 75
-          route:
-          - - 52.5
-            - 73.5
-          - - 46.5
-            - 74.5
-          bulb:
-            x: 43.5
-            y: 68.5
-            w: 3.5
+    - !include carte-maison.yaml
     - type: custom:ucaness-info-card
       title: En ce moment
       template: '{%- set pv = states(''sensor.uhome_6k_puissance_solaire'') | float(0) -%} {%- set bat = states(''sensor.uhome_puissance_batterie'') | float(0) -%} {%- set res = states(''sensor.uhome_puissance_reseau'')
@@ -313,6 +245,8 @@ views:
     cards:
     - type: custom:ucaness-ucan-card
       floating: false
+      parler:
+        pipeline: Home Assistant
       resume:
         production: sensor.uhome_production_solaire_aujourdhui
         consommation: sensor.uhome_6k_consommation_maison_aujourd_hui
@@ -361,7 +295,8 @@ views:
       content: 'Maison de démonstration : la batterie est **simulée** et rejoue des mesures réelles. Rien de ce que vous faites ici n''atteint une vraie batterie.
 
 
-        Simulateur : SOC {{ state_attr(''sensor.demo_simulateur'',''soc'') }} %, mode {{ ''arbitrage horaire'' if (state_attr(''sensor.demo_simulateur'',''reglages'') or {}).get(''work_mode'') == 1 else ''autoconsommation'' }}, défaut simulé : {{ states(''sensor.demo_simulateur'') }}.'
+        Simulateur : SOC {{ state_attr(''sensor.demo_simulateur'',''soc'') }} %, mode {{ ''arbitrage horaire'' if (state_attr(''sensor.demo_simulateur'',''reglages'') or {}).get(''work_mode'') == 1 else
+        ''autoconsommation'' }}, défaut simulé : {{ states(''sensor.demo_simulateur'') }}.'
     - type: entities
       title: Scénarios
       entities:

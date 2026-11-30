@@ -3,7 +3,7 @@
 Lancé une fois après le premier démarrage (voir README) :
   1. création du compte administrateur (fin de l'accueil de Home Assistant) ;
   2. intégration Ucan branchée sur le simulateur (clé fictive, écriture autorisée) ;
-  3. intégration Workday (jours ouvrés français) ;
+  3. intégrations Workday (jours ouvrés français) et météo (met.no, weather.maison) ;
   4. compte « ucanpower » (utilisateur, sans droits d'administration) ;
   5. valeurs de départ du pilotage et du tarif ;
   6. historique de consommation importé depuis les mesures rejouées (7 jours), pour que le
@@ -91,7 +91,9 @@ class Ha:
 
     async def accueil(self, nom: str, mdp: str) -> None:
         async with self.s.get(f"{HA}/api/onboarding") as r:
-            etapes = {e["step"]: e["done"] for e in await r.json()}
+            # Accueil terminé (après redémarrage) : la vue n'existe plus (404).
+            etapes = {e["step"]: e["done"] for e in await r.json()} if r.status == 200 else {
+                "user": True, "core_config": True, "analytics": True, "integration": True}
         if etapes.get("user"):
             print("Accueil déjà fait : connexion de l'administrateur")
             await self.connexion(nom, mdp)
@@ -188,6 +190,27 @@ async def integration_workday(ha: Ha) -> None:
     print("Workday :", res.get("type"), "" if res.get("type") == "create_entry" else res)
 
 
+async def meteo(ha: Ha) -> None:
+    """Météo (met.no) au lieu de la démonstration, renommée weather.maison pour les animations du ciel."""
+    if not await ha.entrees("met"):
+        res = await ha.flux("met", [{"name": "Maison", "latitude": 45.764, "longitude": 4.8357, "elevation": 170}])
+        print("Météo :", res.get("type"), "" if res.get("type") == "create_entry" else res)
+        await asyncio.sleep(5)
+    meteo_ = None
+    for _ in range(12):  # l'entité n'apparaît qu'après la première prévision reçue
+        registre = await ha.ws({"type": "config/entity_registry/list"})
+        meteo_ = next((e for e in registre if e["platform"] == "met" and e["entity_id"].startswith("weather.")), None)
+        if meteo_:
+            break
+        await asyncio.sleep(5)
+    if not meteo_:
+        print("Météo : aucune prévision reçue (accès à api.met.no ?) ; weather.maison absente")
+    if meteo_ and meteo_["entity_id"] != "weather.maison":
+        await ha.ws({"type": "config/entity_registry/update", "entity_id": meteo_["entity_id"],
+                     "new_entity_id": "weather.maison"})
+        print(f"{meteo_['entity_id']} renommée weather.maison")
+
+
 async def compte_invite(ha: Ha, nom: str, mdp: str) -> None:
     utilisateurs = await ha.ws({"type": "config/auth/list"})
     if any(nom in [c.get("username") for c in u.get("credentials", []) if isinstance(c, dict)]
@@ -235,6 +258,7 @@ async def main() -> None:
         await integration_workday(ha)
         await ha.ws_ouvrir()
         await compte_invite(ha, invite, invite_mdp)
+        await meteo(ha)
         await asyncio.sleep(5)
         await ha.action("script", "demo_valeurs_de_depart")
         await historique(ha)

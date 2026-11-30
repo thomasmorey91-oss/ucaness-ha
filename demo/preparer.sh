@@ -24,5 +24,18 @@ cp -r "$DEPOT/custom_components/ucaness" "$CONFIG/custom_components/ucaness"
 find "$CONFIG/custom_components/ucaness" -name "__pycache__" -prune -exec rm -rf {} +
 cp -r "$DEPOT/dashboard/www/ucaness" "$CONFIG/www/ucaness"
 
+# Éléments privés (jamais commités), tirés de l'installation réelle :
+#   demo/prive/dashboards/        remplacent les fichiers du tableau de bord (maison réelle, animations)
+#   demo/prive/www/               copié dans config/www/ (photos de la maison, image de l'UHome)
+#   demo/prive/packages/          packages en plus (phrases et réponses d'Ucan…)
+#   demo/prive/custom_sentences/  phrases d'Assist
+for d in dashboards www packages custom_sentences; do
+  if [ -d "$DEMO/prive/$d" ]; then
+    mkdir -p "$CONFIG/$d"
+    cp -r "$DEMO/prive/$d/." "$CONFIG/$d/"
+    echo "Éléments privés ajoutés : $d"
+  fi
+done
+
 touch "$CONFIG/automations.yaml" "$CONFIG/scripts.yaml" "$CONFIG/scenes.yaml"
 echo "Configuration prête dans $CONFIG"
