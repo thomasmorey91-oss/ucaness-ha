@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.23.0';
+const UC_VERSION = '0.23.1';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -8603,7 +8603,8 @@ class UcanessAppareilCard extends HTMLElement {
 
 /* custom:ucaness-appareils-card : la même liste automatique, dans n'importe quelle page (colonne d'un
  * ucaness-layout-card, écran de téléphone ucaness-app-card…). Un panneau UCANESS par pièce ; la liste se refait
- * quand un appareil est ajouté ou retiré. Options : celles de la stratégie (prix, exclure, appareils). */
+ * quand un appareil est ajouté ou retiré. Options : celles de la stratégie (prix, exclure, appareils), et
+ * replie: true (chaque pièce et chaque appareil réduits, dépliés d'un appui sur leur titre). */
 class UcanessAppareilsCard extends HTMLElement {
   constructor() {
     super();
@@ -8638,10 +8639,14 @@ class UcanessAppareilsCard extends HTMLElement {
   async _construire() {
     const hass = this._hass;
     const groupes = ucAppareilsCartes(hass, this._c);
+    // replie: true : chaque pièce et chaque appareil réduits ; un appui sur un titre les déplie.
+    const replie = this._c.replie === true;
     const configs = groupes.map(({ piece, cartes }) => ({
       type: 'custom:ucaness-panel-card',
       title: piece || ucT(hass, 'appareils_sans_piece'),
-      cards: cartes,
+      ...(replie ? { collapsed_default: true, collapse_id: `piece:${piece}` } : {}),
+      cards: replie ? cartes.map((x) => ({ type: 'custom:ucaness-panel-card', title: (x.card && x.card.name) || x.nom,
+        collapsed_default: true, collapse_id: `appareil:${x.nom}`, cards: [x] })) : cartes,
     }));
     if (!configs.length) configs.push({ type: 'markdown', content: ucT(hass, 'appareils_vide') });
     const els = await ucCreateCards(configs, hass, this);

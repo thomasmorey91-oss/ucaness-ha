@@ -83,3 +83,29 @@ def test_sans_appareil(pg):
         return t;
     }""")
     assert "Aucun appareil" in txt
+
+
+def test_appareils_replies(pg):
+    """replie: true : pièces et appareils dans des panneaux réduits par défaut."""
+    got = pg.evaluate("""async () => {
+        await import('/www/ucaness/ucaness-cards.js');
+        localStorage.clear();
+        const el = document.createElement('ucaness-appareils-card');
+        el.setConfig({ replie: true });
+        el.hass = { language: 'fr', locale: { language: 'fr' },
+                    states: { 'sensor.prise_puissance': { state: '12', attributes: { unit_of_measurement: 'W', device_class: 'power', friendly_name: 'Prise' } } },
+                    devices: { d1: { id: 'd1', name: 'Prise salon', area_id: 'salon' } },
+                    areas: { salon: { area_id: 'salon', name: 'Salon' } },
+                    entities: { 'sensor.prise_puissance': { entity_id: 'sensor.prise_puissance', device_id: 'd1' } } };
+        document.body.appendChild(el);
+        for (let i = 0; i < 50 && !el.shadowRoot.querySelector('ucaness-panel-card'); i++) await new Promise((ok) => setTimeout(ok, 20));
+        await new Promise((ok) => setTimeout(ok, 50));
+        const piece = el.shadowRoot.querySelector('ucaness-panel-card');
+        const sec = piece && piece.shadowRoot && piece.shadowRoot.querySelector('section');
+        const cfg = piece && piece._config;
+        el.remove();
+        return { titre: cfg && cfg.title, reduit: !!(sec && sec.classList.contains('reduit')),
+                 interne: cfg && cfg.cards && cfg.cards[0] && [cfg.cards[0].type, cfg.cards[0].title, cfg.cards[0].collapsed_default] };
+    }""")
+    assert got["titre"] == "Salon" and got["reduit"]
+    assert got["interne"] == ["custom:ucaness-panel-card", "Prise salon", True]
