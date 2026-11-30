@@ -70,7 +70,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.24.1';
+const UC_VERSION = '0.24.2';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -647,6 +647,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_tout_ou_rien": "Tout-ou-rien : l'appareil ne démarre que si le surplus couvre {part} % de sa puissance.",
   "t_rg_lim_peu_de_jours": "Seulement {n} jours complets (minimum conseillé : {mini}) : résultat peu représentatif.",
   "t_s_hyp_suivi_mesure": "Gain mesuré : énergie prise au surplus par le module sur les 30 jours suivant son ajout, multipliée par l'écart de prix",
+  "t_pv_nom_champ": "champ {n}",
+  "t_pv_champ_arrete": "Les panneaux du {champ} ne produisent plus depuis {heure} alors que l'autre champ donne {kw} kW : disjoncteur ou câble à vérifier",
+  "t_pv_ecart": "Les panneaux du {champ} produisent {pct} % de moins que d'habitude face à l'autre champ, {jours} jours ensoleillés sur les 5 derniers : ombre nouvelle ou salissure",
   "carte_bilan_periode_nom": "UCANESS bilan par période",
   "carte_bilan_periode_desc": "Bilan d'énergie du jour, de la semaine, du mois ou d'une période choisie : autoproduction, autoconsommation, solaire, achat, revente, batterie.",
   "bp_titre": "Période du bilan",
@@ -1247,6 +1250,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_tout_ou_rien": "On/off: the appliance only starts if the surplus covers {part} % of its power.",
   "t_rg_lim_peu_de_jours": "Only {n} complete days (recommended minimum: {mini}): result not very representative.",
   "t_s_hyp_suivi_mesure": "Measured gain: energy the module took from the surplus over the 30 days after it was added, multiplied by the price difference",
+  "t_pv_nom_champ": "string {n}",
+  "t_pv_champ_arrete": "The panels of {champ} have produced nothing since {heure} while the other string gives {kw} kW: check the breaker or cable",
+  "t_pv_ecart": "The panels of {champ} produce {pct} % less than usual compared with the other string, on {jours} of the last 5 sunny days: new shade or dirt",
   "carte_bilan_periode_nom": "UCANESS period summary",
   "carte_bilan_periode_desc": "Energy summary for the day, week, month or a chosen period: self-sufficiency, self-consumption, solar, purchase, feed-in, battery.",
   "bp_titre": "Summary period",
@@ -1847,6 +1853,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_tout_ou_rien": "开/关型：只有余电覆盖其功率的 {part} % 时设备才启动。",
   "t_rg_lim_peu_de_jours": "只有 {n} 个完整天（建议至少 {mini} 天）：结果代表性不足。",
   "t_s_hyp_suivi_mesure": "实测收益：模块加装后 30 天内从余电中取用的电量，乘以电价差",
+  "t_pv_nom_champ": "第 {n} 组串",
+  "t_pv_champ_arrete": "{champ}的光伏板自 {heure} 起不再发电，而另一组串输出 {kw} kW：请检查断路器或电缆",
+  "t_pv_ecart": "在最近 5 个晴天中有 {jours} 天，{champ}的发电量比另一组串少 {pct} %，低于平时：可能有新的遮挡或积灰",
   "carte_bilan_periode_nom": "UCANESS 分时段能量总结",
   "carte_bilan_periode_desc": "当天、本周、本月或自选时段的能量总结：自给率、自用率、太阳能、购电、上网、电池。",
   "bp_titre": "总结时段",
@@ -2447,6 +2456,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_tout_ou_rien": "Ein/Aus: Das Gerät startet nur, wenn der Überschuss {part} % seiner Leistung deckt.",
   "t_rg_lim_peu_de_jours": "Nur {n} vollständige Tage (empfohlenes Minimum: {mini}): Ergebnis wenig aussagekräftig.",
   "t_s_hyp_suivi_mesure": "Gemessener Gewinn: Energie, die das Modul in den 30 Tagen nach seiner Installation aus dem Überschuss bezogen hat, multipliziert mit der Preisdifferenz",
+  "t_pv_nom_champ": "Strang {n}",
+  "t_pv_champ_arrete": "Die Module von {champ} erzeugen seit {heure} nichts mehr, während der andere Strang {kw} kW liefert: Schutzschalter oder Kabel prüfen",
+  "t_pv_ecart": "Die Module von {champ} erzeugen im Vergleich zum anderen Strang {pct} % weniger als üblich, an {jours} der letzten 5 sonnigen Tage: neue Verschattung oder Verschmutzung",
   "carte_bilan_periode_nom": "UCANESS Bilanz nach Zeitraum",
   "carte_bilan_periode_desc": "Energiebilanz für Tag, Woche, Monat oder einen gewählten Zeitraum: Autarkie, Eigenverbrauch, Solar, Bezug, Einspeisung, Batterie.",
   "bp_titre": "Bilanzzeitraum",
@@ -3047,6 +3059,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_tout_ou_rien": "Acceso/spento: l'apparecchio parte solo se il surplus copre il {part} % della sua potenza.",
   "t_rg_lim_peu_de_jours": "Solo {n} giorni completi (minimo consigliato: {mini}): risultato poco rappresentativo.",
   "t_s_hyp_suivi_mesure": "Guadagno misurato: energia prelevata dal surplus dal modulo nei 30 giorni successivi alla sua aggiunta, moltiplicata per la differenza di prezzo",
+  "t_pv_nom_champ": "stringa {n}",
+  "t_pv_champ_arrete": "I pannelli della {champ} non producono più dalle {heure} mentre l'altra stringa fornisce {kw} kW: controllare interruttore o cavo",
+  "t_pv_ecart": "I pannelli della {champ} producono il {pct} % in meno del solito rispetto all'altra stringa, in {jours} degli ultimi 5 giorni di sole: nuova ombra o sporcizia",
   "carte_bilan_periode_nom": "UCANESS bilancio per periodo",
   "carte_bilan_periode_desc": "Bilancio energetico del giorno, della settimana, del mese o di un periodo scelto: autosufficienza, autoconsumo, solare, acquisto, cessione, batteria.",
   "bp_titre": "Periodo del bilancio",
@@ -3647,6 +3662,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_tout_ou_rien": "Todo o nada: el aparato solo arranca si el excedente cubre el {part} % de su potencia.",
   "t_rg_lim_peu_de_jours": "Solo {n} días completos (mínimo aconsejado: {mini}): resultado poco representativo.",
   "t_s_hyp_suivi_mesure": "Ganancia medida: energía que el módulo tomó del excedente en los 30 días posteriores a su instalación, multiplicada por la diferencia de precio",
+  "t_pv_nom_champ": "cadena {n}",
+  "t_pv_champ_arrete": "Los paneles de la {champ} no producen desde las {heure} mientras la otra cadena da {kw} kW: revisar el interruptor o el cable",
+  "t_pv_ecart": "Los paneles de la {champ} producen un {pct} % menos de lo habitual frente a la otra cadena, en {jours} de los últimos 5 días soleados: nueva sombra o suciedad",
   "carte_bilan_periode_nom": "UCANESS balance por periodo",
   "carte_bilan_periode_desc": "Balance de energía del día, la semana, el mes o un periodo elegido: autosuficiencia, autoconsumo, solar, compra, venta, batería.",
   "bp_titre": "Periodo del balance",
@@ -4247,6 +4265,9 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_tout_ou_rien": "Liga/desliga: o aparelho só arranca se o excedente cobrir {part} % da sua potência.",
   "t_rg_lim_peu_de_jours": "Apenas {n} dias completos (mínimo aconselhado: {mini}): resultado pouco representativo.",
   "t_s_hyp_suivi_mesure": "Ganho medido: energia que o módulo retirou do excedente nos 30 dias após a sua instalação, multiplicada pela diferença de preço",
+  "t_pv_nom_champ": "string {n}",
+  "t_pv_champ_arrete": "Os painéis da {champ} deixaram de produzir desde as {heure} enquanto a outra string dá {kw} kW: verificar o disjuntor ou o cabo",
+  "t_pv_ecart": "Os painéis da {champ} produzem {pct} % menos do que o habitual face à outra string, em {jours} dos últimos 5 dias de sol: nova sombra ou sujidade",
   "carte_bilan_periode_nom": "UCANESS balanço por período",
   "carte_bilan_periode_desc": "Balanço de energia do dia, da semana, do mês ou de um período escolhido: autossuficiência, autoconsumo, solar, compra, venda, bateria.",
   "bp_titre": "Período do balanço",

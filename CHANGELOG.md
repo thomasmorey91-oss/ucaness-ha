@@ -2,6 +2,15 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `surveillance-solaire`)
+
+### Intégration 0.21.0 et cartes 0.24.2 : surveillance de la production solaire
+- `binary_sensor.ucan_defaut_solaire` (problème), lecture seule. Deux contrôles sur les entrées MPPT 1 et 2 :
+  - champ arrêté : un champ au-dessus de 500 W, l'autre sous 20 W pendant 30 min ; le défaut tombe dès que le champ produit de nouveau ;
+  - écart entre les champs : rapport champ 1 ÷ champ 2 de 10 h à 15 h, jours ensoleillés, face à sa médiane des 14 jours ensoleillés précédents ; plus de 20 % dans le même sens, 3 jours sur 5.
+- Seulement si les deux champs sont utilisés (chacun au moins 1 kWh un des 14 derniers jours). Messages en sept langues (relecture native à prévoir), codes recopiés dans les cartes.
+- Reste : rendement par ciel clair face à la prévision.
+
 ## 30/11/2026 (branche `appareils-mobile-ux`)
 
 ### Cartes 0.24.1

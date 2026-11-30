@@ -1480,6 +1480,57 @@ async def test_suivi_apres_ajout_du_relais_du_ballon(hass, fake_client):
     assert fonctions.suivis["chauffe_eau"]["resultat"]["statut"] == "termine"
 
 
+async def test_surveillance_solaire_ecart_entre_les_champs(hass, fake_client):
+    """Moyennes horaires des MPPT : 16 jours normaux puis le champ 1 en baisse 3 jours sur 5."""
+    from datetime import datetime as _dt
+    from homeassistant.util import dt as dt_util
+    hass.config.language = "fr"
+    entry = await _entry_with_options(hass)
+    etat = hass.states.get("binary_sensor.ucan_defaut_solaire")
+    assert etat is not None and etat.state == "off" and etat.attributes["deux_champs"] is None
+    surv = entry.runtime_data.surveillance_pv
+    ratios = [1.5] * 16 + [1.1, 1.5, 1.1, 1.1, 1.5]
+
+    async def faux(jours):
+        out = {"sensor.uhome_puissance_mppt_1": [], "sensor.uhome_puissance_mppt_2": []}
+        for i, r in enumerate(ratios):
+            for h in range(8, 18):
+                debut = dt_util.as_local(_dt(2026, 6, 1 + i, h, tzinfo=dt_util.get_default_time_zone()))
+                e2 = 2000 / (1 + r)
+                out["sensor.uhome_puissance_mppt_1"].append((debut, 2000 - e2))
+                out["sensor.uhome_puissance_mppt_2"].append((debut, e2))
+        return out
+    surv._horaires = faux
+    await surv.analyser()
+    await hass.async_block_till_done()
+    etat = hass.states.get("binary_sensor.ucan_defaut_solaire")
+    assert etat.state == "on" and etat.attributes["deux_champs"] is True
+    [defaut] = etat.attributes["defauts"]
+    assert defaut["controle"] == "ecart_champs" and defaut["champ"] == 1 and defaut["baisse_pct"] == 27
+    assert defaut["message"].startswith("Les panneaux du champ 1 produisent 27 % de moins")
+    assert etat.attributes["ecart_champs"]["statut"] == "defaut"
+
+
+async def test_surveillance_solaire_champ_arrete(hass, fake_client):
+    entry = await _entry_with_options(hass)
+    surv = entry.runtime_data.surveillance_pv
+    coordinator = entry.runtime_data
+    surv.deux_champs = True
+    coordinator.data["values"].update({"pv1_power": 1400, "pv2_power": 0})
+    with patch("custom_components.ucaness.surveillance_pv_ha.time.time", return_value=1_800_000_000):
+        surv._sur_lecture()
+    with patch("custom_components.ucaness.surveillance_pv_ha.time.time", return_value=1_800_001_900):
+        surv._sur_lecture()
+    await hass.async_block_till_done()
+    etat = hass.states.get("binary_sensor.ucan_defaut_solaire")
+    assert etat.state == "on" and etat.attributes["defauts"][0]["controle"] == "champ_arrete"
+    assert etat.attributes["defauts"][0]["champ"] == 2
+    coordinator.data["values"].update({"pv1_power": 1400, "pv2_power": 600})
+    surv._sur_lecture()
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.ucan_defaut_solaire").state == "off"
+
+
 async def test_suggestions_aucune_avant_14_jours(hass, fake_client):
     from datetime import date as _d
     entry = await _entry_with_options(hass, reglages={"prix_hp": 0.25, "prix_hc": 0.18, "prix_injection": 0.04,
