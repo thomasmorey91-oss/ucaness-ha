@@ -7,6 +7,7 @@ Versions de l'intégration (`custom_components/ucaness`) et des cartes du tablea
 ### Cartes 0.21.0 : vue véhicule (lot 4)
 - `custom:ucaness-vehicle-card`, bloc « Pilotage de la recharge » : niveau de gestion (observation, non activé avec bouton « Activer », simulation avec le jour en cours sur 7) ; stratégie recommandée (`sensor.ucan_recharge_recommandee`) avec ses seuils (démarrage en kW de surplus, puissance plafonnée, objectif au départ, besoin par jour, part solaire, gain estimé) ; « Pourquoi ce choix » : motifs, hypothèses et autres stratégies avec leurs pour et contre.
 - Recharge immédiate pendant la simulation : 2, 4 ou 10 h, « Recharger maintenant » ou « Suspendre », compte à rebours et « Reprendre le mode » (service `ucaness.deroger`, charge `recharge_vehicule`). La carte rappelle que la borne n'est pas commandée. Options : `pilotage: false`, `recommandation`, `recharge`. Sept langues.
+- Silhouette par image : si `www/ucaness/vehicules/<gabarit>.png` existe dans Home Assistant (`citadine`, `compacte`, `berline`, `suv`, `grand_suv`, `utilitaire`), la carte l'affiche à la place du dessin ; sinon, le dessin reste. Les images ne sont pas dans le dépôt. Options : `silhouettes: false` (toujours le dessin), `silhouettes_dossier`.
 
 ## 29/11/2026 (branche `bilan-barres-jour`)
 

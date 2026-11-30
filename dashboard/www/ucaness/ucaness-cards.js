@@ -7347,6 +7347,9 @@ function ucVehiculePilotage(hass, c, duree) {
     </div>`;
 }
 
+/* Images de silhouette introuvables (404) : on garde le dessin pour cette page, sans redemander. */
+const UC_SILHOUETTES_ABSENTES = new Set();
+
 class UcanessVehicleCard extends HTMLElement {
   setConfig(config) {
     this._config = Object.assign({ entity: 'sensor.ucaness_vehicule' }, config || {});
@@ -7405,9 +7408,14 @@ class UcanessVehicleCard extends HTMLElement {
     const borne = brut === null ? null : BN[brut] ? ucT(hass, 'borne_' + BN[brut]) : brut;
     const kw = Math.min(Number(a.ac_kw) || 0, Number(a.puissance_borne_kw) || 0);
     const nom = a.nom || ucT(hass, 'veh_titre');
+    // Silhouette : image du gabarit déposée dans Home Assistant (www/ucaness/vehicules/<gabarit>.png), sinon dessin.
+    const gab = UC_GABARITS[a.gabarit] ? a.gabarit : 'citadine';
+    const silhouette = c.silhouettes === false ? null : `${c.silhouettes_dossier || '/local/ucaness/vehicules'}/${gab}.png`;
     const visuel = a.image
       ? `<img class="photo" src="${esc(a.image)}" alt="${esc(nom)}">`
-      : ucCarSvg(a.gabarit, a.couleur, nom);
+      : silhouette && !UC_SILHOUETTES_ABSENTES.has(silhouette)
+        ? `<img class="photo gab" src="${esc(silhouette)}" alt="${esc(nom)}">`
+        : ucCarSvg(a.gabarit, a.couleur, nom);
     main.innerHTML = `
       <div class="box">
         <div class="head"><span class="t">${esc(c.title || nom)}</span>${borne ? `<span class="chip${charge ? ' on' : ''}">${esc(ucT(hass, 'borne'))} · ${esc(borne)}</span>` : ''}</div>
@@ -7430,6 +7438,8 @@ class UcanessVehicleCard extends HTMLElement {
         <div id="resultat">${this._planHtml || ''}</div>
       </div>`;
     const $ = (id) => main.querySelector('#' + id);
+    const gabImg = main.querySelector('.car .gab');
+    if (gabImg) gabImg.addEventListener('error', () => { UC_SILHOUETTES_ABSENTES.add(silhouette); this._render(); }, { once: true });
     main.querySelector('.car').addEventListener('click', () => ucMoreInfo(this, c.entity));
     $('plan').addEventListener('click', () => this._planifier());
     $('photo').addEventListener('click', () => $('fichier').click());
@@ -9001,4 +9011,4 @@ for (const [tag, cls, name, description] of UC_CARDS) {
 
 console.info(`%c UCANESS HOME ASSISTANT %c ${UC_VERSION} `, 'background:#0B4F8F;color:#fff;font-weight:700', 'background:#00D1D6;color:#06203F');
 
-export { ucVehiculePilotage, ucBilanParJour, UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
+export { UC_SILHOUETTES_ABSENTES, ucVehiculePilotage, ucBilanParJour, UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };

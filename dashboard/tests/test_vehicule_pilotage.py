@@ -94,3 +94,29 @@ def test_anglais(pg):
     got = pg.evaluate(MONTER, [etats, "en"])
     assert got["niv"] == "Simulation" and got["st"] == "Sunshine first, off-peak top-up"
     assert got["seuils"][0] == "Starts from 1.4 kW of solar surplus"
+
+
+def test_silhouette_image_puis_dessin(pg):
+    """Image du gabarit demandée à /local/ucaness/vehicules/ ; introuvable ici (404) : retour au dessin."""
+    got = pg.evaluate("""async (v) => {
+        const m = await import('/www/ucaness/ucaness-cards.js');
+        m.UC_SILHOUETTES_ABSENTES.clear();   // les tests précédents de cette page l'ont déjà rempli
+        const el = document.createElement('ucaness-vehicle-card');
+        el.setConfig({ pilotage: false });
+        const hass = { states: { 'sensor.ucaness_vehicule': v }, language: 'fr', locale: { language: 'fr' } };
+        el.hass = hass;
+        document.body.appendChild(el);
+        const avant = el.shadowRoot.querySelector('.car .gab');
+        const src = avant && avant.getAttribute('src');
+        for (let i = 0; i < 50 && el.shadowRoot.querySelector('.car .gab'); i++) await new Promise((ok) => setTimeout(ok, 20));
+        const svg = !!el.shadowRoot.querySelector('.car svg');
+        const sans = document.createElement('ucaness-vehicle-card');
+        sans.setConfig({ silhouettes: false, pilotage: false });
+        sans.hass = hass;
+        document.body.appendChild(sans);
+        const dessin = !!sans.shadowRoot.querySelector('.car svg') && !sans.shadowRoot.querySelector('.car .gab');
+        el.remove(); sans.remove();
+        return { src, svg, dessin };
+    }""", VEHICULE)
+    assert got["src"] == "/local/ucaness/vehicules/compacte.png"
+    assert got["svg"] and got["dessin"]
