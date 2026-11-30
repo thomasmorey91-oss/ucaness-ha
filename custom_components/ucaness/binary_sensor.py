@@ -58,7 +58,7 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: UcanessConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(UcanessCheck(coordinator, entry, c) for c in CHECKS)
+    async_add_entities([*(UcanessCheck(coordinator, entry, c) for c in CHECKS), UcanessDefautSolaire(coordinator, entry)])
 
 
 class UcanessCheck(CoordinatorEntity[UcanessCoordinator], BinarySensorEntity):
@@ -77,3 +77,33 @@ class UcanessCheck(CoordinatorEntity[UcanessCoordinator], BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         return self._check.fn(self.coordinator.data or {})
+
+
+class UcanessDefautSolaire(CoordinatorEntity[UcanessCoordinator], BinarySensorEntity):
+    """Défaut de production solaire (surveillance_pv_ha.py) : champ arrêté ou écart entre les champs.
+
+    Attributs : défauts en cours (contrôle, champ, depuis, message et son code), état de l'apprentissage
+    de l'écart entre les champs. Lecture seule."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "defaut_solaire"
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_icon = "mdi:solar-panel"
+
+    def __init__(self, coordinator: UcanessCoordinator, entry: UcanessConfigEntry) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{entry.data[CONF_DEVICE_CODE]}_defaut_solaire"
+        self._attr_device_info = device_info(entry, coordinator)
+        self.entity_id = "binary_sensor.ucan_defaut_solaire"
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.coordinator.surveillance_pv.ecouter(self.async_write_ha_state))
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.coordinator.surveillance_pv.defauts)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self.coordinator.surveillance_pv.attributs()

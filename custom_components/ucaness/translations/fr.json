@@ -982,6 +982,9 @@
       },
       "battery_temp_out_of_charge_range": {
         "name": "Température batterie hors plage de charge (0–50 °C)"
+      },
+      "defaut_solaire": {
+        "name": "Défaut de production solaire"
       }
     },
     "number": {

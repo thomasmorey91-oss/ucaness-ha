@@ -181,7 +181,10 @@
   "rg_lim_apres_batterie": "Surplus réellement injecté, après la batterie de la maison : la règle ne prend rien à la batterie.",
   "rg_lim_passe": "Rejeu des jours passés : la météo et les habitudes à venir peuvent différer.",
   "rg_lim_tout_ou_rien": "Tout-ou-rien : l'appareil ne démarre que si le surplus couvre {part} % de sa puissance.",
-  "rg_lim_peu_de_jours": "Seulement {n} jours complets (minimum conseillé : {mini}) : résultat peu représentatif."
+  "rg_lim_peu_de_jours": "Seulement {n} jours complets (minimum conseillé : {mini}) : résultat peu représentatif.",
+  "pv_nom_champ": "champ {n}",
+  "pv_champ_arrete": "Les panneaux du {champ} ne produisent plus depuis {heure} alors que l'autre champ donne {kw} kW : disjoncteur ou câble à vérifier",
+  "pv_ecart": "Les panneaux du {champ} produisent {pct} % de moins que d'habitude face à l'autre champ, {jours} jours ensoleillés sur les 5 derniers : ombre nouvelle ou salissure"
  },
  "en": {
   "r_derogation": "User override until {fin}",
@@ -365,7 +368,10 @@
   "rg_lim_apres_batterie": "Surplus actually exported, after the home battery: the rule takes nothing from the battery.",
   "rg_lim_passe": "Replay of past days: future weather and habits may differ.",
   "rg_lim_tout_ou_rien": "On/off: the appliance only starts if the surplus covers {part} % of its power.",
-  "rg_lim_peu_de_jours": "Only {n} complete days (recommended minimum: {mini}): result not very representative."
+  "rg_lim_peu_de_jours": "Only {n} complete days (recommended minimum: {mini}): result not very representative.",
+  "pv_nom_champ": "string {n}",
+  "pv_champ_arrete": "The panels of {champ} have produced nothing since {heure} while the other string gives {kw} kW: check the breaker or cable",
+  "pv_ecart": "The panels of {champ} produce {pct} % less than usual compared with the other string, on {jours} of the last 5 sunny days: new shade or dirt"
  },
  "de": {
   "r_derogation": "Übersteuerung durch den Nutzer bis {fin}",
@@ -549,7 +555,10 @@
   "rg_lim_apres_batterie": "Tatsächlich eingespeister Überschuss, nach dem Hausspeicher: Die Regel nimmt dem Speicher nichts weg.",
   "rg_lim_passe": "Nachspielen vergangener Tage: Wetter und Gewohnheiten können künftig abweichen.",
   "rg_lim_tout_ou_rien": "Ein/Aus: Das Gerät startet nur, wenn der Überschuss {part} % seiner Leistung deckt.",
-  "rg_lim_peu_de_jours": "Nur {n} vollständige Tage (empfohlenes Minimum: {mini}): Ergebnis wenig aussagekräftig."
+  "rg_lim_peu_de_jours": "Nur {n} vollständige Tage (empfohlenes Minimum: {mini}): Ergebnis wenig aussagekräftig.",
+  "pv_nom_champ": "Strang {n}",
+  "pv_champ_arrete": "Die Module von {champ} erzeugen seit {heure} nichts mehr, während der andere Strang {kw} kW liefert: Schutzschalter oder Kabel prüfen",
+  "pv_ecart": "Die Module von {champ} erzeugen im Vergleich zum anderen Strang {pct} % weniger als üblich, an {jours} der letzten 5 sonnigen Tage: neue Verschattung oder Verschmutzung"
  },
  "es": {
   "r_derogation": "Imposición del usuario hasta las {fin}",
@@ -733,7 +742,10 @@
   "rg_lim_apres_batterie": "Excedente realmente inyectado, después de la batería de la casa: la regla no toma nada de la batería.",
   "rg_lim_passe": "Repetición de días pasados: el tiempo y los hábitos futuros pueden variar.",
   "rg_lim_tout_ou_rien": "Todo o nada: el aparato solo arranca si el excedente cubre el {part} % de su potencia.",
-  "rg_lim_peu_de_jours": "Solo {n} días completos (mínimo aconsejado: {mini}): resultado poco representativo."
+  "rg_lim_peu_de_jours": "Solo {n} días completos (mínimo aconsejado: {mini}): resultado poco representativo.",
+  "pv_nom_champ": "cadena {n}",
+  "pv_champ_arrete": "Los paneles de la {champ} no producen desde las {heure} mientras la otra cadena da {kw} kW: revisar el interruptor o el cable",
+  "pv_ecart": "Los paneles de la {champ} producen un {pct} % menos de lo habitual frente a la otra cadena, en {jours} de los últimos 5 días soleados: nueva sombra o suciedad"
  },
  "it": {
   "r_derogation": "Forzatura dell'utente fino alle {fin}",
@@ -917,7 +929,10 @@
   "rg_lim_apres_batterie": "Surplus effettivamente immesso, dopo la batteria di casa: la regola non prende nulla dalla batteria.",
   "rg_lim_passe": "Riproduzione dei giorni passati: meteo e abitudini future possono essere diverse.",
   "rg_lim_tout_ou_rien": "Acceso/spento: l'apparecchio parte solo se il surplus copre il {part} % della sua potenza.",
-  "rg_lim_peu_de_jours": "Solo {n} giorni completi (minimo consigliato: {mini}): risultato poco rappresentativo."
+  "rg_lim_peu_de_jours": "Solo {n} giorni completi (minimo consigliato: {mini}): risultato poco rappresentativo.",
+  "pv_nom_champ": "stringa {n}",
+  "pv_champ_arrete": "I pannelli della {champ} non producono più dalle {heure} mentre l'altra stringa fornisce {kw} kW: controllare interruttore o cavo",
+  "pv_ecart": "I pannelli della {champ} producono il {pct} % in meno del solito rispetto all'altra stringa, in {jours} degli ultimi 5 giorni di sole: nuova ombra o sporcizia"
  },
  "pt": {
   "r_derogation": "Imposição do utilizador até às {fin}",
@@ -1101,7 +1116,10 @@
   "rg_lim_apres_batterie": "Excedente realmente injetado, depois da bateria da casa: a regra não tira nada à bateria.",
   "rg_lim_passe": "Repetição de dias passados: o tempo e os hábitos futuros podem ser diferentes.",
   "rg_lim_tout_ou_rien": "Liga/desliga: o aparelho só arranca se o excedente cobrir {part} % da sua potência.",
-  "rg_lim_peu_de_jours": "Apenas {n} dias completos (mínimo aconselhado: {mini}): resultado pouco representativo."
+  "rg_lim_peu_de_jours": "Apenas {n} dias completos (mínimo aconselhado: {mini}): resultado pouco representativo.",
+  "pv_nom_champ": "string {n}",
+  "pv_champ_arrete": "Os painéis da {champ} deixaram de produzir desde as {heure} enquanto a outra string dá {kw} kW: verificar o disjuntor ou o cabo",
+  "pv_ecart": "Os painéis da {champ} produzem {pct} % menos do que o habitual face à outra string, em {jours} dos últimos 5 dias de sol: nova sombra ou sujidade"
  },
  "zh-Hans": {
   "r_derogation": "用户临时干预至 {fin}",
@@ -1285,6 +1303,9 @@
   "rg_lim_apres_batterie": "实际送入电网的余电（家用电池之后）：规则不占用电池电量。",
   "rg_lim_passe": "回放过去的日子：未来的天气和习惯可能不同。",
   "rg_lim_tout_ou_rien": "开/关型：只有余电覆盖其功率的 {part} % 时设备才启动。",
-  "rg_lim_peu_de_jours": "只有 {n} 个完整天（建议至少 {mini} 天）：结果代表性不足。"
+  "rg_lim_peu_de_jours": "只有 {n} 个完整天（建议至少 {mini} 天）：结果代表性不足。",
+  "pv_nom_champ": "第 {n} 组串",
+  "pv_champ_arrete": "{champ}的光伏板自 {heure} 起不再发电，而另一组串输出 {kw} kW：请检查断路器或电缆",
+  "pv_ecart": "在最近 5 个晴天中有 {jours} 天，{champ}的发电量比另一组串少 {pct} %，低于平时：可能有新的遮挡或积灰"
  }
 }
