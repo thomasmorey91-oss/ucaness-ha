@@ -7,6 +7,7 @@
  *   custom:ucaness-header-card  bandeau titre, onglets, heure, liaison, alertes
  *   custom:ucaness-panel-card   panneau titré (losange, barres orange et cyan), carrousel ou onglets facultatifs,
  *                               réduit ou déplié d'un appui sur son titre (0.4.2 ; collapsible: false pour l'empêcher)
+ *                               status_template : état en clair à droite du titre, modèle Jinja (0.24.0)
  *   custom:ucaness-flow-card    vue en direct de la maison : image, boules, onduleur, flux animés
  *   custom:ucaness-soc-card     anneau de charge de la batterie (compact: true pour le téléphone)
  *   custom:ucaness-note-card    texte replié sur quelques lignes, terminé par « … », déplié d'un appui
@@ -69,7 +70,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.24.0';
+const UC_VERSION = '0.24.1';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -4709,7 +4710,7 @@ const UC_TITLE_CSS = `
   .titlebar .line { position: absolute; left: 0; right: 0; bottom: 1px; height: 2px; background: linear-gradient(90deg, var(--uc-accent) 0%, rgba(42,183,226,0.35) 60%, rgba(42,183,226,0) 100%); }
   /* Nuit : filet ambré, en fondu de 1,4 s. */
   .titlebar .line::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #F39C12 0%, rgba(243,156,18,0.35) 60%, rgba(243,156,18,0) 100%); opacity: var(--uc-night, 0); transition: opacity 1.4s ease; }
-  .titlebar .status { margin-left: auto; padding-right: 6px; font-size: 13px; color: var(--uc-muted); }
+  .titlebar .status { margin-left: auto; padding-right: 6px; font-size: 13px; color: var(--uc-muted); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .diamond { width: 26px; height: 26px; box-sizing: border-box; border: 1px solid rgba(58,134,200,0.7); border-radius: 7px; background: #0A2546; display: flex; align-items: center; justify-content: center; flex: 0 0 26px; }
   .diamond > span { width: 11px; height: 11px; box-sizing: border-box; border: 1.5px solid #6FD6F5; border-radius: 2px; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; }
   .diamond i { width: 3px; height: 3px; background: #BFF2FF; }
@@ -4940,10 +4941,15 @@ class UcanessPanelCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     (this._children || []).flat().forEach((el) => { el.hass = hass; });
+    // status_template : état en clair à droite du titre (modèle Jinja), visible même panneau réduit.
+    if (this._config && this._config.status_template) ucTemplate(this, 's', this._config.status_template, hass, () => this._status());
     this._status();
   }
 
-  connectedCallback() { this._startTimer(); }
+  connectedCallback() {
+    this._startTimer();
+    if (this._hass && this._config && this._config.status_template) this.hass = this._hass;
+  }
 
   /** Défilement automatique du carrousel ; relancé après un choix manuel pour laisser le temps de lire. */
   _startTimer() {
@@ -4954,7 +4960,7 @@ class UcanessPanelCard extends HTMLElement {
     }
   }
 
-  disconnectedCallback() { clearInterval(this._timer); }
+  disconnectedCallback() { clearInterval(this._timer); ucTemplatesOff(this); }
 
   getCardSize() { return 4; }
 
@@ -5067,8 +5073,9 @@ class UcanessPanelCard extends HTMLElement {
   _status() {
     const c = this._config;
     const el = this.shadowRoot && this.shadowRoot.querySelector('.status');
-    if (!el || !c.status_entity || !this._hass) return;
-    el.textContent = ucDisplay(this._hass, c.status_entity);
+    if (!el || !this._hass) return;
+    if (c.status_template) el.textContent = (this._ucTpl && this._ucTpl.s && this._ucTpl.s.value) || '';
+    else if (c.status_entity) el.textContent = ucDisplay(this._hass, c.status_entity);
   }
 }
 

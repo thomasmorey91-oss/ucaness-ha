@@ -39,7 +39,7 @@ Depuis la version 0.5.0 des cartes : panneaux arrondis et boutons en relief, ani
 
 1. **Fichiers.** Copier `www/ucaness/` dans `config/www/ucaness/` (application « Samba share » ou « File editor »). Le dossier `www` est servi à l'adresse `/local/`.
 2. **Ressource.** Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource :
-   - URL : `/local/ucaness/ucaness-cards.js?v=0.24.0`
+   - URL : `/local/ucaness/ucaness-cards.js?v=0.24.1`
    - Type : module JavaScript
 
    Changer le numéro après `?v=` à chaque mise à jour du fichier, pour forcer les navigateurs à le recharger.
@@ -115,6 +115,7 @@ Depuis la version 0.5.0 des cartes : panneaux arrondis et boutons en relief, ani
 | `slides`, `interval` | Carrousel : liste de `{title, cards}` qui défilent toutes les `interval` secondes (8 par défaut, 0 pour arrêter). Après un choix manuel, le défilement reprend à zéro |
 | `tabs` | `true` : les `slides` deviennent des onglets nommés en haut du panneau (`tab` pour le nom, `icon` facultative, `cards`), le titre `title` reste fixe et rien ne défile seul |
 | `status_entity` | Valeur affichée à droite du cartouche |
+| `status_template` | Modèle Jinja affiché à droite du cartouche, même panneau réduit (par exemple « en attente du soleil ») ; passe avant `status_entity` |
 
 ### `custom:ucaness-flow-card`
 

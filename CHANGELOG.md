@@ -2,6 +2,11 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `appareils-mobile-ux`)
+
+### Cartes 0.24.1
+- `custom:ucaness-panel-card` : option `status_template`, état en clair à droite du titre (modèle Jinja), visible même panneau réduit ; tronqué s'il est trop long.
+
 ## 30/11/2026 (branche `lot-4-suivi-apres-ajout`)
 
 ### Intégration 0.20.0 et cartes 0.24.0 : estimation d'avant face au mesuré après l'ajout d'un module (lot 4.8)
