@@ -184,7 +184,9 @@
   "rg_lim_peu_de_jours": "Seulement {n} jours complets (minimum conseillé : {mini}) : résultat peu représentatif.",
   "pv_nom_champ": "champ {n}",
   "pv_champ_arrete": "Les panneaux du {champ} ne produisent plus depuis {heure} alors que l'autre champ donne {kw} kW : disjoncteur ou câble à vérifier",
-  "pv_ecart": "Les panneaux du {champ} produisent {pct} % de moins que d'habitude face à l'autre champ, {jours} jours ensoleillés sur les 5 derniers : ombre nouvelle ou salissure"
+  "pv_ecart": "Les panneaux du {champ} produisent {pct} % de moins que d'habitude face à l'autre champ, {jours} jours ensoleillés sur les 5 derniers : ombre nouvelle ou salissure",
+  "pv_rendement": "Par ciel clair, les panneaux donnent {pct} % de moins que d'habitude : salissure ou ombre nouvelle",
+  "pv_rendement_perte": "Par ciel clair, les panneaux donnent {pct} % de moins que d'habitude : salissure ou ombre nouvelle. Un nettoyage rapporterait environ {kwh} kWh par mois"
  },
  "en": {
   "r_derogation": "User override until {fin}",
@@ -371,7 +373,9 @@
   "rg_lim_peu_de_jours": "Only {n} complete days (recommended minimum: {mini}): result not very representative.",
   "pv_nom_champ": "string {n}",
   "pv_champ_arrete": "The panels of {champ} have produced nothing since {heure} while the other string gives {kw} kW: check the breaker or cable",
-  "pv_ecart": "The panels of {champ} produce {pct} % less than usual compared with the other string, on {jours} of the last 5 sunny days: new shade or dirt"
+  "pv_ecart": "The panels of {champ} produce {pct} % less than usual compared with the other string, on {jours} of the last 5 sunny days: new shade or dirt",
+  "pv_rendement": "In clear weather, the panels produce {pct} % less than usual: dirt or new shade",
+  "pv_rendement_perte": "In clear weather, the panels produce {pct} % less than usual: dirt or new shade. Cleaning would bring back about {kwh} kWh per month"
  },
  "de": {
   "r_derogation": "Übersteuerung durch den Nutzer bis {fin}",
@@ -558,7 +562,9 @@
   "rg_lim_peu_de_jours": "Nur {n} vollständige Tage (empfohlenes Minimum: {mini}): Ergebnis wenig aussagekräftig.",
   "pv_nom_champ": "Strang {n}",
   "pv_champ_arrete": "Die Module von {champ} erzeugen seit {heure} nichts mehr, während der andere Strang {kw} kW liefert: Schutzschalter oder Kabel prüfen",
-  "pv_ecart": "Die Module von {champ} erzeugen im Vergleich zum anderen Strang {pct} % weniger als üblich, an {jours} der letzten 5 sonnigen Tage: neue Verschattung oder Verschmutzung"
+  "pv_ecart": "Die Module von {champ} erzeugen im Vergleich zum anderen Strang {pct} % weniger als üblich, an {jours} der letzten 5 sonnigen Tage: neue Verschattung oder Verschmutzung",
+  "pv_rendement": "Bei klarem Himmel erzeugen die Module {pct} % weniger als üblich: Verschmutzung oder neue Verschattung",
+  "pv_rendement_perte": "Bei klarem Himmel erzeugen die Module {pct} % weniger als üblich: Verschmutzung oder neue Verschattung. Eine Reinigung brächte etwa {kwh} kWh pro Monat zurück"
  },
  "es": {
   "r_derogation": "Imposición del usuario hasta las {fin}",
@@ -745,7 +751,9 @@
   "rg_lim_peu_de_jours": "Solo {n} días completos (mínimo aconsejado: {mini}): resultado poco representativo.",
   "pv_nom_champ": "cadena {n}",
   "pv_champ_arrete": "Los paneles de la {champ} no producen desde las {heure} mientras la otra cadena da {kw} kW: revisar el interruptor o el cable",
-  "pv_ecart": "Los paneles de la {champ} producen un {pct} % menos de lo habitual frente a la otra cadena, en {jours} de los últimos 5 días soleados: nueva sombra o suciedad"
+  "pv_ecart": "Los paneles de la {champ} producen un {pct} % menos de lo habitual frente a la otra cadena, en {jours} de los últimos 5 días soleados: nueva sombra o suciedad",
+  "pv_rendement": "Con cielo despejado, los paneles producen un {pct} % menos de lo habitual: suciedad o nueva sombra",
+  "pv_rendement_perte": "Con cielo despejado, los paneles producen un {pct} % menos de lo habitual: suciedad o nueva sombra. Una limpieza recuperaría unos {kwh} kWh al mes"
  },
  "it": {
   "r_derogation": "Forzatura dell'utente fino alle {fin}",
@@ -932,7 +940,9 @@
   "rg_lim_peu_de_jours": "Solo {n} giorni completi (minimo consigliato: {mini}): risultato poco rappresentativo.",
   "pv_nom_champ": "stringa {n}",
   "pv_champ_arrete": "I pannelli della {champ} non producono più dalle {heure} mentre l'altra stringa fornisce {kw} kW: controllare interruttore o cavo",
-  "pv_ecart": "I pannelli della {champ} producono il {pct} % in meno del solito rispetto all'altra stringa, in {jours} degli ultimi 5 giorni di sole: nuova ombra o sporcizia"
+  "pv_ecart": "I pannelli della {champ} producono il {pct} % in meno del solito rispetto all'altra stringa, in {jours} degli ultimi 5 giorni di sole: nuova ombra o sporcizia",
+  "pv_rendement": "Con cielo sereno, i pannelli producono il {pct} % in meno del solito: sporcizia o nuova ombra",
+  "pv_rendement_perte": "Con cielo sereno, i pannelli producono il {pct} % in meno del solito: sporcizia o nuova ombra. Una pulizia recupererebbe circa {kwh} kWh al mese"
  },
  "pt": {
   "r_derogation": "Imposição do utilizador até às {fin}",
@@ -1119,7 +1129,9 @@
   "rg_lim_peu_de_jours": "Apenas {n} dias completos (mínimo aconselhado: {mini}): resultado pouco representativo.",
   "pv_nom_champ": "string {n}",
   "pv_champ_arrete": "Os painéis da {champ} deixaram de produzir desde as {heure} enquanto a outra string dá {kw} kW: verificar o disjuntor ou o cabo",
-  "pv_ecart": "Os painéis da {champ} produzem {pct} % menos do que o habitual face à outra string, em {jours} dos últimos 5 dias de sol: nova sombra ou sujidade"
+  "pv_ecart": "Os painéis da {champ} produzem {pct} % menos do que o habitual face à outra string, em {jours} dos últimos 5 dias de sol: nova sombra ou sujidade",
+  "pv_rendement": "Com céu limpo, os painéis produzem {pct} % menos do que o habitual: sujidade ou nova sombra",
+  "pv_rendement_perte": "Com céu limpo, os painéis produzem {pct} % menos do que o habitual: sujidade ou nova sombra. Uma limpeza recuperaria cerca de {kwh} kWh por mês"
  },
  "zh-Hans": {
   "r_derogation": "用户临时干预至 {fin}",
@@ -1306,6 +1318,8 @@
   "rg_lim_peu_de_jours": "只有 {n} 个完整天（建议至少 {mini} 天）：结果代表性不足。",
   "pv_nom_champ": "第 {n} 组串",
   "pv_champ_arrete": "{champ}的光伏板自 {heure} 起不再发电，而另一组串输出 {kw} kW：请检查断路器或电缆",
-  "pv_ecart": "在最近 5 个晴天中有 {jours} 天，{champ}的发电量比另一组串少 {pct} %，低于平时：可能有新的遮挡或积灰"
+  "pv_ecart": "在最近 5 个晴天中有 {jours} 天，{champ}的发电量比另一组串少 {pct} %，低于平时：可能有新的遮挡或积灰",
+  "pv_rendement": "晴天时，光伏板发电量比平时少 {pct} %：可能积灰或有新的遮挡",
+  "pv_rendement_perte": "晴天时，光伏板发电量比平时少 {pct} %：可能积灰或有新的遮挡。清洗后每月约可多发 {kwh} kWh"
  }
 }

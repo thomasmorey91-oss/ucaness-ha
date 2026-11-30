@@ -142,3 +142,51 @@ def ecart_champs(jours: Mapping[date, tuple[float, float]]) -> dict[str, Any]:
             return out
     out["statut"] = NORMAL
     return out
+
+
+# ---------------------------------------------------------------------- rendement par ciel clair
+CIEL_CLAIR_MAX_PCT = 20.0            # couverture nuageuse moyenne de 10 h à 15 h
+PREVISION_MIN_KWH = 2.0
+BAISSE_RENDEMENT = 0.15
+JOURS_CLAIRS_REFERENCE = 14
+JOURS_CLAIRS_FENETRE = 3
+JOURS_CLAIRS_CONFIRMES = 2
+
+
+def rendement_ciel_clair(jours: Mapping[date, tuple[float, float, float]],
+                         production_moyenne_kwh: float | None = None) -> dict[str, Any]:
+    """Contrôle du soir : production ÷ prévision du jour, par ciel clair, face à sa médiane des 14 jours
+    clairs précédents. Baisse de plus de 15 %, 2 jours clairs sur les 3 derniers : salissure ou ombre.
+
+    jours : {date: (production kWh, prévision du jour kWh, couverture nuageuse % de 10 h à 15 h)}.
+    production_moyenne_kwh : production moyenne par jour (30 derniers jours), pour chiffrer la perte."""
+    clairs = [j for j in sorted(jours)
+              if jours[j][2] < CIEL_CLAIR_MAX_PCT and jours[j][1] >= PREVISION_MIN_KWH and jours[j][0] > 0]
+    ratio = {j: jours[j][0] / jours[j][1] for j in clairs}
+    ecarts: dict[date, float] = {}
+    for i, j in enumerate(clairs):
+        if i >= JOURS_CLAIRS_REFERENCE:
+            ref = median(ratio[k] for k in clairs[i - JOURS_CLAIRS_REFERENCE:i])
+            ecarts[j] = ratio[j] / ref - 1
+    out: dict[str, Any] = {"jours_clairs": len(clairs), "jours_reference": JOURS_CLAIRS_REFERENCE, "defaut": None,
+                           "ecarts_pct": {j.isoformat(): round(e * 100) for j, e in ecarts.items()}}
+    if len(ecarts) < JOURS_CLAIRS_FENETRE:
+        out["statut"] = APPRENTISSAGE
+        return out
+    fenetre = sorted(ecarts)[-JOURS_CLAIRS_FENETRE:]
+    bas = [j for j in fenetre if ecarts[j] < -BAISSE_RENDEMENT]
+    if len(bas) < JOURS_CLAIRS_CONFIRMES:
+        out["statut"] = NORMAL
+        return out
+    baisse = -median(ecarts[j] for j in bas)
+    pct = round(baisse * 100)
+    details: dict[str, Any] = {"baisse_pct": pct, "jours_hors_norme": len(bas)}
+    if production_moyenne_kwh:
+        # Production qu'on aurait eue sans la baisse, moins la production réelle, sur 30 jours.
+        details["perte_kwh_mois"] = round(production_moyenne_kwh * 30 * baisse / (1 - baisse))
+        message = t("pv_rendement_perte", pct=pct, kwh=details["perte_kwh_mois"])
+    else:
+        message = t("pv_rendement", pct=pct)
+    out["statut"] = DEFAUT
+    out["defaut"] = Defaut("rendement_ciel_clair", 0, bas[0].isoformat(), message, details)
+    return out

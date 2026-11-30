@@ -971,6 +971,12 @@
       },
       "solaire_absorbe": {
         "name": "Solar taken by {nom}"
+      },
+      "couverture_nuageuse": {
+        "name": "Cloud cover"
+      },
+      "prevision_solaire_du_jour": {
+        "name": "Today's solar forecast"
       }
     },
     "binary_sensor": {

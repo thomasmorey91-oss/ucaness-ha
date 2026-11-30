@@ -971,6 +971,12 @@
       },
       "solaire_absorbe": {
         "name": "Von {nom} genutzter Solarstrom"
+      },
+      "couverture_nuageuse": {
+        "name": "Bewölkung"
+      },
+      "prevision_solaire_du_jour": {
+        "name": "Solarprognose für heute"
       }
     },
     "binary_sensor": {

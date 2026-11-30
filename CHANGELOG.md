@@ -2,6 +2,13 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `surveillance-ciel-clair`)
+
+### Intégration 0.22.0 et cartes 0.24.3 : rendement par ciel clair
+- Troisième contrôle de `binary_sensor.ucan_defaut_solaire` : production du jour ÷ prévision du jour (Solcast, lue de 6 h à 10 h), les jours où la couverture nuageuse reste sous 20 % de 10 h à 15 h, face à sa médiane des 14 jours clairs précédents. Baisse de plus de 15 %, 2 jours clairs sur les 3 derniers : salissure ou ombre ; perte estimée en kWh par mois.
+- Deux capteurs de diagnostic recopient leurs sources pour en garder les statistiques : `sensor.ucan_couverture_nuageuse` (entité météo qui donne la couverture, met.no de préférence) et `sensor.ucan_prevision_solaire_du_jour`. L'apprentissage commence à l'installation de cette version.
+- Messages en sept langues (relecture native à prévoir).
+
 ## 30/11/2026 (branche `surveillance-solaire`)
 
 ### Intégration 0.21.0 et cartes 0.24.2 : surveillance de la production solaire
