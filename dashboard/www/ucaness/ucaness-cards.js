@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.20.1';
+const UC_VERSION = '0.21.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -223,6 +223,26 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS : heure par heure",
   "carte_hours_desc": "Graphique de la journée heure par heure, avec un choix en haut.",
   "veh_titre": "Véhicule",
+  "veh_pilotage": "Pilotage de la recharge",
+  "veh_niv_non": "Non activé",
+  "veh_niv_non_txt": "Ucan ne pilote pas encore la recharge. Activez-la pour qu'il propose une stratégie et la simule.",
+  "veh_niv_observation": "Observation",
+  "veh_niv_observation_txt": "Ucan mesure la recharge et apprend vos habitudes : rien n'est commandé.",
+  "veh_niv_simulation": "Simulation",
+  "veh_niv_simulation_txt": "Jour {j} sur {n} de simulation : Ucan décide, mais rien n'est commandé.",
+  "veh_seuil_demarrage": "Démarrage dès {v} kW de surplus solaire",
+  "veh_seuil_max": "Puissance plafonnée à {v} kW",
+  "veh_seuil_cible": "{v} % visés au départ",
+  "veh_seuil_cible_depart": "{v} % visés au départ de {h}",
+  "veh_seuil_besoin": "Besoin estimé : {v} kWh par jour",
+  "veh_seuil_soleil": "Part couverte par le soleil : environ {v} %",
+  "veh_gain": "Gain estimé : {bas} à {haut} € par an",
+  "veh_pourquoi": "Pourquoi ce choix",
+  "veh_hypotheses": "Hypothèses",
+  "veh_alternatives": "Autres stratégies possibles",
+  "veh_immediate": "Recharge immédiate",
+  "veh_immediate_sim": "En simulation : Ucan enregistre la décision, la borne n'est pas commandée.",
+  "veh_decision": "Décision : {m}",
   "veh_absent": "Aucun véhicule : Paramètres > Appareils et services > UCANESS > Configurer, puis « Configurer votre véhicule ».",
   "veh_soc_inconnu": "Charge inconnue",
   "veh_cible": "Objectif {v} %",
@@ -736,6 +756,26 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hour by hour",
   "carte_hours_desc": "Hour-by-hour chart of the day, with a selector at the top.",
   "veh_titre": "Vehicle",
+  "veh_pilotage": "Charging control",
+  "veh_niv_non": "Not enabled",
+  "veh_niv_non_txt": "Ucan does not control charging yet. Enable it so Ucan can suggest a strategy and simulate it.",
+  "veh_niv_observation": "Monitoring",
+  "veh_niv_observation_txt": "Ucan measures charging and learns your habits: nothing is controlled.",
+  "veh_niv_simulation": "Simulation",
+  "veh_niv_simulation_txt": "Simulation day {j} of {n}: Ucan decides, but nothing is controlled.",
+  "veh_seuil_demarrage": "Starts from {v} kW of solar surplus",
+  "veh_seuil_max": "Power capped at {v} kW",
+  "veh_seuil_cible": "{v} % targeted at departure",
+  "veh_seuil_cible_depart": "{v} % targeted at {h} departure",
+  "veh_seuil_besoin": "Estimated need: {v} kWh per day",
+  "veh_seuil_soleil": "Share covered by sunshine: about {v} %",
+  "veh_gain": "Estimated saving: {bas} to {haut} € per year",
+  "veh_pourquoi": "Why this choice",
+  "veh_hypotheses": "Assumptions",
+  "veh_alternatives": "Other possible strategies",
+  "veh_immediate": "Charge now",
+  "veh_immediate_sim": "Simulation: Ucan records the decision, the charger is not controlled.",
+  "veh_decision": "Decision: {m}",
   "veh_absent": "No vehicle: Settings > Devices & services > UCANESS > Configure, then “Set up your electric vehicle”.",
   "veh_soc_inconnu": "Charge unknown",
   "veh_cible": "Target {v} %",
@@ -1249,6 +1289,26 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS：逐小时",
   "carte_hours_desc": "当天逐小时图表，顶部可切换。",
   "veh_titre": "车辆",
+  "veh_pilotage": "充电控制",
+  "veh_niv_non": "未启用",
+  "veh_niv_non_txt": "Ucan 尚未控制充电。启用后，Ucan 会提出并模拟一种充电策略。",
+  "veh_niv_observation": "观察",
+  "veh_niv_observation_txt": "Ucan 测量充电并学习您的习惯：不发出任何指令。",
+  "veh_niv_simulation": "模拟",
+  "veh_niv_simulation_txt": "模拟第 {j} 天，共 {n} 天：Ucan 做出决定，但不发出任何指令。",
+  "veh_seuil_demarrage": "太阳能余电达到 {v} kW 时开始",
+  "veh_seuil_max": "功率上限 {v} kW",
+  "veh_seuil_cible": "出发时目标 {v} %",
+  "veh_seuil_cible_depart": "{h} 出发时目标 {v} %",
+  "veh_seuil_besoin": "估计需求：每天 {v} kWh",
+  "veh_seuil_soleil": "太阳能覆盖比例：约 {v} %",
+  "veh_gain": "估计收益：每年 {bas} 至 {haut} €",
+  "veh_pourquoi": "为何这样选择",
+  "veh_hypotheses": "假设",
+  "veh_alternatives": "其他可选策略",
+  "veh_immediate": "立即充电",
+  "veh_immediate_sim": "模拟中：Ucan 记录决定，不控制充电桩。",
+  "veh_decision": "决定：{m}",
   "veh_absent": "尚无车辆：设置 > 设备与服务 > UCANESS > 配置，然后选择“设置您的电动汽车”。",
   "veh_soc_inconnu": "电量未知",
   "veh_cible": "目标 {v} %",
@@ -1762,6 +1822,26 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: Stunde für Stunde",
   "carte_hours_desc": "Stundendiagramm des Tages, mit Auswahl oben.",
   "veh_titre": "Fahrzeug",
+  "veh_pilotage": "Ladesteuerung",
+  "veh_niv_non": "Nicht aktiviert",
+  "veh_niv_non_txt": "Ucan steuert das Laden noch nicht. Aktivieren Sie es, damit Ucan eine Strategie vorschlägt und simuliert.",
+  "veh_niv_observation": "Beobachtung",
+  "veh_niv_observation_txt": "Ucan misst das Laden und lernt Ihre Gewohnheiten: Es wird nichts gesteuert.",
+  "veh_niv_simulation": "Simulation",
+  "veh_niv_simulation_txt": "Simulationstag {j} von {n}: Ucan entscheidet, steuert aber nichts.",
+  "veh_seuil_demarrage": "Start ab {v} kW Solarüberschuss",
+  "veh_seuil_max": "Leistung begrenzt auf {v} kW",
+  "veh_seuil_cible": "{v} % bei Abfahrt angestrebt",
+  "veh_seuil_cible_depart": "{v} % bei Abfahrt um {h} angestrebt",
+  "veh_seuil_besoin": "Geschätzter Bedarf: {v} kWh pro Tag",
+  "veh_seuil_soleil": "Solaranteil: etwa {v} %",
+  "veh_gain": "Geschätzte Ersparnis: {bas} bis {haut} € pro Jahr",
+  "veh_pourquoi": "Warum diese Wahl",
+  "veh_hypotheses": "Annahmen",
+  "veh_alternatives": "Andere mögliche Strategien",
+  "veh_immediate": "Sofort laden",
+  "veh_immediate_sim": "Simulation: Ucan speichert die Entscheidung, die Wallbox wird nicht gesteuert.",
+  "veh_decision": "Entscheidung: {m}",
   "veh_absent": "Kein Fahrzeug: Einstellungen > Geräte & Dienste > UCANESS > Konfigurieren, dann „Ihr Elektrofahrzeug einrichten“.",
   "veh_soc_inconnu": "Ladestand unbekannt",
   "veh_cible": "Ziel {v} %",
@@ -2275,6 +2355,26 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: ora per ora",
   "carte_hours_desc": "Grafico della giornata ora per ora, con una scelta in alto.",
   "veh_titre": "Veicolo",
+  "veh_pilotage": "Gestione della ricarica",
+  "veh_niv_non": "Non attivato",
+  "veh_niv_non_txt": "Ucan non gestisce ancora la ricarica. Attivala perché Ucan proponga una strategia e la simuli.",
+  "veh_niv_observation": "Osservazione",
+  "veh_niv_observation_txt": "Ucan misura la ricarica e impara le tue abitudini: nessun comando viene inviato.",
+  "veh_niv_simulation": "Simulazione",
+  "veh_niv_simulation_txt": "Giorno {j} di {n} di simulazione: Ucan decide, ma nessun comando viene inviato.",
+  "veh_seuil_demarrage": "Avvio da {v} kW di surplus solare",
+  "veh_seuil_max": "Potenza limitata a {v} kW",
+  "veh_seuil_cible": "{v} % previsti alla partenza",
+  "veh_seuil_cible_depart": "{v} % previsti alla partenza delle {h}",
+  "veh_seuil_besoin": "Fabbisogno stimato: {v} kWh al giorno",
+  "veh_seuil_soleil": "Quota coperta dal sole: circa {v} %",
+  "veh_gain": "Risparmio stimato: da {bas} a {haut} € all'anno",
+  "veh_pourquoi": "Perché questa scelta",
+  "veh_hypotheses": "Ipotesi",
+  "veh_alternatives": "Altre strategie possibili",
+  "veh_immediate": "Ricarica immediata",
+  "veh_immediate_sim": "In simulazione: Ucan registra la decisione, la wallbox non viene comandata.",
+  "veh_decision": "Decisione: {m}",
   "veh_absent": "Nessun veicolo: Impostazioni > Dispositivi e servizi > UCANESS > Configura, poi «Configura il tuo veicolo elettrico».",
   "veh_soc_inconnu": "Carica sconosciuta",
   "veh_cible": "Obiettivo {v} %",
@@ -2788,6 +2888,26 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico del día hora a hora, con un selector arriba.",
   "veh_titre": "Vehículo",
+  "veh_pilotage": "Gestión de la recarga",
+  "veh_niv_non": "No activado",
+  "veh_niv_non_txt": "Ucan aún no gestiona la recarga. Actívela para que Ucan proponga una estrategia y la simule.",
+  "veh_niv_observation": "Observación",
+  "veh_niv_observation_txt": "Ucan mide la recarga y aprende sus hábitos: no se envía ninguna orden.",
+  "veh_niv_simulation": "Simulación",
+  "veh_niv_simulation_txt": "Día {j} de {n} de simulación: Ucan decide, pero no se envía ninguna orden.",
+  "veh_seuil_demarrage": "Arranque desde {v} kW de excedente solar",
+  "veh_seuil_max": "Potencia limitada a {v} kW",
+  "veh_seuil_cible": "{v} % previstos a la salida",
+  "veh_seuil_cible_depart": "{v} % previstos a la salida de las {h}",
+  "veh_seuil_besoin": "Necesidad estimada: {v} kWh al día",
+  "veh_seuil_soleil": "Parte cubierta por el sol: unos {v} %",
+  "veh_gain": "Ahorro estimado: de {bas} a {haut} € al año",
+  "veh_pourquoi": "Por qué esta elección",
+  "veh_hypotheses": "Hipótesis",
+  "veh_alternatives": "Otras estrategias posibles",
+  "veh_immediate": "Recarga inmediata",
+  "veh_immediate_sim": "En simulación: Ucan registra la decisión, el cargador no recibe órdenes.",
+  "veh_decision": "Decisión: {m}",
   "veh_absent": "Ningún vehículo: Ajustes > Dispositivos y servicios > UCANESS > Configurar y luego «Configurar su vehículo eléctrico».",
   "veh_soc_inconnu": "Carga desconocida",
   "veh_cible": "Objetivo {v} %",
@@ -3301,6 +3421,26 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico do dia hora a hora, com uma escolha no topo.",
   "veh_titre": "Veículo",
+  "veh_pilotage": "Gestão do carregamento",
+  "veh_niv_non": "Não ativado",
+  "veh_niv_non_txt": "O Ucan ainda não gere o carregamento. Ative-o para que o Ucan proponha uma estratégia e a simule.",
+  "veh_niv_observation": "Observação",
+  "veh_niv_observation_txt": "O Ucan mede o carregamento e aprende os seus hábitos: nada é comandado.",
+  "veh_niv_simulation": "Simulação",
+  "veh_niv_simulation_txt": "Dia {j} de {n} de simulação: o Ucan decide, mas nada é comandado.",
+  "veh_seuil_demarrage": "Arranque a partir de {v} kW de excedente solar",
+  "veh_seuil_max": "Potência limitada a {v} kW",
+  "veh_seuil_cible": "{v} % previstos à partida",
+  "veh_seuil_cible_depart": "{v} % previstos à partida das {h}",
+  "veh_seuil_besoin": "Necessidade estimada: {v} kWh por dia",
+  "veh_seuil_soleil": "Parte coberta pelo sol: cerca de {v} %",
+  "veh_gain": "Poupança estimada: {bas} a {haut} € por ano",
+  "veh_pourquoi": "Porquê esta escolha",
+  "veh_hypotheses": "Hipóteses",
+  "veh_alternatives": "Outras estratégias possíveis",
+  "veh_immediate": "Carregamento imediato",
+  "veh_immediate_sim": "Em simulação: o Ucan regista a decisão, o carregador não é comandado.",
+  "veh_decision": "Decisão: {m}",
   "veh_absent": "Nenhum veículo: Definições > Dispositivos e serviços > UCANESS > Configurar e depois «Configurar o seu veículo elétrico».",
   "veh_soc_inconnu": "Carga desconhecida",
   "veh_cible": "Objetivo {v} %",
@@ -7138,6 +7278,78 @@ function ucAppliquerMasque(src, masque) {
   return r;
 }
 
+/* Vue véhicule (lot 4) : niveau de gestion, stratégie recommandée avec ses seuils et sa justification
+ * (sensor.ucan_recharge_recommandee, calcul seul), recharge immédiate par dérogation de 2, 4 ou 10 h
+ * (service ucaness.deroger, charge « recharge_vehicule »). Tant que la recharge est en simulation, la carte le dit. */
+function ucVehiculePilotage(hass, c, duree) {
+  const reco = hass.states[c.recommandation || 'sensor.ucan_recharge_recommandee'];
+  const sim = hass.states[c.recharge || 'sensor.ucan_recharge_simulee'];
+  const active = !!(sim && sim.state !== 'unavailable');
+  const ra = (reco && reco.state !== 'unavailable' && reco.attributes) || null;
+  const sa = (active && sim.attributes) || {};
+  const co = (ra && ra.codes) || {};
+  const kw = (w) => ucNumber(hass, (Number(w) || 0) / 1000, 1);
+  let niveau, niveauTxt, cls;
+  if (active) {
+    niveau = ucT(hass, 'veh_niv_simulation'); cls = 'sim';
+    niveauTxt = ucT(hass, 'veh_niv_simulation_txt', { j: Math.min(7, Math.floor(Number(sa.jours_de_simulation) || 0) + 1), n: 7 });
+  } else if (ra && ra.strategie && ra.strategie !== 'observer') {
+    niveau = ucT(hass, 'veh_niv_non'); cls = 'non'; niveauTxt = ucT(hass, 'veh_niv_non_txt');
+  } else {
+    niveau = ucT(hass, 'veh_niv_observation'); cls = 'obs'; niveauTxt = ucT(hass, 'veh_niv_observation_txt');
+  }
+  const seuils = [];
+  if (ra) {
+    if (ra.seuil_demarrage_w) seuils.push(ucT(hass, 'veh_seuil_demarrage', { v: kw(ra.seuil_demarrage_w) }));
+    if (ra.puissance_max_w) seuils.push(ucT(hass, 'veh_seuil_max', { v: kw(ra.puissance_max_w) }));
+    if (ra.strategie !== 'observer' && ra.cible_pct) seuils.push(ra.depart
+      ? ucT(hass, 'veh_seuil_cible_depart', { v: ucNumber(hass, ra.cible_pct, 0), h: ra.depart })
+      : ucT(hass, 'veh_seuil_cible', { v: ucNumber(hass, ra.cible_pct, 0) }));
+    if (ra.besoin_kwh_j) seuils.push(ucT(hass, 'veh_seuil_besoin', { v: ucNumber(hass, ra.besoin_kwh_j, 1) }));
+    if (ra.couverture_solaire !== null && ra.couverture_solaire !== undefined)
+      seuils.push(ucT(hass, 'veh_seuil_soleil', { v: ucNumber(hass, Math.round(ra.couverture_solaire * 100), 0) }));
+    if (ra.gain_euros_an) seuils.push(ucT(hass, 'veh_gain', { bas: ucNumber(hass, ra.gain_euros_an.bas, 0), haut: ucNumber(hass, ra.gain_euros_an.haut, 0) }));
+  }
+  const liste = (brut, codes) => (brut || []).map((x, i) => ucTexte(hass, (codes || [])[i], x)).filter(Boolean);
+  const motifs = ra ? liste(ra.motifs, co.motifs) : [];
+  const hypotheses = ra ? liste(ra.hypotheses, co.hypotheses) : [];
+  const alternatives = ra ? (ra.alternatives || []).map((x, i) => {
+    const k = (co.alternatives || [])[i] || {};
+    return { titre: ucTexte(hass, k.titre, x.titre), pour: ucTexte(hass, k.pour, x.pour), contre: ucTexte(hass, k.contre, x.contre) };
+  }) : [];
+  const pourquoi = motifs.length || hypotheses.length || alternatives.length ? `<details class="why"><summary>${esc(ucT(hass, 'veh_pourquoi'))}</summary>
+      ${motifs.length ? `<ul>${motifs.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+      ${hypotheses.length ? `<div class="t3">${esc(ucT(hass, 'veh_hypotheses'))}</div><ul class="muted">${hypotheses.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+      ${alternatives.length ? `<div class="t3">${esc(ucT(hass, 'veh_alternatives'))}</div><ul class="alt">${alternatives.map((x) =>
+        `<li><b>${esc(x.titre)}</b><span class="plus">+ ${esc(x.pour)}</span><span class="moins">− ${esc(x.contre)}</span></li>`).join('')}</ul>` : ''}
+    </details>` : '';
+  let immediate = '';
+  if (active) {
+    const decision = ucTexte(hass, sa.motif_code, sa.motif);
+    const derog = sa.derogation === 'recharge' ? 'marche' : sa.derogation === 'arret' ? 'arret' : null;
+    immediate = `<div class="imm"><div class="t3">${esc(ucT(hass, 'veh_immediate'))}</div>
+      ${decision ? `<div class="muted">${esc(ucT(hass, 'veh_decision', { m: decision }))}</div>` : ''}
+      ${derog ? `<div class="dg">${esc(ucT(hass, derog === 'marche' ? 'cmd_derogation_marche' : 'cmd_derogation_arret', { reste: ucReste(hass, sa.derogation_fin) }))}
+          <button type="button" class="uc-key btn ghost" data-etat="lever">${esc(ucT(hass, 'cmd_lever'))}</button></div>`
+        : `<div class="ac"><span class="du" role="group" aria-label="${esc(ucT(hass, 'cmd_duree'))}">${[2, 4, 10].map((n) =>
+            `<button type="button" class="ch${n === duree ? ' on' : ''}" aria-pressed="${n === duree}" data-duree="${n}">${esc(ucT(hass, 'cmd_heures', { n }))}</button>`).join('')}</span>
+          <button type="button" class="uc-key btn" data-etat="marche">${esc(ucT(hass, 'cmd_recharger'))}</button>
+          <button type="button" class="uc-key btn ghost" data-etat="arret">${esc(ucT(hass, 'cmd_suspendre'))}</button></div>`}
+      <p class="sim">${esc(ucT(hass, 'veh_immediate_sim'))}</p></div>`;
+  }
+  return `<div class="pil">
+      <div class="ph"><span class="t2">${esc(ucT(hass, 'veh_pilotage'))}</span><span class="niv ${cls}">${esc(niveau)}</span></div>
+      <p class="muted">${esc(niveauTxt)}</p>
+      ${active ? '' : `<button type="button" class="uc-key btn" id="activer">${esc(ucT(hass, 'cmd_activer'))}</button>`}
+      ${ra ? `<div class="st">${esc(ucTexte(hass, co.titre, ra.titre))}</div>${ra.resume ? `<p>${esc(ucTexte(hass, co.resume, ra.resume))}</p>` : ''}` : ''}
+      ${seuils.length ? `<ul class="seuils">${seuils.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${pourquoi}${immediate}
+    </div>`;
+}
+
+/* Images de silhouette introuvables (404) : on garde le dessin pour cette page, sans redemander. */
+const UC_SILHOUETTES_ABSENTES = new Set();
+
 class UcanessVehicleCard extends HTMLElement {
   setConfig(config) {
     this._config = Object.assign({ entity: 'sensor.ucaness_vehicule' }, config || {});
@@ -7152,7 +7364,27 @@ class UcanessVehicleCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const c = this._config;
-    if (ucChanged(this, hass, [c.entity, c.charger_entity].filter(Boolean))) this._render();
+    if (ucChanged(this, hass, [c.entity, c.charger_entity, c.pilotage === false ? null : (c.recommandation || 'sensor.ucan_recharge_recommandee'),
+      c.pilotage === false ? null : (c.recharge || 'sensor.ucan_recharge_simulee')].filter(Boolean))) this._render();
+  }
+
+  connectedCallback() {
+    this._minuterie = setInterval(() => this._render(), 30000);   // compte à rebours de la recharge immédiate
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._minuterie);
+  }
+
+  async _deroger(etat) {
+    const data = etat === 'lever' ? { charge: 'recharge_vehicule', etat } : { charge: 'recharge_vehicule', etat, heures: this._duree || 2 };
+    try {
+      await this._hass.callService('ucaness', 'deroger', data);
+      this._erreurDerog = null;
+    } catch (err) {
+      this._erreurDerog = ucT(this._hass, 'cmd_erreur', { message: (err && err.message) || String(err) });
+      this._render();
+    }
   }
 
   getCardSize() { return 5; }
@@ -7176,9 +7408,14 @@ class UcanessVehicleCard extends HTMLElement {
     const borne = brut === null ? null : BN[brut] ? ucT(hass, 'borne_' + BN[brut]) : brut;
     const kw = Math.min(Number(a.ac_kw) || 0, Number(a.puissance_borne_kw) || 0);
     const nom = a.nom || ucT(hass, 'veh_titre');
+    // Silhouette : image du gabarit déposée dans Home Assistant (www/ucaness/vehicules/<gabarit>.png), sinon dessin.
+    const gab = UC_GABARITS[a.gabarit] ? a.gabarit : 'citadine';
+    const silhouette = c.silhouettes === false ? null : `${c.silhouettes_dossier || '/local/ucaness/vehicules'}/${gab}.png`;
     const visuel = a.image
       ? `<img class="photo" src="${esc(a.image)}" alt="${esc(nom)}">`
-      : ucCarSvg(a.gabarit, a.couleur, nom);
+      : silhouette && !UC_SILHOUETTES_ABSENTES.has(silhouette)
+        ? `<img class="photo gab" src="${esc(silhouette)}" alt="${esc(nom)}">`
+        : ucCarSvg(a.gabarit, a.couleur, nom);
     main.innerHTML = `
       <div class="box">
         <div class="head"><span class="t">${esc(c.title || nom)}</span>${borne ? `<span class="chip${charge ? ' on' : ''}">${esc(ucT(hass, 'borne'))} · ${esc(borne)}</span>` : ''}</div>
@@ -7188,6 +7425,8 @@ class UcanessVehicleCard extends HTMLElement {
           <div class="row"><span class="v">${soc === null ? esc(ucT(hass, 'veh_soc_inconnu')) : esc(ucNumber(hass, Math.round(soc), 0)) + ' %'}</span><span class="muted">${esc(ucT(hass, 'veh_cible', { v: ucNumber(hass, cible, 0) }))}</span></div>
           <div class="row muted"><span>${esc(ucT(hass, 'veh_batterie', { v: ucNumber(hass, Number(a.capacite_kwh) || 0, 1) }))}</span><span>${esc(ucT(hass, 'veh_recharge', { v: ucNumber(hass, kw, 1) }))}</span></div>
         </div>
+        ${c.pilotage === false ? '' : ucVehiculePilotage(hass, c, this._duree || 2)}
+        ${this._erreurDerog ? `<p class="err">${esc(this._erreurDerog)}</p>` : ''}
         <div class="actions">
           ${soc === null ? `<label class="saisie">${esc(ucT(hass, 'veh_saisir_soc'))} <input id="soc" type="number" min="0" max="100" step="1" inputmode="numeric"></label>` : ''}
           ${a.image ? '' : `<button type="button" class="uc-key btn photo1" id="photo">${esc(ucT(hass, 'veh_photo_ajouter'))}</button>`}
@@ -7199,11 +7438,16 @@ class UcanessVehicleCard extends HTMLElement {
         <div id="resultat">${this._planHtml || ''}</div>
       </div>`;
     const $ = (id) => main.querySelector('#' + id);
+    const gabImg = main.querySelector('.car .gab');
+    if (gabImg) gabImg.addEventListener('error', () => { UC_SILHOUETTES_ABSENTES.add(silhouette); this._render(); }, { once: true });
     main.querySelector('.car').addEventListener('click', () => ucMoreInfo(this, c.entity));
     $('plan').addEventListener('click', () => this._planifier());
     $('photo').addEventListener('click', () => $('fichier').click());
     $('fichier').addEventListener('change', (ev) => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (f) this._ouvrirPhoto(f); });
     if ($('dessin')) $('dessin').addEventListener('click', () => this._hass.callService('ucaness', 'definir_image_vehicule', { image: '' }));
+    if ($('activer')) $('activer').addEventListener('click', () => ucActiver(this._hass, 'recharge_ve'));
+    main.querySelectorAll('.pil .ch').forEach((b) => b.addEventListener('click', () => { this._duree = Number(b.dataset.duree); this._render(); }));
+    main.querySelectorAll('.pil [data-etat]').forEach((b) => b.addEventListener('click', () => this._deroger(b.dataset.etat)));
   }
 
   async _planifier() {
@@ -7353,6 +7597,25 @@ const UC_VEHICLE_CSS = `
   .damier canvas { max-width: 100%; max-height: 50vh; }
   .tol { font-size: 13px; color: var(--uc-muted); display: flex; gap: 8px; align-items: center; }
   .tol[hidden] { display: none; }
+  .pil { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--uc-tab-border); border-radius: 10px; background: rgba(6, 27, 61, .55); }
+  .pil p { margin: 0; font-size: 13px; color: #CFE6FF; }
+  .ph { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .niv { padding: 2px 9px; border-radius: 10px; font-size: 12px; border: 1px solid var(--uc-tab-border); color: #CFE6FF; }
+  .niv.sim { border-color: #F5C542; color: #F5C542; }
+  .niv.non { color: var(--uc-muted); }
+  .st { font-size: 14px; color: var(--uc-value); }
+  .seuils { margin: 0; padding-left: 18px; font-size: 13px; color: #CFE6FF; display: grid; gap: 2px; }
+  .why summary { cursor: pointer; font-size: 13px; color: var(--uc-label); }
+  .why ul { margin: 4px 0; padding-left: 18px; font-size: 13px; color: #CFE6FF; }
+  .why ul.muted { color: var(--uc-muted); }
+  .alt li { display: flex; flex-direction: column; }
+  .alt .plus { color: #7FE3A0; } .alt .moins { color: #F5A3A3; }
+  .t3 { font-size: 13px; color: var(--uc-label); margin-top: 4px; }
+  .imm .ac, .imm .dg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; color: #CFE6FF; }
+  .du { display: inline-flex; gap: 4px; }
+  .du .ch { padding: 3px 8px; border: 1px solid var(--uc-tab-border); border-radius: 8px; background: none; color: #CFE6FF; font: inherit; font-size: 12px; cursor: pointer; }
+  .du .ch.on { border-color: #00D1D6; color: #7FF3F5; }
+  .pil .sim { font-size: 12px; color: #F5C542; }
 `;
 
 /* ------------------------------------------------------------------ cadran, glissement entre vues (0.11.0) */
@@ -8748,4 +9011,4 @@ for (const [tag, cls, name, description] of UC_CARDS) {
 
 console.info(`%c UCANESS HOME ASSISTANT %c ${UC_VERSION} `, 'background:#0B4F8F;color:#fff;font-weight:700', 'background:#00D1D6;color:#06203F');
 
-export { ucBilanParJour, UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
+export { UC_SILHOUETTES_ABSENTES, ucVehiculePilotage, ucBilanParJour, UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
