@@ -15,6 +15,7 @@ Variables d'environnement :
   DEMO_ADMIN_MDP         son mot de passe (obligatoire)
   DEMO_INVITE_NOM        identifiant du compte invité (défaut ucanpower)
   DEMO_INVITE_MDP        son mot de passe (obligatoire)
+  DEMO_INVITE_LANGUE     langue de son interface : zh-Hans (défaut), en ou fr
   SIMU_MESURES           fichier de mesures rejouées (facultatif, pour l'historique)
 
 Rejouable : une étape déjà faite est sautée.
@@ -224,6 +225,19 @@ async def compte_invite(ha: Ha, nom: str, mdp: str) -> None:
     print(f"Compte {nom} créé (utilisateur, sans administration)")
 
 
+async def langue_invite(nom: str, mdp: str, langue: str) -> None:
+    """Langue de l'interface du compte invité (cartes Ucan et Home Assistant)."""
+    async with aiohttp.ClientSession() as session:
+        invite = Ha(session)
+        await invite.connexion(nom, mdp)
+        await invite.ws_ouvrir()
+        await invite.ws({"type": "frontend/set_user_data", "key": "language", "value": {
+            "language": langue, "number_format": "language", "time_format": "language",
+            "date_format": "language", "first_weekday": "language", "time_zone": "local"}})
+        await invite._ws.close()
+    print(f"Compte {nom} : interface en {langue}")
+
+
 async def historique(ha: Ha) -> None:
     """7 jours de puissance moyenne horaire de la maison et des MPPT, tirés des mesures rejouées."""
     chemin = os.environ.get("SIMU_MESURES", "")
@@ -263,6 +277,7 @@ async def main() -> None:
         await ha.action("script", "demo_valeurs_de_depart")
         await historique(ha)
         await ha._ws.close()
+    await langue_invite(invite, invite_mdp, os.environ.get("DEMO_INVITE_LANGUE", "zh-Hans"))
     print("Démonstration prête.")
 
 

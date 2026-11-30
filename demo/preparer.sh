@@ -18,6 +18,8 @@ for p in jarvis_batterie jarvis_tarif jarvis_alertes ucan_conseils; do
   cp "$DEPOT/pilotage/packages/$p.yaml" "$CONFIG/packages/"
 done
 cp "$DEMO/ha/dashboards/"*.yaml "$CONFIG/dashboards/"
+mkdir -p "$CONFIG/custom_templates"
+cp "$DEMO/ha/custom_templates/"*.jinja "$CONFIG/custom_templates/"
 
 rm -rf "$CONFIG/custom_components/ucaness" "$CONFIG/www/ucaness"
 cp -r "$DEPOT/custom_components/ucaness" "$CONFIG/custom_components/ucaness"
@@ -36,6 +38,10 @@ for d in dashboards www packages custom_sentences; do
     echo "Éléments privés ajoutés : $d"
   fi
 done
+
+# Tableaux anglais et chinois, refaits depuis le tableau français (privé s'il y en a un).
+# Les textes sans traduction sont listés (ils restent en français).
+python3 "$DEMO/ha/generer_tableaux.py" "$CONFIG/dashboards" || echo "Attention : textes à traduire dans demo/ha/i18n/textes.yaml"
 
 touch "$CONFIG/automations.yaml" "$CONFIG/scripts.yaml" "$CONFIG/scenes.yaml"
 echo "Configuration prête dans $CONFIG"

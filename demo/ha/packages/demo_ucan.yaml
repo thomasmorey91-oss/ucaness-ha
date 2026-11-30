@@ -41,6 +41,15 @@ rest:
 
 template:
   - sensor:
+      # Supports du journal traduit (anglais, chinois) : les entrées y sont rattachées.
+      - name: "Demo journal en"
+        unique_id: demo_journal_en
+        icon: mdi:notebook-outline
+        state: "en"
+      - name: "Demo journal zh"
+        unique_id: demo_journal_zh
+        icon: mdi:notebook-outline
+        state: "zh"
       - name: "Solcast PV Forecast Limite API"
         unique_id: demo_solcast_limite_api
         state: "10"
@@ -161,3 +170,60 @@ script:
         target: { entity_id: input_boolean.jarvis_simulation_conserver }
       - action: input_boolean.turn_off
         target: { entity_id: input_boolean.jarvis_mode_simulation }
+
+# Journal du pilotage en anglais et en chinois (le pilotage écrit le sien en français).
+automation:
+  - id: demo_journal_traduit
+    alias: "Demo journal traduit"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: sensor.jarvis_recharge_reseau_prevue
+        attribute: justification
+        id: decision
+      - trigger: state
+        entity_id: input_boolean.jarvis_batterie_plan_actif
+        to: "on"
+        id: programme
+      - trigger: state
+        entity_id: input_boolean.jarvis_batterie_plan_actif
+        from: "on"
+        to: "off"
+        id: retour
+      - trigger: state
+        entity_id: sensor.jarvis_gain_reel_du_jour
+        id: gain
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state is not none and trigger.to_state.state not in ['unknown', 'unavailable'] }}"
+    actions:
+      - variables:
+          a: "{{ states.sensor.jarvis_recharge_reseau_prevue.attributes if states.sensor.jarvis_recharge_reseau_prevue else {} }}"
+          mode: "{{ 'simulation' if is_state('input_boolean.jarvis_mode_simulation', 'on') else 'real' }}"
+          g: sensor.jarvis_gain_reel_du_jour
+      - repeat:
+          for_each: [en, zh]
+          sequence:
+            - action: logbook.log
+              data:
+                name: "{{ 'Ucan battery' if repeat.item == 'en' else 'Ucan 电池' }}"
+                entity_id: "sensor.demo_journal_{{ repeat.item }}"
+                message: >
+                  {%- from 'ucan_demo.jinja' import motif, heure -%}
+                  {%- set en = repeat.item == 'en' -%}
+                  {%- set pl = a.get('plages') or [] -%}
+                  {%- if trigger.id == 'decision' -%}
+                  [{{ mode if en else ('模拟' if mode == 'simulation' else '实际') }}] {{ motif(repeat.item, a) }}
+                  {%- elif trigger.id == 'programme' -%}
+                  {%- set p = pl | map(attribute='debut') | map('string') | list -%}
+                  {%- set f = pl | map(attribute='fin') | map('string') | list -%}
+                  {%- set txt = (pl | count > 0) and (heure(p[0]) ~ '–' ~ heure(f[-1])) or '' -%}
+                  {{ ('Command sent and confirmed: charge window ' ~ txt ~ ', then time-of-use mode (battery kept in reserve).') if en
+                     else ('指令已发送并确认：充电时段 ' ~ txt ~ '，随后切换为分时套利模式（电池保持储备）。') }}
+                  {%- elif trigger.id == 'retour' -%}
+                  {{ 'Back to self-consumption confirmed.' if en else '已确认恢复自发自用模式。' }}
+                  {%- else -%}
+                  {%- set v = states(g) -%}
+                  {{ ('Real saving (' ~ (state_attr(g, 'fenetre') or '') ~ '): ' ~ v ~ ' € compared with simple self-consumption; month ' ~ states('sensor.jarvis_gain_reel_du_mois') ~ ' €.') if en
+                     else ('实际节省（' ~ (state_attr(g, 'fenetre') or '') ~ '）：与单纯自发自用相比 ' ~ v ~ ' €；本月 ' ~ states('sensor.jarvis_gain_reel_du_mois') ~ ' €。') }}
+                  {%- endif -%}

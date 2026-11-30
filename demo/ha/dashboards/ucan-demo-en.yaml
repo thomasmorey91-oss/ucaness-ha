@@ -1,0 +1,432 @@
+# Généré par demo/ha/generer_tableaux.py depuis ucan-demo.yaml (en). Ne pas modifier à la main.
+title: Ucan (EN)
+views:
+- title: Home
+  path: accueil
+  type: panel
+  cards:
+  - type: custom:ucaness-app-card
+    site: Home
+    alert_entities:
+    - binary_sensor.uhome_defaut_batterie
+    - binary_sensor.uhome_temperature_hors_plage
+    - entity: binary_sensor.ucan_defaut_solaire
+      name: Solar production fault
+    - entity: binary_sensor.uhome_connexion_cloud
+      alert_state: 'off'
+      name: UCANESS cloud link lost
+    nav:
+    - title: Home
+      icon: mdi:home
+      path: /ucan-demo-en/accueil
+    - title: Energy
+      icon: mdi:home-battery
+      path: /ucan-demo-en/energie
+    - title: Ucan
+      icon: mdi:robot-happy-outline
+      path: /ucan-demo-en/ucan
+    - title: Summary
+      icon: mdi:chart-bar
+      path: /ucan-demo-en/bilan
+    - title: Demo
+      icon: mdi:test-tube
+      path: /ucan-demo-en/demo
+    cards:
+    - type: custom:ucaness-status-card
+      alert_entities:
+      - binary_sensor.uhome_defaut_batterie
+      - binary_sensor.uhome_temperature_hors_plage
+      - entity: binary_sensor.ucan_defaut_solaire
+        name: Solar production fault
+      - entity: binary_sensor.uhome_connexion_cloud
+        alert_state: 'off'
+        name: UCANESS cloud link lost
+      notice_entities:
+      - entity: input_boolean.jarvis_mode_simulation
+        name: 'Battery in simulation: no command sent'
+      info_template: '{%- if is_state(''binary_sensor.jarvis_heures_creuses'', ''on'') -%} Off-peak hours {%- else -%} Peak hours · off-peak at {{ states(''input_datetime.jarvis_hc_debut'')[:5] }} {%- endif
+        -%}'
+    - !include 'carte-maison-en.yaml'
+    - type: custom:ucaness-info-card
+      title: Right now
+      template: '{%- set pv = states(''sensor.uhome_6k_puissance_solaire'') | float(0) -%} {%- set bat = states(''sensor.uhome_puissance_batterie'') | float(0) -%} {%- set res = states(''sensor.uhome_puissance_reseau'')
+        | float(0) -%} {%- set soc = states(''sensor.uhome_soc'') | float(-1) -%} {%- set pl = states(''input_number.jarvis_batterie_plancher'') | float(13) -%} {%- set hc = is_state(''binary_sensor.jarvis_heures_creuses'',
+        ''on'') -%} {%- macro kw(w) -%}{{ ((w | abs) / 1000) | round(2) }} kW{%- endmacro -%} {%- if soc < 0 -%} measurements unavailable. {%- elif bat > 50 and res > 200 -%} the battery is charging from
+        the grid ({{ kw(bat) }}){% if hc %}, at the off-peak rate{% elif soc <= pl + 3 %}: below the minimum, the inverter protects itself{% endif %}. {%- elif bat > 50 -%} the sun covers the house, the
+        surplus ({{ kw(bat) }}) charges the battery. {%- elif bat < -50 and res > 50 -%} the battery ({{ kw(bat) }}) and the grid ({{ kw(res) }}) power the house. {%- elif bat < -50 -%} the battery powers
+        the house ({{ kw(bat) }}){{ '' with the sun'' if pv > 50 else '''' }}: nothing is bought. {%- elif soc <= pl + 1 -%} battery at its minimum ({{ pl | int }} %): the grid powers the house{{ '' at
+        off-peak rate'' if hc else '''' }}. {%- elif soc >= 99 -%} battery full: the solar surplus goes to the grid. {%- elif res > 50 -%} the grid powers the house. {%- else -%} the battery is idle. {%-
+        endif -%}'
+    - type: custom:ucaness-bilan-card
+      production: sensor.uhome_production_solaire_aujourdhui
+      consommation: sensor.uhome_6k_consommation_maison_aujourd_hui
+      achat: sensor.uhome_6k_soutirage_reseau_aujourd_hui
+      injection: sensor.uhome_6k_injection_reseau_aujourd_hui
+      cout: sensor.jarvis_cout_reseau_du_jour
+      economie: sensor.jarvis_gain_reel_du_jour
+    - type: custom:ucaness-trophees-card
+      production: sensor.uhome_production_solaire_aujourdhui
+      achat: sensor.uhome_6k_soutirage_reseau_aujourd_hui
+    - type: custom:ucaness-info-card
+      icon: mdi:weather-night
+      navigation_path: /ucan-demo-en/energie
+      title_template: '{{ ''Last night'' if (state_attr(''sensor.jarvis_recharge_reseau_prevue'', ''pour_le'') | string) == (now().date() | string) else ''Tonight'' }}'
+      template: '{%- set s = ''sensor.jarvis_recharge_reseau_prevue'' -%} {%- set k = states(s) -%} {%- set d = state_attr(s, ''plan_debut'') | string -%} {%- set f = state_attr(s, ''plan_fin'') | string
+        -%} {%- if is_number(k) and k | float > 0 and d | length == 4 and f | length == 4 -%} grid charge of {{ (k | float) | round(1) }} kWh, {{ d[:2] }}:{{ d[2:] }} → {{ f[:2] }}:{{ f[2:] }} {%- elif
+        is_number(k) -%} no grid charge{{ '' (off-peak all day)'' if state_attr(s, ''jour_ouvre'') == false else '''' }} {%- else -%} calculated at 22:30 {%- endif -%}'
+    - type: custom:ucaness-shortcuts-card
+      items:
+      - name: Control
+        icon: mdi:battery-clock-outline
+        navigation_path: /ucan-demo-en/energie
+      - name: Summary
+        icon: mdi:chart-bar
+        navigation_path: /ucan-demo-en/bilan
+      - name: Demo
+        icon: mdi:test-tube
+        navigation_path: /ucan-demo-en/demo
+- title: Energy
+  path: energie
+  type: panel
+  cards:
+  - type: custom:ucaness-app-card
+    site: Home
+    alert_entities:
+    - binary_sensor.uhome_defaut_batterie
+    - binary_sensor.uhome_temperature_hors_plage
+    - entity: binary_sensor.ucan_defaut_solaire
+      name: Solar production fault
+    - entity: binary_sensor.uhome_connexion_cloud
+      alert_state: 'off'
+      name: UCANESS cloud link lost
+    nav:
+    - title: Home
+      icon: mdi:home
+      path: /ucan-demo-en/accueil
+    - title: Energy
+      icon: mdi:home-battery
+      path: /ucan-demo-en/energie
+    - title: Ucan
+      icon: mdi:robot-happy-outline
+      path: /ucan-demo-en/ucan
+    - title: Summary
+      icon: mdi:chart-bar
+      path: /ucan-demo-en/bilan
+    - title: Demo
+      icon: mdi:test-tube
+      path: /ucan-demo-en/demo
+    cards:
+    - type: custom:ucaness-soc-card
+      compact: true
+      mode_entity: sensor.uhome_mode
+      simulation_entity: input_boolean.jarvis_mode_simulation
+    - type: custom:ucaness-detail-card
+      title_template: '{{ ''Last night'' if (state_attr(''sensor.jarvis_recharge_reseau_prevue'', ''pour_le'') | string) == (now().date() | string) else ''Tonight'' }}'
+      aside_template: '{%- set le = state_attr(''sensor.jarvis_recharge_reseau_prevue'', ''pour_le'') | string -%} {%- set j = [''Mon'', ''Tue'', ''Wed'', ''Thu'', ''Fri'', ''Sat'', ''Sun''] -%} {%- if
+        le | length == 10 -%}for {{ j[as_datetime(le).weekday()] }} {{ le[8:10] }}/{{ le[5:7] }}{%- endif -%}'
+      headline_template: '{%- set s = ''sensor.jarvis_recharge_reseau_prevue'' -%} {%- set k = states(s) -%} {%- if is_number(k) and k | float > 0 -%} Grid charge of {{ (k | float) | round(1) }} kWh {%-
+        elif is_number(k) -%} No grid charge {%- else -%} Calculated at 22:30 {%- endif -%}'
+      template: '{%- from ''ucan_demo.jinja'' import motif -%} {%- set s = ''sensor.jarvis_recharge_reseau_prevue'' -%} {%- set k = states(s) -%} {%- set a = states[s].attributes if states[s] is defined
+        and states[s] else {} -%} {%- set le = a.get(''pour_le'', '''') | string -%} {%- set jours = [''Monday'', ''Tuesday'', ''Wednesday'', ''Thursday'', ''Friday'', ''Saturday'', ''Sunday''] -%} {%-
+        set quand = (''Today'' if le == (now().date() | string) else ''Tomorrow'') ~ (('' '' ~ jours[as_datetime(le).weekday()]) if le | length == 10 else '''') -%} {%- set m = a.get(''justification'',
+        '''') | string -%} {%- set d = a.get(''plan_debut'') | string -%} {%- set f = a.get(''plan_fin'') | string -%} {%- if not is_number(k) -%} Calculated every evening at 22:30, then again at 23:00
+        with the current charge. {%- elif not a.get(''calcul_valide'', true) -%} Some data is missing: no grid charge (safe fallback). {%- elif k | float > 0 and d | length == 4 and f | length == 4 -%}
+        From {{ d[:2] }}:{{ d[2:] }} to {{ f[:2] }}:{{ f[2:] }}, at off-peak rate, to last until the sun{{ ('' (around '' ~ a.relais_h ~ '':00)'') if a.get(''relais_h'') is number and a.relais_h < 20 else
+        '''' }}. {%- elif not a.get(''jour_ouvre'', true) -%} {{ quand }}: off-peak all day, charging from the grid would save nothing. {%- elif m.startswith(''Soleil prévu suffisant'') -%} {{ quand }}:
+        the forecast sun is enough from the morning. {%- elif m.startswith(''Stock actuel suffisant'') -%} {{ quand }}: the battery has enough reserve until the sun. {%- elif m.startswith(''Écart HP/HC'')
+        -%} Charging from the grid would not pay off. {%- elif m.startswith(''Batterie sous 0'') -%} Battery too cold: charging is not allowed. {%- else -%} {{ motif(''en'', a) }} {%- endif -%}'
+      details_label: Why?
+      details: '{%- from ''ucan_demo.jinja'' import motif -%}
+
+        {%- set s = ''sensor.jarvis_recharge_reseau_prevue'' -%}
+
+        {%- set a = states[s].attributes if states[s] is defined and states[s] else {} -%}
+
+        {%- set k = states(s) -%}
+
+        {%- macro e(x, n=1) -%}{{ (x | float(0)) | round(n) }}{%- endmacro -%}
+
+        {%- macro hm(x) -%}{%- set x = x | string -%}{{ x[:2] ~ '':'' ~ x[2:] if x | length == 4 else x }}{%- endmacro -%}
+
+        {%- set m = states(''input_number.jarvis_batterie_marge'') | float(0) | int -%}
+
+        {% if not is_number(k) -%}
+
+        The calculation has not been done yet.
+
+        {%- elif not a.get(''calcul_valide'', false) -%}
+
+        {{ motif(''en'', a) }}
+
+
+        Without all the data, Ucan does not charge from the grid: the battery runs in self-consumption.
+
+        {%- elif not a.get(''jour_ouvre'', true) -%}
+
+        On weekends and public holidays the whole day is off-peak: grid electricity costs the same at night and during the day. Charging the battery from the grid would save nothing; it fills up with the
+        sun.
+
+        {%- else -%}
+
+        - **Forecast consumption** during peak hours: {{ e(a.conso_prevue_hp_kwh) }} kWh (average of the last 7 days)
+
+        - **Forecast solar**: {{ e(a.solaire_prevu_kwh) }} kWh (between {{ e(a.solaire_p10_kwh) }} and {{ e(a.solaire_p90_kwh) }} depending on the weather)
+
+        - **Need** until the sun takes over: {{ e(a.besoin_kwh) }} kWh, including a {{ m }} % margin
+
+        - **Usable** at the end of the night, without charging: {{ e(a.stock_apres_nuit_kwh) }} kWh
+
+        {% if k | float > 0 -%}
+
+        - **Grid charge**: {{ e(k) }} kWh, from {{ hm(a.plan_debut) }} to {{ hm(a.plan_fin) }}; estimated saving {{ ''%.2f'' | format(a.gain_estime_eur | float(0)) }} € compared with peak hours
+
+        {%- else -%}
+
+        - **No grid charge**: {{ motif(''en'', a) }}
+
+        {%- endif %}
+
+        {%- endif %}
+
+
+        Calculated every evening at 22:30, again at 23:00 with the current charge, then 1 h before charging.'
+      buttons:
+      - name: Log
+        icon: mdi:notebook-outline
+        logbook: Ucan battery
+        logbook_entities:
+        - automation.demo_journal_traduit
+        days: 7
+        limit: 8
+    - type: custom:ucaness-stats-card
+      items:
+      - name: Solar
+        entity: sensor.uhome_production_solaire_aujourdhui
+        digits: 1
+        color: '#F5C542'
+        sub_template: '{{ (states(''sensor.solcast_pv_forecast_prevision_aujourdhui'') | float(0)) | round(1) }} forecast'
+      - name: Home
+        entity: sensor.uhome_6k_consommation_maison_aujourd_hui
+        digits: 1
+        sub: since midnight
+      - name: Grid
+        entity: sensor.jarvis_cout_reseau_du_jour
+        digits: 2
+        sub_template: '{{ ((states(''sensor.jarvis_soutirage_jour_hp'') | float(0)) + (states(''sensor.jarvis_soutirage_jour_hc'') | float(0))) | round(1) }} kWh bought'
+    - type: custom:ucaness-info-card
+      title: Control savings
+      icon: mdi:piggy-bank-outline
+      entity: sensor.jarvis_gain_reel_du_jour
+      template: '{%- set g = ''sensor.jarvis_gain_reel_du_jour'' -%} {%- set m = ''sensor.jarvis_gain_reel_du_mois'' -%} {%- macro eur(x) -%}{{ (''%.2f'' | format(x | float(0))) | replace(''-'', ''−'')
+        }} €{%- endmacro -%} {%- set j = state_attr(g, ''jour'') | string -%} {%- set quand = ''today'' if j == (now().date() | string) else (''yesterday'' if j == ((now().date() - timedelta(days=1)) |
+        string) else ((''on '' ~ j[8:10] ~ ''/'' ~ j[5:7]) if j | length == 10 else ''day'')) -%} {%- set mo = state_attr(m, ''mois'') | string -%} {%- set noms = [''January'', ''February'', ''March'',
+        ''April'', ''May'', ''June'', ''July'', ''August'', ''September'', ''October'', ''November'', ''December''] -%} {%- set mois = noms[(mo[5:7] | int) - 1] if mo | length == 7 else ''month'' -%} {{
+        quand }} {{ eur(states(g)) if is_number(states(g)) else ''—'' }} · {{ mois }} {{ eur(states(m)) if is_number(states(m)) else ''—'' }}'
+    - type: custom:ucaness-hours-card
+      tabs:
+      - name: Solar
+        statistic: sensor.uhome_6k_production_solaire_totale
+        unit: kWh
+        color: '#F5C542'
+        hours: auto
+        total_label: Produced today
+        forecast_entity: sensor.solcast_pv_forecast_prevision_aujourdhui
+        forecast_attribute: detailedHourly
+        forecast_key: pv_estimate
+        forecast_label: forecast
+      - name: Home
+        statistic: sensor.uhome_6k_consommation_maison_totale
+        unit: kWh
+        color: '#00FFFF'
+        total_label: Used today
+      - name: Battery
+        statistic: sensor.uhome_soc
+        stat_type: mean
+        kind: line
+        unit: '%'
+        min: 0
+        max: 100
+        color: '#2ECC71'
+        floor_entity: input_number.jarvis_batterie_plancher
+        total_label: Charge today
+- title: Ucan
+  path: ucan
+  type: panel
+  cards:
+  - type: custom:ucaness-app-card
+    site: Home
+    alert_entities:
+    - binary_sensor.uhome_defaut_batterie
+    - binary_sensor.uhome_temperature_hors_plage
+    - entity: binary_sensor.ucan_defaut_solaire
+      name: Solar production fault
+    - entity: binary_sensor.uhome_connexion_cloud
+      alert_state: 'off'
+      name: UCANESS cloud link lost
+    nav:
+    - title: Home
+      icon: mdi:home
+      path: /ucan-demo-en/accueil
+    - title: Energy
+      icon: mdi:home-battery
+      path: /ucan-demo-en/energie
+    - title: Ucan
+      icon: mdi:robot-happy-outline
+      path: /ucan-demo-en/ucan
+    - title: Summary
+      icon: mdi:chart-bar
+      path: /ucan-demo-en/bilan
+    - title: Demo
+      icon: mdi:test-tube
+      path: /ucan-demo-en/demo
+    cards:
+    - type: custom:ucaness-ucan-card
+      floating: false
+      parler:
+        pipeline: Home Assistant
+      resume:
+        production: sensor.uhome_production_solaire_aujourdhui
+        consommation: sensor.uhome_6k_consommation_maison_aujourd_hui
+        achat: sensor.uhome_6k_soutirage_reseau_aujourd_hui
+        injection: sensor.uhome_6k_injection_reseau_aujourd_hui
+        cout: sensor.jarvis_cout_reseau_du_jour
+        economie: sensor.jarvis_gain_reel_du_jour
+      simulateur:
+        puissance_actuelle_kva: 10
+        abonnement_actuel_eur_an: 250
+        jours: 30
+      offset_bottom: 80
+      offset_right: 16
+      alert_entities:
+      - binary_sensor.uhome_defaut_batterie
+      - binary_sensor.uhome_temperature_hors_plage
+      - entity: binary_sensor.ucan_defaut_solaire
+        name: Solar production fault
+      - entity: binary_sensor.uhome_connexion_cloud
+        alert_state: 'off'
+        name: UCANESS cloud link lost
+- title: Summary
+  path: bilan
+  type: panel
+  cards:
+  - type: custom:ucaness-app-card
+    site: Home
+    alert_entities:
+    - binary_sensor.uhome_defaut_batterie
+    - binary_sensor.uhome_temperature_hors_plage
+    - entity: binary_sensor.ucan_defaut_solaire
+      name: Solar production fault
+    - entity: binary_sensor.uhome_connexion_cloud
+      alert_state: 'off'
+      name: UCANESS cloud link lost
+    nav:
+    - title: Home
+      icon: mdi:home
+      path: /ucan-demo-en/accueil
+    - title: Energy
+      icon: mdi:home-battery
+      path: /ucan-demo-en/energie
+    - title: Ucan
+      icon: mdi:robot-happy-outline
+      path: /ucan-demo-en/ucan
+    - title: Summary
+      icon: mdi:chart-bar
+      path: /ucan-demo-en/bilan
+    - title: Demo
+      icon: mdi:test-tube
+      path: /ucan-demo-en/demo
+    cards:
+    - type: custom:ucaness-bilan-periode-card
+      periode: jour
+- title: Demo
+  path: demo
+  type: panel
+  cards:
+  - type: custom:ucaness-app-card
+    site: Home
+    nav:
+    - title: Home
+      icon: mdi:home
+      path: /ucan-demo-en/accueil
+    - title: Energy
+      icon: mdi:home-battery
+      path: /ucan-demo-en/energie
+    - title: Ucan
+      icon: mdi:robot-happy-outline
+      path: /ucan-demo-en/ucan
+    - title: Summary
+      icon: mdi:chart-bar
+      path: /ucan-demo-en/bilan
+    - title: Demo
+      icon: mdi:test-tube
+      path: /ucan-demo-en/demo
+    alert_entities:
+    - binary_sensor.uhome_defaut_batterie
+    - binary_sensor.uhome_temperature_hors_plage
+    - entity: binary_sensor.ucan_defaut_solaire
+      name: Solar production fault
+    - entity: binary_sensor.uhome_connexion_cloud
+      alert_state: 'off'
+      name: UCANESS cloud link lost
+    cards:
+    - type: heading
+      heading: Demonstration
+      icon: mdi:test-tube
+    - type: markdown
+      content: 'Demonstration home: the battery is **simulated** and replays real measurements. Nothing you do here reaches a real battery.
+
+
+        Simulator: SOC {{ state_attr(''sensor.demo_simulateur'',''soc'') }} %, mode {{ ''time-of-use (Peak Fill)'' if (state_attr(''sensor.demo_simulateur'',''reglages'') or {}).get(''work_mode'') == 1
+        else ''self-consumption (Match Load)'' }}, simulated fault: {{ {''aucun'': ''none'', ''batterie'': ''battery'', ''temperature'': ''temperature'', ''liaison'': ''cloud link'', ''champ'': ''solar
+        string''}.get(states(''sensor.demo_simulateur''), states(''sensor.demo_simulateur'')) }}.'
+    - type: entities
+      title: Scenarios
+      entities:
+      - entity: script.demo_recalculer_la_recharge
+        name: Recalculate the night charge now
+      - entity: script.demo_defaut_batterie
+        name: Simulate a battery fault
+      - entity: script.demo_temperature_trop_basse
+        name: Simulate a battery that is too cold
+      - entity: script.demo_perte_de_liaison
+        name: Simulate a lost cloud link
+      - entity: script.demo_champ_solaire_arrete
+        name: Simulate a stopped solar string (MPPT 2)
+      - entity: script.demo_effacer_les_defauts
+        name: Clear simulated faults
+      - entity: script.demo_remettre_a_zero
+        name: Reset the demo
+    - type: entities
+      title: Control
+      entities:
+      - entity: input_boolean.jarvis_mode_simulation
+        name: Simulation mode (no command sent)
+      - entity: input_number.jarvis_batterie_capacite
+        name: Battery gross capacity
+      - entity: input_number.jarvis_batterie_plancher
+        name: Minimum SOC (100 − DOD)
+      - entity: input_number.jarvis_batterie_rendement
+        name: Charge or discharge efficiency
+      - entity: input_number.jarvis_batterie_puissance_charge
+        name: Grid charging power
+      - entity: input_number.jarvis_batterie_marge
+        name: Safety margin on the need
+      - entity: input_number.jarvis_conso_journaliere
+        name: Default daily consumption
+    - type: entities
+      title: Tariff
+      entities:
+      - entity: input_number.jarvis_prix_hp
+        name: Peak price
+      - entity: input_number.jarvis_prix_hc
+        name: Off-peak price
+      - entity: input_datetime.jarvis_hc_debut
+        name: Off-peak start
+      - entity: input_datetime.jarvis_hc_fin
+        name: Off-peak end
+    - type: logbook
+      title: Control log
+      hours_to_show: 48
+      target:
+        entity_id:
+        - sensor.demo_journal_en

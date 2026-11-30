@@ -32,13 +32,27 @@ logger:
 lovelace:
   resource_mode: yaml
   resources:
-    - url: /local/ucaness/ucaness-cards.js?v=demo-1
+    - url: /local/ucaness/ucaness-cards.js?v=demo-2
       type: module
   dashboards:
     ucan-demo:
       mode: yaml
       filename: dashboards/ucan-demo.yaml
       title: Ucan
+      icon: mdi:home-battery
+      show_in_sidebar: true
+      require_admin: false
+    ucan-demo-en:
+      mode: yaml
+      filename: dashboards/ucan-demo-en.yaml
+      title: Ucan (EN)
+      icon: mdi:home-battery
+      show_in_sidebar: true
+      require_admin: false
+    ucan-demo-zh:
+      mode: yaml
+      filename: dashboards/ucan-demo-zh.yaml
+      title: Ucan（中文）
       icon: mdi:home-battery
       show_in_sidebar: true
       require_admin: false

@@ -1,0 +1,70 @@
+# Généré par demo/ha/generer_tableaux.py depuis carte-maison.yaml (zh). Ne pas modifier à la main.
+type: custom:ucaness-flow-card
+scene: 3d
+vivant: true
+ucan:
+  x: 1.5
+  y: 22
+  w: 6
+aspect_ratio: 1.5
+image_area:
+  x: 0
+  y: 0
+  w: 100
+details: false
+mode_entity: sensor.uhome_mode
+battery_path: /ucan-demo-zh/energie
+nodes:
+  solar:
+    entity: sensor.uhome_6k_puissance_solaire
+    x: 63
+    y: 6
+    routes:
+    - - - 66
+        - 57
+      - - 60
+        - 58.5
+      - - 56.5
+        - 59
+    leader:
+    - - 61
+      - 17
+    - - 65
+      - 52
+  grid:
+    entity: sensor.uhome_puissance_reseau
+    limit_kw: 10
+    x: 84
+    y: 36
+    route:
+    - - 97
+      - 63
+    - - 86
+      - 72
+    - - 57
+      - 72.5
+  battery:
+    entity: sensor.uhome_puissance_batterie
+    soc_entity: sensor.uhome_soc
+    hide_label: true
+    x: 64.5
+    y: 71
+    align: left
+    uhome:
+      x: 52.5
+      y: 57.5
+      w: 4.5
+      ratio: 2.36
+  home:
+    entity: sensor.uhome_puissance_maison
+    x: 43
+    y: 75
+    route:
+    - - 52.5
+      - 73.5
+    - - 46.5
+      - 74.5
+    bulb:
+      x: 43.5
+      y: 68.5
+      w: 3.5

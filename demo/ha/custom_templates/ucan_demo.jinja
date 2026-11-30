@@ -1,0 +1,60 @@
+{#- Démonstration Ucan : phrases du pilotage de nuit en anglais (en) et en chinois simplifié (zh).
+    Le pilotage (pilotage/packages/jarvis_batterie.yaml) écrit sa justification en français ; ces
+    macros la refont dans la langue voulue à partir des attributs de
+    sensor.jarvis_recharge_reseau_prevue. Traductions à faire relire par un locuteur natif. -#}
+
+{%- macro nombre(x, n=1) -%}{{ (x | float(0)) | round(n) }}{%- endmacro -%}
+
+{%- macro heure(x) -%}{%- set x = x | string -%}{{ x[:2] ~ ':' ~ x[2:] if x | length == 4 else x }}{%- endmacro -%}
+
+{#- Jusqu'à quand la recharge doit tenir : relais du soleil, ou heures creuses suivantes. -#}
+{%- macro relais(lang, a) -%}
+{%- set hc = states('input_datetime.jarvis_hc_debut') -%}
+{%- set h_deb = hc[:2] | int(23) -%}
+{%- set r = a.get('relais_h') -%}
+{%- if r is number and r < h_deb -%}
+{{ 'until solar takes over around ' ~ r ~ ':00' if lang == 'en' else '直到约' ~ r ~ '点光伏接替' }}
+{%- else -%}
+{{ 'until off-peak hours start at ' ~ h_deb ~ ':00' if lang == 'en' else '直到' ~ h_deb ~ '点低谷时段开始' }}
+{%- endif -%}
+{%- endmacro -%}
+
+{#- Justification de la décision de la nuit, dans la langue voulue (en ou zh). -#}
+{%- macro motif(lang, a) -%}
+{%- set m = a.get('justification', '') | string -%}
+{%- set en = lang == 'en' -%}
+{%- set marge = states('input_number.jarvis_batterie_marge') | float(0) | int -%}
+{%- if m.startswith('Demain non ouvré') -%}
+{{ 'Not a working day: everything is off-peak, so no grid charge.' if en else '非工作日：全天均为低谷电价，不从电网充电。' }}
+{%- elif m.startswith('Capacité') -%}
+{{ 'Battery capacity not set: no grid charge.' if en else '未设置电池容量：不从电网充电。' }}
+{%- elif m.startswith('Consommation inconnue') -%}
+{{ 'Consumption unknown: no grid charge (safe fallback).' if en else '用电量未知：不从电网充电（安全回退）。' }}
+{%- elif m.startswith('SOC batterie') -%}
+{{ 'Battery state of charge unavailable: no grid charge (safe fallback).' if en else '电池荷电状态不可用：不从电网充电（安全回退）。' }}
+{%- elif m.startswith('Prévision solaire') -%}
+{{ 'No solar forecast for that day: no grid charge (safe fallback).' if en else '当日无光伏预测：不从电网充电（安全回退）。' }}
+{%- elif m.startswith('Batterie sous 0') -%}
+{{ 'Battery below 0 °C: charging is not allowed.' if en else '电池温度低于 0 °C：禁止充电。' }}
+{%- elif m.startswith('Soleil prévu suffisant') -%}
+{{ 'Forecast solar covers the house from the end of off-peak hours: no grid charge.' if en else '预计光伏发电从低谷时段结束起即可满足家庭用电：不从电网充电。' }}
+{%- elif m.startswith('Stock actuel suffisant') -%}
+{%- if en -%}
+Stored energy is enough, even after the night, to cover the {{ nombre(a.besoin_kwh) }} kWh needed {{ relais(lang, a) }}: no grid charge.
+{%- else -%}
+当前储能即使经过夜间消耗，仍足以覆盖{{ relais(lang, a) }}所需的 {{ nombre(a.besoin_kwh) }} kWh：不从电网充电。
+{%- endif -%}
+{%- elif m.startswith('Écart HP/HC') -%}
+{{ 'Peak / off-peak price gap too small to cover losses: no grid charge.' if en else '峰谷电价差不足以弥补充放电损耗：不从电网充电。' }}
+{%- elif m.startswith('Recharge de') -%}
+{%- set lim = (' (limited to battery capacity)' if en else '（受电池容量限制）') if 'capacité' in m
+          else ((' (limited to leave room for solar)' if en else '（为光伏预留空间而限制）') if 'place au solaire' in m else '') -%}
+{%- if en -%}
+Grid charge of {{ nombre(states('sensor.jarvis_recharge_reseau_prevue')) }} kWh from {{ heure(a.plan_debut) }} to {{ heure(a.plan_fin) }}{{ lim }} to cover {{ nombre(a.besoin_kwh) }} kWh {{ relais(lang, a) }} (consumption measured over {{ a.heures_mesurees }} h out of 24, {{ marge }} % margin).
+{%- else -%}
+在 {{ heure(a.plan_debut) }} 至 {{ heure(a.plan_fin) }} 从电网充电 {{ nombre(states('sensor.jarvis_recharge_reseau_prevue')) }} kWh{{ lim }}，以覆盖{{ relais(lang, a) }}所需的 {{ nombre(a.besoin_kwh) }} kWh（24 小时中 {{ a.heures_mesurees }} 小时为实测用电，余量 {{ marge }}%）。
+{%- endif -%}
+{%- else -%}
+{{ m }}
+{%- endif -%}
+{%- endmacro -%}

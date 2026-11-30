@@ -17,6 +17,17 @@ sans donner accès à une vraie installation.
 - **Exposition.** Seul Caddy (HTTPS automatique) est ouvert sur internet. Le simulateur n'est
   joignable que sur le réseau interne. Bannissement d'adresse après 5 connexions refusées.
 
+## Langues
+
+Trois tableaux de bord : « Ucan » (français), « Ucan (EN) » et « Ucan（中文） ». Les cartes et
+Home Assistant suivent la langue du profil ; le compte invité est réglé à la mise en service
+(`DEMO_INVITE_LANGUE`, chinois par défaut) et peut la changer dans son profil. Les textes du
+tableau de bord et les phrases du pilotage (justification de la recharge, journal) sont traduits
+pour la démonstration : `ha/i18n/textes.yaml`, `ha/custom_templates/ucan_demo.jinja` et le journal
+traduit de `ha/packages/demo_ucan.yaml`. Les tableaux anglais et chinois sont générés par
+`ha/generer_tableaux.py` (lancé par `preparer.sh`) ; un texte français sans traduction y est
+signalé. **Traductions à faire relire par un locuteur natif.**
+
 ## Contenu
 
 | Fichier | Rôle |
@@ -60,6 +71,7 @@ de 7 jours garde l'alignement sur les jours de la semaine.
 En SSH sur le serveur :
 ```
 curl -fsSL https://get.docker.com | sudo sh
+sudo apt-get install -y python3-yaml git
 sudo usermod -aG docker $USER && newgrp docker
 git clone https://github.com/thomasmorey91-oss/ucaness-ha.git
 cd ucaness-ha/demo

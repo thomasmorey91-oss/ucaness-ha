@@ -230,10 +230,6 @@ views:
         color: '#2ECC71'
         floor_entity: input_number.jarvis_batterie_plancher
         total_label: Charge aujourd’hui
-    - type: custom:ucaness-info-card
-      icon: mdi:school-outline
-      text: Comprendre la batterie et le pilotage
-      navigation_path: /ucaness-maison/batterie
 - title: Ucan
   path: ucan
   type: panel
