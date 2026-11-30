@@ -66,3 +66,35 @@ def test_carte_boucles(pg):
     assert got["lien"] == "https://p1.example/rejoindre"
     assert got["vide"][0] == "Aucune boucle recensée pour cette commune."
     assert got["vide"][1].startswith("Chercher aussi sur :") and "Mon énergie collective" in got["vide"][1]
+
+
+def test_vue_carte(pg):
+    """Onglet « Carte » : tuiles OpenStreetMap, cercle du rayon, un repère par boucle située ; un appui montre la fiche."""
+    got = pg.evaluate("""async ([fiche, autre]) => {
+        await import('/www/ucaness/ucaness-cards.js');
+        const reponse = { commune: { nom: 'Commune A', code_insee: '00001', centre: [43.55, 3.78] }, rayon_km: 10,
+            operations: [Object.assign({}, fiche, { position: [43.56, 3.78] }), Object.assign({}, autre, { position: null })],
+            plateformes: [{ nom: 'P1', statut: 'ok' }], liens: [] };
+        const el = document.createElement('ucaness-boucles-card');
+        el.setConfig({ vue: 'carte' });
+        el.style.width = '600px';
+        el.hass = { states: {}, language: 'fr', locale: { language: 'fr' }, callWS: async () => ({ response: reponse }) };
+        document.body.appendChild(el);
+        const r = el.shadowRoot;
+        for (let i = 0; i < 50 && !r.querySelector('.ca'); i++) await new Promise((ok) => setTimeout(ok, 20));
+        const avant = { tuiles: r.querySelectorAll('.ca img').length, reperes: r.querySelectorAll('.rp').length,
+                        osm: r.querySelector('.osm').textContent, legende: r.querySelector('.lg').textContent,
+                        url: r.querySelector('.ca img').getAttribute('src'), aide: !!/Touchez un repère/.test(r.textContent),
+                        onglet: r.querySelector('.ov.on').textContent };
+        r.querySelector('.rp').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        const choisie = [...r.querySelectorAll('.fi')].map((f) => f.querySelector('b').textContent);
+        r.querySelector('.ov[data-vue="liste"]').click();
+        const liste = [...r.querySelectorAll('.fi')].length;
+        el.remove();
+        return { avant, choisie, liste };
+    }""", [FICHE, AUTRE])
+    a = got["avant"]
+    assert a["tuiles"] >= 4 and a["reperes"] == 1 and a["osm"] == "© OpenStreetMap" and a["onglet"] == "Carte"
+    assert a["url"].startswith("https://tile.openstreetmap.org/11/")
+    assert "1 sans position" in a["legende"] and a["aide"]
+    assert got["choisie"] == ["Boucle du stade"] and got["liste"] == 2

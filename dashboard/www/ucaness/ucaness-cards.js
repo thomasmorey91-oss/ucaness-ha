@@ -70,7 +70,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.25.0';
+const UC_VERSION = '0.26.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -224,6 +224,11 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS : heure par heure",
   "carte_hours_desc": "Graphique de la journée heure par heure, avec un choix en haut.",
   "veh_titre": "Véhicule",
+  "bcl_vue_liste": "Liste",
+  "bcl_vue_carte": "Carte",
+  "bcl_carte_aide": "Touchez un repère pour voir la boucle.",
+  "bcl_carte_sans_centre": "Position de la commune inconnue : carte indisponible.",
+  "bcl_sans_position": "{n} sans position",
   "bcl_titre": "Électricité partagée",
   "bcl_note": "Boucles d'autoconsommation collective publiées par les plateformes partenaires, autour de votre commune. L'adhésion se fait sur la plateforme.",
   "bcl_commune": "Commune",
@@ -865,6 +870,11 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hour by hour",
   "carte_hours_desc": "Hour-by-hour chart of the day, with a selector at the top.",
   "veh_titre": "Vehicle",
+  "bcl_vue_liste": "List",
+  "bcl_vue_carte": "Map",
+  "bcl_carte_aide": "Tap a marker to see the loop.",
+  "bcl_carte_sans_centre": "Town position unknown: map unavailable.",
+  "bcl_sans_position": "{n} without position",
   "bcl_titre": "Shared electricity",
   "bcl_note": "Collective self-consumption loops published by partner platforms around your town. Joining happens on the platform.",
   "bcl_commune": "Town",
@@ -1506,6 +1516,11 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS：逐小时",
   "carte_hours_desc": "当天逐小时图表，顶部可切换。",
   "veh_titre": "车辆",
+  "bcl_vue_liste": "列表",
+  "bcl_vue_carte": "地图",
+  "bcl_carte_aide": "点按标记查看社区。",
+  "bcl_carte_sans_centre": "市镇位置未知：无法显示地图。",
+  "bcl_sans_position": "{n} 个无位置",
   "bcl_titre": "共享电力",
   "bcl_note": "合作平台在您所在市镇周边发布的集体自发自用社区。加入需在平台上完成。",
   "bcl_commune": "市镇",
@@ -2147,6 +2162,11 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: Stunde für Stunde",
   "carte_hours_desc": "Stundendiagramm des Tages, mit Auswahl oben.",
   "veh_titre": "Fahrzeug",
+  "bcl_vue_liste": "Liste",
+  "bcl_vue_carte": "Karte",
+  "bcl_carte_aide": "Tippen Sie auf eine Markierung, um die Gemeinschaft zu sehen.",
+  "bcl_carte_sans_centre": "Position der Gemeinde unbekannt: Karte nicht verfügbar.",
+  "bcl_sans_position": "{n} ohne Position",
   "bcl_titre": "Geteilter Strom",
   "bcl_note": "Von Partnerplattformen veröffentlichte Gemeinschaften der Eigenversorgung rund um Ihre Gemeinde. Der Beitritt erfolgt auf der Plattform.",
   "bcl_commune": "Gemeinde",
@@ -2788,6 +2808,11 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: ora per ora",
   "carte_hours_desc": "Grafico della giornata ora per ora, con una scelta in alto.",
   "veh_titre": "Veicolo",
+  "bcl_vue_liste": "Elenco",
+  "bcl_vue_carte": "Mappa",
+  "bcl_carte_aide": "Toccate un segnaposto per vedere la comunità.",
+  "bcl_carte_sans_centre": "Posizione del comune sconosciuta: mappa non disponibile.",
+  "bcl_sans_position": "{n} senza posizione",
   "bcl_titre": "Elettricità condivisa",
   "bcl_note": "Comunità di autoconsumo collettivo pubblicate dalle piattaforme partner attorno al vostro comune. L'adesione avviene sulla piattaforma.",
   "bcl_commune": "Comune",
@@ -3429,6 +3454,11 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico del día hora a hora, con un selector arriba.",
   "veh_titre": "Vehículo",
+  "bcl_vue_liste": "Lista",
+  "bcl_vue_carte": "Mapa",
+  "bcl_carte_aide": "Toque un marcador para ver la comunidad.",
+  "bcl_carte_sans_centre": "Posición del municipio desconocida: mapa no disponible.",
+  "bcl_sans_position": "{n} sin posición",
   "bcl_titre": "Electricidad compartida",
   "bcl_note": "Comunidades de autoconsumo colectivo publicadas por las plataformas asociadas alrededor de su municipio. La adhesión se hace en la plataforma.",
   "bcl_commune": "Municipio",
@@ -4070,6 +4100,11 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico do dia hora a hora, com uma escolha no topo.",
   "veh_titre": "Veículo",
+  "bcl_vue_liste": "Lista",
+  "bcl_vue_carte": "Mapa",
+  "bcl_carte_aide": "Toque num marcador para ver a comunidade.",
+  "bcl_carte_sans_centre": "Posição do município desconhecida: mapa indisponível.",
+  "bcl_sans_position": "{n} sem posição",
   "bcl_titre": "Eletricidade partilhada",
   "bcl_note": "Comunidades de autoconsumo coletivo publicadas pelas plataformas parceiras em torno do seu município. A adesão faz-se na plataforma.",
   "bcl_commune": "Município",
@@ -9936,11 +9971,14 @@ class UcanessRegleCard extends HTMLElement {
  *   collective publiées par les plateformes branchées (service ucaness.chercher_boucles, contrat d'API Ucan).
  *   Aucune liste tenue à la main : chaque fiche cite sa plateforme et sa date. L'adhésion se fait chez la plateforme
  *   (bouton « Rejoindre ») ; l'éligibilité est toujours à vérifier auprès de l'organisateur (PMO).
- *   Options : title, show_title (true), rayon_km (20), recrute_seulement (false). */
+ *   Vue « Liste » ou « Carte » (fond OpenStreetMap, un repère par boucle à sa position publiée) sous « Chercher ».
+ *   Options : title, show_title (true), rayon_km (20), recrute_seulement (false), vue (liste ou carte). */
 class UcanessBouclesCard extends HTMLElement {
   setConfig(config) {
     this._config = Object.assign({}, config || {});
     this._f = { commune: '', rayon: Number(this._config.rayon_km) || 20, recrute: !!this._config.recrute_seulement };
+    this._vue = this._config.vue === 'carte' ? 'carte' : 'liste';
+    this._choisie = null;                     // fiche mise en avant (appui sur un repère de la carte)
     this._res = null;
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this._render();
@@ -9991,7 +10029,7 @@ class UcanessBouclesCard extends HTMLElement {
       : esc(ucT(h, 'bcl_tarif_a_demander'));
     const prod = o.production && o.production.puissance_kwc ? ` · ${esc(ucT(h, 'bcl_puissance', { kwc: ucNumber(h, o.production.puissance_kwc, 0) }))}` : '';
     const date = String(o.mis_a_jour || '').slice(0, 10);
-    return `<li class="fi">
+    return `<li class="fi${this._choisie === o.id ? ' sel' : ''}" data-id="${esc(o.id)}">
         <div class="tt"><b>${esc(o.nom)}</b><span class="bd ${badge[0]}">${esc(ucT(h, badge[1]))}</span></div>
         <div class="li">${lieu} · ${esc(ucT(h, { en_projet: 'bcl_etat_en_projet', en_service: 'bcl_etat_en_service', complete: 'bcl_etat_complete', terminee: 'bcl_etat_terminee' }[o.etat] || 'bcl_etat_en_service'))}${prod}</div>
         <div class="li">${esc(ucT(h, 'bcl_pmo', { nom: (o.pmo && o.pmo.nom) || '' }))}</div>
@@ -10019,7 +10057,61 @@ class UcanessBouclesCard extends HTMLElement {
       const liens = (r.liens || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nom)}</a>`).join(' · ');
       return `${entete}<p class="li">${esc(ucT(h, 'bcl_aucune'))}</p>${liens ? `<p class="li">${esc(ucT(h, 'bcl_ailleurs'))} ${liens}</p>` : ''}`;
     }
-    return `${entete}<ul class="ls">${ops.map((o) => this._fiche(o)).join('')}</ul>`;
+    const onglets = `<div class="vu" role="tablist">${['liste', 'carte'].map((v) => `<button type="button" role="tab" class="ov${this._vue === v ? ' on' : ''}" data-vue="${v}" aria-selected="${this._vue === v}">${esc(ucT(h, v === 'liste' ? 'bcl_vue_liste' : 'bcl_vue_carte'))}</button>`).join('')}</div>`;
+    if (this._vue === 'carte') {
+      const choisie = ops.find((o) => o.id === this._choisie);
+      return `${entete}${onglets}${this._carte(r, ops)}${choisie ? `<ul class="ls">${this._fiche(choisie)}</ul>` : `<p class="mu">${esc(ucT(h, 'bcl_carte_aide'))}</p>`}`;
+    }
+    return `${entete}${onglets}<ul class="ls">${ops.map((o) => this._fiche(o)).join('')}</ul>`;
+  }
+
+  /* Carte : fond OpenStreetMap (tuiles 256 px, projection Web Mercator), la commune au centre, le cercle du rayon
+   * cherché et un repère par boucle à sa position publiée (couleur selon le recrutement). Sans position, la boucle
+   * n'est pas placée (« sans position » en légende). Aucune bibliothèque : quelques images et un SVG. */
+  _carte(r, ops) {
+    const h = this._hass;
+    const centre = (r.commune && r.commune.centre) || ((ops.find((o) => o.position) || {}).position);
+    if (!centre) return `<p class="mu">${esc(ucT(h, 'bcl_carte_sans_centre'))}</p>`;
+    const W = Math.max(280, Math.round((this.shadowRoot.host.clientWidth || 600) - 26)), H = 300;
+    const z = { 2: 13, 10: 11, 20: 10 }[r.rayon_km] || 10;
+    const px = (lat, lon) => {
+      const n = 256 * 2 ** z, s = Math.sin((lat * Math.PI) / 180);
+      return [((lon + 180) / 360) * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
+    };
+    const [cx, cy] = px(centre[0], centre[1]);
+    const x0 = cx - W / 2, y0 = cy - H / 2;
+    const tuiles = [];
+    for (let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + W) / 256); tx++) {
+      for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + H) / 256); ty++) {
+        const m = 2 ** z;
+        tuiles.push(`<img alt="" src="https://tile.openstreetmap.org/${z}/${((tx % m) + m) % m}/${ty}.png" style="left:${Math.round(tx * 256 - x0)}px;top:${Math.round(ty * 256 - y0)}px">`);
+      }
+    }
+    const mParPx = (156543.03392 * Math.cos((centre[0] * Math.PI) / 180)) / 2 ** z;
+    const rayonPx = (r.rayon_km * 1000) / mParPx;
+    const couleur = { oui: '#2ECC71', a_confirmer: '#F5A623', non: '#9AA7B8' };
+    let sansPos = 0;
+    const reperes = ops.map((o, i) => {
+      if (!o.position) { sansPos += 1; return ''; }
+      const [x, y] = px(o.position[0], o.position[1]);
+      const X = x - x0, Y = y - y0;
+      if (X < -10 || Y < -10 || X > W + 10 || Y > H + 10) return '';
+      const sel = this._choisie === o.id;
+      return `<g class="rp" data-id="${esc(o.id)}" transform="translate(${X.toFixed(1)} ${Y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(o.nom)}">
+          <title>${esc(o.nom)}${o.pmo && o.pmo.nom ? ` · ${esc(o.pmo.nom)}` : ''}</title>
+          <path d="M0 0 C -9 -12 -9 -24 0 -24 C 9 -24 9 -12 0 0 Z" fill="${couleur[o.recrutement] || couleur.a_confirmer}" stroke="${sel ? '#fff' : '#061B3D'}" stroke-width="${sel ? 2.5 : 1.5}"/>
+          <text x="0" y="-12" text-anchor="middle" font-size="10" font-weight="700" fill="#061B3D">${i + 1}</text></g>`;
+    }).join('');
+    const legende = [['oui', 'bcl_recrute'], ['a_confirmer', 'bcl_a_confirmer'], ['non', 'bcl_ne_recrute_pas']]
+      .map(([k, cle]) => `<span><i style="background:${couleur[k]}"></i>${esc(ucT(h, cle))}</span>`).join('')
+      + (sansPos ? `<span>${esc(ucT(h, 'bcl_sans_position', { n: sansPos }))}</span>` : '');
+    return `<div class="ca" style="height:${H}px">${tuiles.join('')}
+        <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+          <circle cx="${W / 2}" cy="${H / 2}" r="${rayonPx.toFixed(1)}" fill="rgba(42,183,226,.08)" stroke="#2AB7E2" stroke-dasharray="6 4"/>
+          <circle cx="${W / 2}" cy="${H / 2}" r="5" fill="#2AB7E2" stroke="#fff" stroke-width="2"><title>${esc(r.commune.nom)}</title></circle>
+          ${reperes}</svg>
+        <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></div>
+      <div class="lg">${legende}</div>`;
   }
 
   _render() {
@@ -10047,6 +10139,17 @@ class UcanessBouclesCard extends HTMLElement {
         .bd.ok { color: #7EE2A8; border-color: #2E8B57; } .bd.ac { color: #FFD27A; border-color: #B8860B; } .bd.no { color: var(--uc-muted); border-color: var(--uc-tab-border); }
         .li { font-size: 13px; color: #CFE6FF; }
         .li a { color: #7FD3F7; }
+        .fi.sel { border-color: #2AB7E2; }
+        .vu { display: flex; gap: 6px; }
+        .ov { padding: 5px 12px; border: 1px solid var(--uc-tab-border); border-radius: 999px; background: transparent; color: var(--uc-label); font: inherit; font-size: 13px; cursor: pointer; }
+        .ov.on { border-color: #2AB7E2; color: #fff; background: rgba(42, 183, 226, .18); }
+        .ca { position: relative; overflow: hidden; border-radius: 10px; border: 1px solid var(--uc-tab-border); background: #0B2C55; }
+        .ca img { position: absolute; width: 256px; height: 256px; filter: saturate(.85) brightness(.92); }
+        .ca svg { position: absolute; left: 0; top: 0; }
+        .ca .rp { cursor: pointer; }
+        .osm { position: absolute; right: 4px; bottom: 3px; font-size: 10px; color: #061B3D; background: rgba(255, 255, 255, .8); padding: 0 4px; border-radius: 3px; text-decoration: none; }
+        .lg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--uc-muted); }
+        .lg i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
       </style>
       <div class="bx">
         ${c.show_title === false ? '' : `<h2>${esc(c.title || ucT(h, 'bcl_titre'))}</h2>`}
@@ -10062,6 +10165,12 @@ class UcanessBouclesCard extends HTMLElement {
     const r = this.shadowRoot;
     r.querySelector('#go').addEventListener('click', () => this._chercher());
     r.querySelector('#co').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') this._chercher(); });
+    r.querySelectorAll('.ov').forEach((b) => b.addEventListener('click', () => { this._lire(); this._vue = b.dataset.vue; this._render(); }));
+    r.querySelectorAll('.rp').forEach((g) => {
+      const choisir = () => { this._lire(); this._choisie = g.dataset.id; this._render(); };
+      g.addEventListener('click', choisir);
+      g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choisir(); } });
+    });
   }
 }
 
