@@ -3,6 +3,10 @@
 - Champ arrêté : à chaque lecture de l'onduleur (puissance de MPPT 1 et 2).
 - Écart entre les champs : chaque soir à 21 h 05 (et 2 min 30 après le démarrage), sur les
   statistiques horaires des deux puissances (moyenne en W, de 10 h à 15 h, 45 derniers jours).
+- Rendement par ciel clair : même heure, production du jour face à la prévision du jour (lue de 6 h
+  à 10 h), les jours où la couverture nuageuse reste sous 20 % de 10 h à 15 h. La couverture vient de
+  l'entité météo qui la donne (met.no de préférence) et la prévision de Solcast : l'intégration les
+  recopie dans deux capteurs pour en garder les statistiques.
 
 Publié par binary_sensor.ucan_defaut_solaire. Rien n'est commandé.
 """
@@ -23,6 +27,18 @@ from .coordinator import UcanessConfigEntry
 _LOGGER = logging.getLogger(__name__)
 
 E_MPPT = ("sensor.uhome_puissance_mppt_1", "sensor.uhome_puissance_mppt_2")
+# Copies enregistrées par l'intégration (sensor.py) : statistiques horaires pour le ciel clair.
+E_NUAGES = "sensor.ucan_couverture_nuageuse"
+E_PREVISION_JOUR = "sensor.ucan_prevision_solaire_du_jour"
+SOURCE_PREVISION_JOUR = "sensor.solcast_pv_forecast_prevision_aujourdhui"
+HEURES_PREVISION = range(6, 10)      # prévision du jour lue le matin, avant la production
+
+
+def meteo_nuages(hass: HomeAssistant) -> str | None:
+    """Entité météo qui donne la couverture nuageuse (met.no de préférence), ou None."""
+    candidats = [e.entity_id for e in hass.states.async_all("weather")
+                 if isinstance(e.attributes.get("cloud_coverage"), (int, float))]
+    return next((c for c in candidats if "met_no" in c), candidats[0] if candidats else None)
 HEURE_ANALYSE = (21, 5)
 JOURS_ANALYSE = 45
 HEURES_MIDI = range(10, 15)          # heures de début 10 h à 14 h : énergie de 10 h à 15 h
@@ -35,6 +51,7 @@ class SurveillancePV:
         self.champ_arrete = spv.ChampArrete()
         self.deux_champs: bool | None = None          # inconnu avant la première analyse
         self.ecart: dict[str, Any] = {"statut": spv.INCONNU, "defaut": None}
+        self.ciel_clair: dict[str, Any] = {"statut": spv.INCONNU, "defaut": None}
         self.derniere_analyse: str | None = None
         self._ecouteurs: list[Callable[[], None]] = []
 
@@ -78,8 +95,8 @@ class SurveillancePV:
     def _sur_heure(self, _now: Any = None) -> None:
         self.entry.async_create_background_task(self.hass, self.analyser(), "ucaness_surveillance_pv")
 
-    async def _horaires(self, jours: int) -> dict[str, list[tuple[Any, float]]]:
-        """Moyennes horaires (W) des deux MPPT : {entité: [(début local, W)]}."""
+    async def _horaires(self, jours: int, entites: tuple[str, ...] = E_MPPT) -> dict[str, list[tuple[Any, float]]]:
+        """Moyennes horaires des entités (W pour les MPPT) : {entité: [(début local, valeur)]}."""
         try:
             from homeassistant.components.recorder import get_instance
             from homeassistant.components.recorder.statistics import statistics_during_period
@@ -89,12 +106,12 @@ class SurveillancePV:
         debut = fin - timedelta(days=jours)
         try:
             lignes = await get_instance(self.hass).async_add_executor_job(
-                statistics_during_period, self.hass, debut, fin, set(E_MPPT), "hour", None, {"mean"})
+                statistics_during_period, self.hass, debut, fin, set(entites), "hour", None, {"mean"})
         except (KeyError, RuntimeError, AttributeError) as err:     # enregistreur absent ou pas prêt
             _LOGGER.debug("Statistiques des MPPT indisponibles : %s", err)
             return {}
         out: dict[str, list[tuple[Any, float]]] = {}
-        for entite in E_MPPT:
+        for entite in entites:
             for ligne in lignes.get(entite, []):
                 valeur, debut_h = ligne.get("mean"), ligne.get("start")
                 if not isinstance(valeur, (int, float)):
@@ -122,24 +139,48 @@ class SurveillancePV:
         return ({d: (v[0], v[1]) for d, v in jour.items()},
                 {d: (v[0], v[1]) for d, v in midi.items() if d in complets})
 
+    @staticmethod
+    def jours_ciel_clair(par_jour: dict[date, tuple[float, float]], ciel: dict[str, list[tuple[Any, float]]]
+                         ) -> dict[date, tuple[float, float, float]]:
+        """{date: (production kWh, prévision du jour kWh, nuages % de 10 h à 15 h)} pour les jours complets."""
+        nuages: dict[date, list[float]] = {}
+        prevision: dict[date, list[float]] = {}
+        for instant, v in ciel.get(E_NUAGES, []):
+            if instant.hour in HEURES_MIDI:
+                nuages.setdefault(instant.date(), []).append(v)
+        for instant, v in ciel.get(E_PREVISION_JOUR, []):
+            if instant.hour in HEURES_PREVISION:
+                prevision.setdefault(instant.date(), []).append(v)
+        return {d: (sum(par_jour[d]), sum(prevision[d]) / len(prevision[d]), sum(nuages[d]) / len(nuages[d]))
+                for d in par_jour
+                if d in prevision and len(nuages.get(d, [])) == len(HEURES_MIDI)}
+
     async def analyser(self) -> None:
         horaires = await self._horaires(JOURS_ANALYSE)
         par_jour, midi = self.energies(horaires)
         self.deux_champs = spv.deux_champs_utilises(par_jour)
         self.ecart = spv.ecart_champs(midi) if self.deux_champs else {"statut": spv.INCONNU, "defaut": None}
+        ciel = await self._horaires(JOURS_ANALYSE, (E_NUAGES, E_PREVISION_JOUR))
+        jours_ciel = self.jours_ciel_clair(par_jour, ciel)
+        recents = sorted(par_jour)[-30:]
+        moyenne = sum(sum(par_jour[j]) for j in recents) / len(recents) if recents else None
+        self.ciel_clair = spv.rendement_ciel_clair(jours_ciel, moyenne)
         self.derniere_analyse = dt_util.now().isoformat(timespec="minutes")
         self._notifier()
 
     # ------------------------------------------------------------------ publication
     @property
     def defauts(self) -> list[spv.Defaut]:
-        return [d for d in (self.champ_arrete.defaut, self.ecart.get("defaut")) if d is not None]
+        return [d for d in (self.champ_arrete.defaut, self.ecart.get("defaut"), self.ciel_clair.get("defaut"))
+                if d is not None]
 
     def attributs(self) -> dict[str, Any]:
         return {
             "defauts": [d.vers_dict() for d in self.defauts],
             "deux_champs": self.deux_champs,
             "ecart_champs": {k: v for k, v in self.ecart.items() if k != "defaut"},
+            "ciel_clair": {k: v for k, v in self.ciel_clair.items() if k != "defaut"},
+            "meteo": meteo_nuages(self.hass),
             "derniere_analyse": self.derniere_analyse,
             "provenance": "mesure",
         }

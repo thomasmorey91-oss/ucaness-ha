@@ -9,7 +9,7 @@ Règle inchangée pour toutes : l'intégration n'écrit sur l'onduleur que le **
 | Fonction | Ce qu'elle fait | État |
 |---|---|---|
 | Prévision de consommation selon la météo | Correction de la prévision (7 jours pondérés) par les degrés-jours de chauffage (base 16 °C) et de climatisation (base 24 °C), bornée de −20 % à +30 % ; calcul à blanc 14 jours, puis choix « Avec la météo » | Température enregistrée depuis le 27/11 (`jarvis_meteo.yaml`) |
-| Surveillance de la production solaire | Champ arrêté (un MPPT produit, l'autre non) ; écart entre les deux champs par ciel ensoleillé ; rendement par ciel clair en baisse (salissure, ombre) | Champ arrêté et écart entre les champs : faits en 0.21.0 (`binary_sensor.ucan_defaut_solaire`). Reste : rendement par ciel clair |
+| Surveillance de la production solaire | Champ arrêté (un MPPT produit, l'autre non) ; écart entre les deux champs par ciel ensoleillé ; rendement par ciel clair en baisse (salissure, ombre) | Faits : champ arrêté et écart entre les champs (0.21.0), rendement par ciel clair (0.22.0), dans `binary_sensor.ucan_defaut_solaire` ; le ciel clair apprend sur 14 jours clairs à partir de l'installation |
 
 ## 2. Mode alerte avant une coupure
 

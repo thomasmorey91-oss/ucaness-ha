@@ -1491,7 +1491,9 @@ async def test_surveillance_solaire_ecart_entre_les_champs(hass, fake_client):
     surv = entry.runtime_data.surveillance_pv
     ratios = [1.5] * 16 + [1.1, 1.5, 1.1, 1.1, 1.5]
 
-    async def faux(jours):
+    async def faux(jours, entites=None):
+        if entites and "sensor.uhome_puissance_mppt_1" not in entites:
+            return {}                                   # pas d'historique des nuages : contrôle en apprentissage
         out = {"sensor.uhome_puissance_mppt_1": [], "sensor.uhome_puissance_mppt_2": []}
         for i, r in enumerate(ratios):
             for h in range(8, 18):
@@ -1529,6 +1531,48 @@ async def test_surveillance_solaire_champ_arrete(hass, fake_client):
     surv._sur_lecture()
     await hass.async_block_till_done()
     assert hass.states.get("binary_sensor.ucan_defaut_solaire").state == "off"
+
+
+async def test_surveillance_solaire_ciel_clair(hass, fake_client):
+    """Copies nuages et prévision, puis 14 jours clairs normaux et une baisse de 20 % 2 jours sur 3."""
+    from datetime import datetime as _dt
+    from homeassistant.util import dt as dt_util
+    hass.config.language = "fr"
+    hass.states.async_set("weather.maison", "sunny", {"temperature": 11})
+    hass.states.async_set("weather.met_no_maison", "sunny", {"cloud_coverage": 12.5})
+    hass.states.async_set("sensor.solcast_pv_forecast_prevision_aujourdhui", "18.4")
+    entry = await _entry_with_options(hass)
+    entry.runtime_data.async_update_listeners()
+    await hass.async_block_till_done()
+    nuages = hass.states.get("sensor.ucan_couverture_nuageuse")
+    assert float(nuages.state) == 12.5 and nuages.attributes["source"] == "weather.met_no_maison"
+    assert float(hass.states.get("sensor.ucan_prevision_solaire_du_jour").state) == 18.4
+    surv = entry.runtime_data.surveillance_pv
+    ratios = [0.9] * 14 + [0.72, 0.9, 0.72]
+
+    async def faux(jours, entites=None):
+        out = {k: [] for k in ("sensor.uhome_puissance_mppt_1", "sensor.uhome_puissance_mppt_2",
+                               "sensor.ucan_couverture_nuageuse", "sensor.ucan_prevision_solaire_du_jour")}
+        tz = dt_util.get_default_time_zone()
+        for i, r in enumerate(ratios):
+            for h in range(6, 18):
+                debut = _dt(2026, 6, 1 + i, h, tzinfo=tz)
+                if 8 <= h < 18:                     # 10 h × 2 kW × r = 20 kWh × r, sur deux champs égaux
+                    out["sensor.uhome_puissance_mppt_1"].append((debut, 1000 * r))
+                    out["sensor.uhome_puissance_mppt_2"].append((debut, 1000 * r))
+                out["sensor.ucan_couverture_nuageuse"].append((debut, 5.0))
+                out["sensor.ucan_prevision_solaire_du_jour"].append((debut, 20.0))
+        garder = entites or ("sensor.uhome_puissance_mppt_1", "sensor.uhome_puissance_mppt_2")
+        return {k: v for k, v in out.items() if k in garder}
+    surv._horaires = faux
+    await surv.analyser()
+    await hass.async_block_till_done()
+    etat = hass.states.get("binary_sensor.ucan_defaut_solaire")
+    assert etat.state == "on" and etat.attributes["meteo"] == "weather.met_no_maison"
+    [defaut] = etat.attributes["defauts"]
+    assert defaut["controle"] == "rendement_ciel_clair" and defaut["baisse_pct"] == 20
+    assert defaut["message"].startswith("Par ciel clair, les panneaux donnent 20 % de moins")
+    assert etat.attributes["ciel_clair"]["jours_clairs"] == 17
 
 
 async def test_suggestions_aucune_avant_14_jours(hass, fake_client):

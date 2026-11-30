@@ -971,6 +971,12 @@
       },
       "solaire_absorbe": {
         "name": "{nom} 消纳的光伏电量"
+      },
+      "couverture_nuageuse": {
+        "name": "云量"
+      },
+      "prevision_solaire_du_jour": {
+        "name": "今日光伏预测"
       }
     },
     "binary_sensor": {

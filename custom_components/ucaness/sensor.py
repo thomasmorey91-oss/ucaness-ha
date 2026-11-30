@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfPower
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfEnergy, UnitOfPower
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -65,7 +65,8 @@ async def async_setup_entry(
          UcanessRechargeSimulee(coordinator, entry),
          UcanessFonctions(coordinator, entry, "fonctions"), UcanessFonctions(coordinator, entry, "suggestions"),
          UcanessFonctions(coordinator, entry, "recharge_recommandee"),
-         *(UcanessSolaireAbsorbe(coordinator, entry, c.id, c.nom) for c in coordinator.routage.charges)]
+         *(UcanessSolaireAbsorbe(coordinator, entry, c.id, c.nom) for c in coordinator.routage.charges),
+         UcanessCopieCiel(coordinator, entry, "couverture_nuageuse"), UcanessCopieCiel(coordinator, entry, "prevision_solaire_du_jour")]
     )
 
 
@@ -383,3 +384,50 @@ class UcanessFonctions(CoordinatorEntity[UcanessCoordinator], SensorEntity):
         if self._cle == "suggestions":
             return {**f.attributs_suggestions(), "provenance": PROV_ESTIME}
         return f.attributs_fonctions()
+
+
+class UcanessCopieCiel(CoordinatorEntity[UcanessCoordinator], SensorEntity):
+    """Copie de la couverture nuageuse (entité météo qui la donne) ou de la prévision solaire du jour
+    (Solcast), pour en garder les statistiques horaires : contrôle du rendement par ciel clair
+    (surveillance_pv_ha.py). Mise à jour à chaque lecture de l'onduleur. Lecture seule."""
+
+    _attr_has_entity_name = True
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator: UcanessCoordinator, entry: UcanessConfigEntry, cle: str) -> None:
+        super().__init__(coordinator)
+        self._cle = cle
+        self._attr_translation_key = cle
+        self._attr_icon = "mdi:weather-cloudy" if cle == "couverture_nuageuse" else "mdi:solar-power-variant-outline"
+        self._attr_native_unit_of_measurement = PERCENTAGE if cle == "couverture_nuageuse" else UnitOfEnergy.KILO_WATT_HOUR
+        self._attr_unique_id = f"{entry.data[CONF_DEVICE_CODE]}_{cle}"
+        self._attr_device_info = device_info(entry, coordinator)
+        self.entity_id = f"sensor.ucan_{cle}"
+
+    def _source(self) -> tuple[str | None, float | None]:
+        from .surveillance_pv_ha import SOURCE_PREVISION_JOUR, meteo_nuages
+        if self._cle == "couverture_nuageuse":
+            source = meteo_nuages(self.hass)
+            etat = self.hass.states.get(source) if source else None
+            valeur = etat.attributes.get("cloud_coverage") if etat else None
+        else:
+            source = SOURCE_PREVISION_JOUR
+            etat = self.hass.states.get(source)
+            try:
+                valeur = float(etat.state) if etat else None
+            except (TypeError, ValueError):
+                valeur = None
+        return source, valeur if isinstance(valeur, (int, float)) else None
+
+    @property
+    def available(self) -> bool:
+        return self._source()[1] is not None
+
+    @property
+    def native_value(self) -> float | None:
+        return self._source()[1]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"source": self._source()[0], "provenance": PROV_MESURE if self._cle == "couverture_nuageuse" else PROV_ESTIME}
