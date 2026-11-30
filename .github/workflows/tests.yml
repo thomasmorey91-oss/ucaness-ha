@@ -49,7 +49,7 @@ jobs:
         run: pytest -p no:homeassistant -p no:socket tests/test_mesure.py
       - name: Routage du surplus (lot 2)
         run: pytest -p no:homeassistant -p no:socket tests/test_routage.py
-      - name: Routage du surplus (lot 2)
+      - name: Surveillance de la production solaire
         run: pytest -p no:homeassistant -p no:socket tests/test_surveillance_pv.py
       - name: Suggestions chiffrées (lot 4)
         run: pytest -p no:homeassistant -p no:socket tests/test_suggestions.py
