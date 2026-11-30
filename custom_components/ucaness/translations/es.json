@@ -485,6 +485,52 @@
           "description": "2, 4 o 10 horas."
         }
       }
+    },
+    "simuler_regle": {
+      "name": "Simular una regla (objetivo de uso)",
+      "description": "Repite una regla de aparato hora por hora sobre el excedente realmente inyectado en días pasados: objetivo cumplido o no cada día, parte solar, coste y ahorro estimados. Solo cálculo, no se envía ninguna orden.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Entrada UCANESS a usar (opcional si solo hay un dispositivo)."
+        },
+        "puissance_w": {
+          "name": "Potencia",
+          "description": "Potencia del aparato en W."
+        },
+        "besoin_kwh": {
+          "name": "Objetivo (kWh)",
+          "description": "Energía a suministrar cada día."
+        },
+        "heure_limite": {
+          "name": "Antes de",
+          "description": "Hora antes de la cual debe cumplirse el objetivo (opcional)."
+        },
+        "mode": {
+          "name": "Modo",
+          "description": "Solo sol, sol y luego valle, valle o franja programada."
+        },
+        "part_solaire": {
+          "name": "Parte solar",
+          "description": "Parte de la potencia que el excedente debe cubrir para arrancar (0,1 a 1)."
+        },
+        "modulable": {
+          "name": "Regulable",
+          "description": "El aparato sigue el excedente (cargador regulable) en lugar de todo o nada."
+        },
+        "debut": {
+          "name": "Inicio de franja",
+          "description": "Inicio de la franja permitida (opcional)."
+        },
+        "fin": {
+          "name": "Fin de franja",
+          "description": "Fin de la franja permitida (opcional)."
+        },
+        "jours": {
+          "name": "Días",
+          "description": "Número de días pasados a repetir (7 a 60)."
+        }
+      }
     }
   },
   "selector": {
@@ -598,6 +644,14 @@
         "marche": "Encendido",
         "arret": "Apagado",
         "lever": "Anular la imposición"
+      }
+    },
+    "mode_regle": {
+      "options": {
+        "surplus": "Solo sol",
+        "surplus_puis_creuses": "Sol y luego valle",
+        "creuses": "Valle",
+        "programme": "Franja programada"
       }
     }
   },
@@ -1057,6 +1111,9 @@
     },
     "charge_inconnue": {
       "message": "Carga desconocida: {charge}. Declárela en las opciones de Ucan."
+    },
+    "prix_manquants": {
+      "message": "Indique al menos el precio de punta en los ajustes de la tarifa."
     }
   }
 }

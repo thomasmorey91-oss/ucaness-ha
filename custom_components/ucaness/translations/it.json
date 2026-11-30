@@ -485,6 +485,52 @@
           "description": "2, 4 o 10 ore."
         }
       }
+    },
+    "simuler_regle": {
+      "name": "Simula una regola (obiettivo d'uso)",
+      "description": "Riproduce una regola dell'apparecchio ora per ora sul surplus effettivamente immesso nei giorni passati: obiettivo raggiunto o no ogni giorno, quota solare, costo e risparmio stimati. Solo calcolo, nessun comando inviato.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "Voce UCANESS da usare (facoltativa con un solo dispositivo)."
+        },
+        "puissance_w": {
+          "name": "Potenza",
+          "description": "Potenza dell'apparecchio in W."
+        },
+        "besoin_kwh": {
+          "name": "Obiettivo (kWh)",
+          "description": "Energia da fornire ogni giorno."
+        },
+        "heure_limite": {
+          "name": "Prima delle",
+          "description": "Ora entro cui l'obiettivo deve essere raggiunto (facoltativo)."
+        },
+        "mode": {
+          "name": "Modalità",
+          "description": "Solo sole, sole poi fascia economica, fascia economica o fascia programmata."
+        },
+        "part_solaire": {
+          "name": "Quota solare",
+          "description": "Quota della potenza che il surplus deve coprire per partire (da 0,1 a 1)."
+        },
+        "modulable": {
+          "name": "Regolabile",
+          "description": "L'apparecchio segue il surplus (wallbox regolabile) invece di acceso/spento."
+        },
+        "debut": {
+          "name": "Inizio fascia",
+          "description": "Inizio della fascia consentita (facoltativo)."
+        },
+        "fin": {
+          "name": "Fine fascia",
+          "description": "Fine della fascia consentita (facoltativo)."
+        },
+        "jours": {
+          "name": "Giorni",
+          "description": "Numero di giorni passati da riprodurre (da 7 a 60)."
+        }
+      }
     }
   },
   "selector": {
@@ -598,6 +644,14 @@
         "marche": "Acceso",
         "arret": "Spento",
         "lever": "Annulla la forzatura"
+      }
+    },
+    "mode_regle": {
+      "options": {
+        "surplus": "Solo sole",
+        "surplus_puis_creuses": "Sole poi fascia economica",
+        "creuses": "Fascia economica",
+        "programme": "Fascia programmata"
       }
     }
   },
@@ -1057,6 +1111,9 @@
     },
     "charge_inconnue": {
       "message": "Carico sconosciuto: {charge}. Dichiararlo nelle opzioni di Ucan."
+    },
+    "prix_manquants": {
+      "message": "Indica almeno il prezzo di punta nelle impostazioni della tariffa."
     }
   }
 }

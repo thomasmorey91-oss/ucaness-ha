@@ -485,6 +485,52 @@
           "description": "2, 4 or 10 hours."
         }
       }
+    },
+    "simuler_regle": {
+      "name": "Simulate a rule (usage goal)",
+      "description": "Replays an appliance rule hour by hour on the surplus actually exported over past days: goal met or not each day, solar share, estimated cost and saving. Calculation only, nothing is controlled.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "UCANESS entry to use (optional with a single device)."
+        },
+        "puissance_w": {
+          "name": "Power",
+          "description": "Appliance power in W."
+        },
+        "besoin_kwh": {
+          "name": "Goal (kWh)",
+          "description": "Energy to deliver each day."
+        },
+        "heure_limite": {
+          "name": "Before",
+          "description": "Time before which the goal must be met (optional)."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "Sunshine only, sunshine then off-peak, off-peak, or scheduled window."
+        },
+        "part_solaire": {
+          "name": "Solar share",
+          "description": "Share of the power the surplus must cover to start (0.1 to 1)."
+        },
+        "modulable": {
+          "name": "Adjustable",
+          "description": "The appliance follows the surplus (adjustable charger) instead of on/off."
+        },
+        "debut": {
+          "name": "Window start",
+          "description": "Start of the allowed window (optional)."
+        },
+        "fin": {
+          "name": "Window end",
+          "description": "End of the allowed window (optional)."
+        },
+        "jours": {
+          "name": "Days",
+          "description": "Number of past days to replay (7 to 60)."
+        }
+      }
     }
   },
   "selector": {
@@ -598,6 +644,14 @@
         "marche": "On",
         "arret": "Off",
         "lever": "Clear the override"
+      }
+    },
+    "mode_regle": {
+      "options": {
+        "surplus": "Sunshine only",
+        "surplus_puis_creuses": "Sunshine then off-peak",
+        "creuses": "Off-peak",
+        "programme": "Scheduled window"
       }
     }
   },
@@ -1057,6 +1111,9 @@
     },
     "charge_inconnue": {
       "message": "Unknown load: {charge}. Declare it in Ucan's options."
+    },
+    "prix_manquants": {
+      "message": "Enter at least the peak price in the tariff settings."
     }
   }
 }

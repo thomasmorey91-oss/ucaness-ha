@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.21.0';
+const UC_VERSION = '0.22.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -223,6 +223,41 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS : heure par heure",
   "carte_hours_desc": "Graphique de la journée heure par heure, avec un choix en haut.",
   "veh_titre": "Véhicule",
+  "rg_titre": "Objectif d'usage · simulateur",
+  "rg_note": "Choisissez un appareil et son objectif du jour : Ucan rejoue la règle heure par heure sur le surplus des jours passés. Calcul seul, rien n'est commandé.",
+  "rg_appareil": "Appareil",
+  "rg_autre": "Autre appareil",
+  "rg_vehicule": "Recharge du véhicule",
+  "rg_puissance": "Puissance (kW)",
+  "rg_besoin": "Objectif (kWh par jour)",
+  "rg_avant": "Avant",
+  "rg_mode": "Mode",
+  "rg_mode_surplus": "Soleil seul",
+  "rg_mode_surplus_puis_creuses": "Soleil puis heures creuses",
+  "rg_mode_creuses": "Heures creuses",
+  "rg_mode_programme": "Plage programmée",
+  "rg_part": "Part solaire pour démarrer (%)",
+  "rg_jours": "Jours rejoués",
+  "rg_n_jours": "{n} jours",
+  "rg_modulable": "Suit le surplus (réglable)",
+  "rg_simuler": "Simuler",
+  "rg_calcul": "Calcul en cours…",
+  "rg_tenu": "Objectif tenu {a} jours sur {n}",
+  "rg_soleil": "{p} % au soleil",
+  "rg_energie": "Soleil {s} kWh · réseau {g} kWh",
+  "rg_cout": "Coût {c}",
+  "rg_gain": "gain estimé {g}",
+  "rg_gain_an": "environ {g} € par an",
+  "rg_legende": "Énergie par jour, soleil et réseau",
+  "rg_legende_solaire": "Soleil",
+  "rg_legende_reseau": "Réseau",
+  "rg_manque": "Objectif manqué",
+  "rg_details": "Hypothèses et limites",
+  "rg_hypotheses": "Hypothèses",
+  "rg_limites": "Limites",
+  "rg_erreur": "Simulation impossible : {message}",
+  "carte_regle_nom": "UCANESS objectif d'usage",
+  "carte_regle_desc": "Objectif d'usage d'un appareil et simulateur de la règle sur les jours passés (calcul seul).",
   "veh_pilotage": "Pilotage de la recharge",
   "veh_niv_non": "Non activé",
   "veh_niv_non_txt": "Ucan ne pilote pas encore la recharge. Activez-la pour qu'il propose une stratégie et la simule.",
@@ -579,6 +614,13 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_b_section_titre": "**{titre}** :",
   "t_prov_detail_grid_power": "Calculé : maison + batterie − solaire. L'installation n'a pas de mesure au point de raccordement.",
   "t_prov_detail_portail": "Estimation du portail UCanPower, mise à jour toutes les 5 minutes : pas de mesure récente au point de raccordement.",
+  "t_rg_hyp_prix": "Prix utilisés : heures pleines {hp} €/kWh, complément {hc} €/kWh, revente du surplus {injection} €/kWh",
+  "t_rg_hyp_reference": "Gain : la même énergie prise au réseau au prix du complément, moins le surplus qui n'est plus revendu",
+  "t_rg_lim_horaire": "Pas horaire : à l'intérieur d'une heure, le surplus est supposé régulier.",
+  "t_rg_lim_apres_batterie": "Surplus réellement injecté, après la batterie de la maison : la règle ne prend rien à la batterie.",
+  "t_rg_lim_passe": "Rejeu des jours passés : la météo et les habitudes à venir peuvent différer.",
+  "t_rg_lim_tout_ou_rien": "Tout-ou-rien : l'appareil ne démarre que si le surplus couvre {part} % de sa puissance.",
+  "t_rg_lim_peu_de_jours": "Seulement {n} jours complets (minimum conseillé : {mini}) : résultat peu représentatif.",
   "carte_bilan_periode_nom": "UCANESS bilan par période",
   "carte_bilan_periode_desc": "Bilan d'énergie du jour, de la semaine, du mois ou d'une période choisie : autoproduction, autoconsommation, solaire, achat, revente, batterie.",
   "bp_titre": "Période du bilan",
@@ -756,6 +798,41 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hour by hour",
   "carte_hours_desc": "Hour-by-hour chart of the day, with a selector at the top.",
   "veh_titre": "Vehicle",
+  "rg_titre": "Usage goal · simulator",
+  "rg_note": "Choose an appliance and its daily goal: Ucan replays the rule hour by hour on the surplus of past days. Calculation only, nothing is controlled.",
+  "rg_appareil": "Appliance",
+  "rg_autre": "Other appliance",
+  "rg_vehicule": "Vehicle charging",
+  "rg_puissance": "Power (kW)",
+  "rg_besoin": "Goal (kWh per day)",
+  "rg_avant": "Before",
+  "rg_mode": "Mode",
+  "rg_mode_surplus": "Sunshine only",
+  "rg_mode_surplus_puis_creuses": "Sunshine then off-peak",
+  "rg_mode_creuses": "Off-peak",
+  "rg_mode_programme": "Scheduled window",
+  "rg_part": "Solar share to start (%)",
+  "rg_jours": "Days replayed",
+  "rg_n_jours": "{n} days",
+  "rg_modulable": "Follows the surplus (adjustable)",
+  "rg_simuler": "Simulate",
+  "rg_calcul": "Calculating…",
+  "rg_tenu": "Goal met {a} days out of {n}",
+  "rg_soleil": "{p} % from sunshine",
+  "rg_energie": "Sunshine {s} kWh · grid {g} kWh",
+  "rg_cout": "Cost {c}",
+  "rg_gain": "estimated saving {g}",
+  "rg_gain_an": "about {g} € per year",
+  "rg_legende": "Energy per day, sunshine and grid",
+  "rg_legende_solaire": "Sunshine",
+  "rg_legende_reseau": "Grid",
+  "rg_manque": "Goal missed",
+  "rg_details": "Assumptions and limits",
+  "rg_hypotheses": "Assumptions",
+  "rg_limites": "Limits",
+  "rg_erreur": "Simulation not possible: {message}",
+  "carte_regle_nom": "UCANESS usage goal",
+  "carte_regle_desc": "Usage goal of an appliance and simulator of the rule over past days (calculation only).",
   "veh_pilotage": "Charging control",
   "veh_niv_non": "Not enabled",
   "veh_niv_non_txt": "Ucan does not control charging yet. Enable it so Ucan can suggest a strategy and simulate it.",
@@ -1112,6 +1189,13 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_b_section_titre": "**{titre}**:",
   "t_prov_detail_grid_power": "Calculated: home + battery − solar. The installation has no measurement at the grid connection.",
   "t_prov_detail_portail": "UCanPower portal estimate, updated every 5 minutes: no recent measurement at the grid connection.",
+  "t_rg_hyp_prix": "Prices used: peak {hp} €/kWh, top-up {hc} €/kWh, surplus resale {injection} €/kWh",
+  "t_rg_hyp_reference": "Saving: the same energy taken from the grid at the top-up price, minus the surplus no longer sold",
+  "t_rg_lim_horaire": "Hourly step: within an hour, the surplus is assumed to be steady.",
+  "t_rg_lim_apres_batterie": "Surplus actually exported, after the home battery: the rule takes nothing from the battery.",
+  "t_rg_lim_passe": "Replay of past days: future weather and habits may differ.",
+  "t_rg_lim_tout_ou_rien": "On/off: the appliance only starts if the surplus covers {part} % of its power.",
+  "t_rg_lim_peu_de_jours": "Only {n} complete days (recommended minimum: {mini}): result not very representative.",
   "carte_bilan_periode_nom": "UCANESS period summary",
   "carte_bilan_periode_desc": "Energy summary for the day, week, month or a chosen period: self-sufficiency, self-consumption, solar, purchase, feed-in, battery.",
   "bp_titre": "Summary period",
@@ -1289,6 +1373,41 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS：逐小时",
   "carte_hours_desc": "当天逐小时图表，顶部可切换。",
   "veh_titre": "车辆",
+  "rg_titre": "使用目标 · 模拟器",
+  "rg_note": "选择设备及其每日目标：Ucan 在过去几天的余电上逐小时回放规则。仅计算，不发出任何指令。",
+  "rg_appareil": "设备",
+  "rg_autre": "其他设备",
+  "rg_vehicule": "车辆充电",
+  "rg_puissance": "功率（kW）",
+  "rg_besoin": "目标（每天 kWh）",
+  "rg_avant": "截止时间",
+  "rg_mode": "模式",
+  "rg_mode_surplus": "仅太阳能",
+  "rg_mode_surplus_puis_creuses": "先太阳能后谷时",
+  "rg_mode_creuses": "谷时",
+  "rg_mode_programme": "预设时段",
+  "rg_part": "启动所需太阳能占比（%）",
+  "rg_jours": "回放天数",
+  "rg_n_jours": "{n} 天",
+  "rg_modulable": "跟随余电（可调）",
+  "rg_simuler": "模拟",
+  "rg_calcul": "正在计算…",
+  "rg_tenu": "{n} 天中有 {a} 天达到目标",
+  "rg_soleil": "{p} % 来自太阳能",
+  "rg_energie": "太阳能 {s} kWh · 电网 {g} kWh",
+  "rg_cout": "成本 {c}",
+  "rg_gain": "估计收益 {g}",
+  "rg_gain_an": "每年约 {g} €",
+  "rg_legende": "每日电量：太阳能和电网",
+  "rg_legende_solaire": "太阳能",
+  "rg_legende_reseau": "电网",
+  "rg_manque": "未达目标",
+  "rg_details": "假设和局限",
+  "rg_hypotheses": "假设",
+  "rg_limites": "局限",
+  "rg_erreur": "无法模拟：{message}",
+  "carte_regle_nom": "UCANESS 使用目标",
+  "carte_regle_desc": "设备的使用目标及在过去几天上的规则模拟（仅计算）。",
   "veh_pilotage": "充电控制",
   "veh_niv_non": "未启用",
   "veh_niv_non_txt": "Ucan 尚未控制充电。启用后，Ucan 会提出并模拟一种充电策略。",
@@ -1645,6 +1764,13 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_b_section_titre": "**{titre}**：",
   "t_prov_detail_grid_power": "计算值：家庭 + 电池 − 太阳能。本系统在并网点没有测量。",
   "t_prov_detail_portail": "UCanPower 平台估算值，每 5 分钟更新：并网点没有最新测量。",
+  "t_rg_hyp_prix": "所用价格：峰时 {hp} €/kWh，补充用电 {hc} €/kWh，余电售价 {injection} €/kWh",
+  "t_rg_hyp_reference": "收益：同样电量按补充用电价格从电网购买，减去不再出售的余电",
+  "t_rg_lim_horaire": "按小时计算：一小时内余电视为均匀。",
+  "t_rg_lim_apres_batterie": "实际送入电网的余电（家用电池之后）：规则不占用电池电量。",
+  "t_rg_lim_passe": "回放过去的日子：未来的天气和习惯可能不同。",
+  "t_rg_lim_tout_ou_rien": "开/关型：只有余电覆盖其功率的 {part} % 时设备才启动。",
+  "t_rg_lim_peu_de_jours": "只有 {n} 个完整天（建议至少 {mini} 天）：结果代表性不足。",
   "carte_bilan_periode_nom": "UCANESS 分时段能量总结",
   "carte_bilan_periode_desc": "当天、本周、本月或自选时段的能量总结：自给率、自用率、太阳能、购电、上网、电池。",
   "bp_titre": "总结时段",
@@ -1822,6 +1948,41 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: Stunde für Stunde",
   "carte_hours_desc": "Stundendiagramm des Tages, mit Auswahl oben.",
   "veh_titre": "Fahrzeug",
+  "rg_titre": "Nutzungsziel · Simulator",
+  "rg_note": "Wähle ein Gerät und sein Tagesziel: Ucan spielt die Regel Stunde für Stunde auf dem Überschuss vergangener Tage nach. Nur Berechnung, es wird nichts gesteuert.",
+  "rg_appareil": "Gerät",
+  "rg_autre": "Anderes Gerät",
+  "rg_vehicule": "Fahrzeugladung",
+  "rg_puissance": "Leistung (kW)",
+  "rg_besoin": "Ziel (kWh pro Tag)",
+  "rg_avant": "Vor",
+  "rg_mode": "Modus",
+  "rg_mode_surplus": "Nur Sonne",
+  "rg_mode_surplus_puis_creuses": "Sonne, dann Niedertarif",
+  "rg_mode_creuses": "Niedertarif",
+  "rg_mode_programme": "Zeitfenster",
+  "rg_part": "Solaranteil zum Start (%)",
+  "rg_jours": "Nachgespielte Tage",
+  "rg_n_jours": "{n} Tage",
+  "rg_modulable": "Folgt dem Überschuss (regelbar)",
+  "rg_simuler": "Simulieren",
+  "rg_calcul": "Berechnung läuft…",
+  "rg_tenu": "Ziel an {a} von {n} Tagen erreicht",
+  "rg_soleil": "{p} % aus Sonne",
+  "rg_energie": "Sonne {s} kWh · Netz {g} kWh",
+  "rg_cout": "Kosten {c}",
+  "rg_gain": "geschätzte Ersparnis {g}",
+  "rg_gain_an": "etwa {g} € pro Jahr",
+  "rg_legende": "Energie pro Tag, Sonne und Netz",
+  "rg_legende_solaire": "Sonne",
+  "rg_legende_reseau": "Netz",
+  "rg_manque": "Ziel verfehlt",
+  "rg_details": "Annahmen und Grenzen",
+  "rg_hypotheses": "Annahmen",
+  "rg_limites": "Grenzen",
+  "rg_erreur": "Simulation nicht möglich: {message}",
+  "carte_regle_nom": "UCANESS Nutzungsziel",
+  "carte_regle_desc": "Nutzungsziel eines Geräts und Simulator der Regel über vergangene Tage (nur Berechnung).",
   "veh_pilotage": "Ladesteuerung",
   "veh_niv_non": "Nicht aktiviert",
   "veh_niv_non_txt": "Ucan steuert das Laden noch nicht. Aktivieren Sie es, damit Ucan eine Strategie vorschlägt und simuliert.",
@@ -2178,6 +2339,13 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_b_section_titre": "**{titre}**:",
   "t_prov_detail_grid_power": "Berechnet: Haus + Batterie − Solar. Die Anlage hat keine Messung am Netzanschluss.",
   "t_prov_detail_portail": "Schätzung des UCanPower-Portals, alle 5 Minuten aktualisiert: keine aktuelle Messung am Netzanschluss.",
+  "t_rg_hyp_prix": "Verwendete Preise: Hochtarif {hp} €/kWh, Ergänzung {hc} €/kWh, Einspeisevergütung {injection} €/kWh",
+  "t_rg_hyp_reference": "Ersparnis: dieselbe Energie aus dem Netz zum Ergänzungspreis, abzüglich des nicht mehr verkauften Überschusses",
+  "t_rg_lim_horaire": "Stundenraster: innerhalb einer Stunde gilt der Überschuss als gleichmäßig.",
+  "t_rg_lim_apres_batterie": "Tatsächlich eingespeister Überschuss, nach dem Hausspeicher: Die Regel nimmt dem Speicher nichts weg.",
+  "t_rg_lim_passe": "Nachspielen vergangener Tage: Wetter und Gewohnheiten können künftig abweichen.",
+  "t_rg_lim_tout_ou_rien": "Ein/Aus: Das Gerät startet nur, wenn der Überschuss {part} % seiner Leistung deckt.",
+  "t_rg_lim_peu_de_jours": "Nur {n} vollständige Tage (empfohlenes Minimum: {mini}): Ergebnis wenig aussagekräftig.",
   "carte_bilan_periode_nom": "UCANESS Bilanz nach Zeitraum",
   "carte_bilan_periode_desc": "Energiebilanz für Tag, Woche, Monat oder einen gewählten Zeitraum: Autarkie, Eigenverbrauch, Solar, Bezug, Einspeisung, Batterie.",
   "bp_titre": "Bilanzzeitraum",
@@ -2355,6 +2523,41 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: ora per ora",
   "carte_hours_desc": "Grafico della giornata ora per ora, con una scelta in alto.",
   "veh_titre": "Veicolo",
+  "rg_titre": "Obiettivo d'uso · simulatore",
+  "rg_note": "Scegli un apparecchio e il suo obiettivo giornaliero: Ucan riproduce la regola ora per ora sul surplus dei giorni passati. Solo calcolo, nessun comando inviato.",
+  "rg_appareil": "Apparecchio",
+  "rg_autre": "Altro apparecchio",
+  "rg_vehicule": "Ricarica del veicolo",
+  "rg_puissance": "Potenza (kW)",
+  "rg_besoin": "Obiettivo (kWh al giorno)",
+  "rg_avant": "Prima delle",
+  "rg_mode": "Modalità",
+  "rg_mode_surplus": "Solo sole",
+  "rg_mode_surplus_puis_creuses": "Sole poi fascia economica",
+  "rg_mode_creuses": "Fascia economica",
+  "rg_mode_programme": "Fascia programmata",
+  "rg_part": "Quota solare per partire (%)",
+  "rg_jours": "Giorni riprodotti",
+  "rg_n_jours": "{n} giorni",
+  "rg_modulable": "Segue il surplus (regolabile)",
+  "rg_simuler": "Simula",
+  "rg_calcul": "Calcolo in corso…",
+  "rg_tenu": "Obiettivo raggiunto {a} giorni su {n}",
+  "rg_soleil": "{p} % dal sole",
+  "rg_energie": "Sole {s} kWh · rete {g} kWh",
+  "rg_cout": "Costo {c}",
+  "rg_gain": "risparmio stimato {g}",
+  "rg_gain_an": "circa {g} € all'anno",
+  "rg_legende": "Energia al giorno, sole e rete",
+  "rg_legende_solaire": "Sole",
+  "rg_legende_reseau": "Rete",
+  "rg_manque": "Obiettivo mancato",
+  "rg_details": "Ipotesi e limiti",
+  "rg_hypotheses": "Ipotesi",
+  "rg_limites": "Limiti",
+  "rg_erreur": "Simulazione impossibile: {message}",
+  "carte_regle_nom": "UCANESS obiettivo d'uso",
+  "carte_regle_desc": "Obiettivo d'uso di un apparecchio e simulatore della regola sui giorni passati (solo calcolo).",
   "veh_pilotage": "Gestione della ricarica",
   "veh_niv_non": "Non attivato",
   "veh_niv_non_txt": "Ucan non gestisce ancora la ricarica. Attivala perché Ucan proponga una strategia e la simuli.",
@@ -2711,6 +2914,13 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_b_section_titre": "**{titre}**:",
   "t_prov_detail_grid_power": "Calcolato: casa + batteria − solare. L'impianto non ha una misura al punto di connessione.",
   "t_prov_detail_portail": "Stima del portale UCanPower, aggiornata ogni 5 minuti: nessuna misura recente al punto di connessione.",
+  "t_rg_hyp_prix": "Prezzi usati: fascia di punta {hp} €/kWh, integrazione {hc} €/kWh, vendita del surplus {injection} €/kWh",
+  "t_rg_hyp_reference": "Risparmio: la stessa energia presa dalla rete al prezzo dell'integrazione, meno il surplus non più venduto",
+  "t_rg_lim_horaire": "Passo orario: all'interno di un'ora, il surplus è considerato costante.",
+  "t_rg_lim_apres_batterie": "Surplus effettivamente immesso, dopo la batteria di casa: la regola non prende nulla dalla batteria.",
+  "t_rg_lim_passe": "Riproduzione dei giorni passati: meteo e abitudini future possono essere diverse.",
+  "t_rg_lim_tout_ou_rien": "Acceso/spento: l'apparecchio parte solo se il surplus copre il {part} % della sua potenza.",
+  "t_rg_lim_peu_de_jours": "Solo {n} giorni completi (minimo consigliato: {mini}): risultato poco rappresentativo.",
   "carte_bilan_periode_nom": "UCANESS bilancio per periodo",
   "carte_bilan_periode_desc": "Bilancio energetico del giorno, della settimana, del mese o di un periodo scelto: autosufficienza, autoconsumo, solare, acquisto, cessione, batteria.",
   "bp_titre": "Periodo del bilancio",
@@ -2888,6 +3098,41 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico del día hora a hora, con un selector arriba.",
   "veh_titre": "Vehículo",
+  "rg_titre": "Objetivo de uso · simulador",
+  "rg_note": "Elija un aparato y su objetivo diario: Ucan repite la regla hora por hora sobre el excedente de los días pasados. Solo cálculo, no se envía ninguna orden.",
+  "rg_appareil": "Aparato",
+  "rg_autre": "Otro aparato",
+  "rg_vehicule": "Recarga del vehículo",
+  "rg_puissance": "Potencia (kW)",
+  "rg_besoin": "Objetivo (kWh al día)",
+  "rg_avant": "Antes de",
+  "rg_mode": "Modo",
+  "rg_mode_surplus": "Solo sol",
+  "rg_mode_surplus_puis_creuses": "Sol y luego valle",
+  "rg_mode_creuses": "Valle",
+  "rg_mode_programme": "Franja programada",
+  "rg_part": "Parte solar para arrancar (%)",
+  "rg_jours": "Días repetidos",
+  "rg_n_jours": "{n} días",
+  "rg_modulable": "Sigue el excedente (regulable)",
+  "rg_simuler": "Simular",
+  "rg_calcul": "Calculando…",
+  "rg_tenu": "Objetivo cumplido {a} días de {n}",
+  "rg_soleil": "{p} % del sol",
+  "rg_energie": "Sol {s} kWh · red {g} kWh",
+  "rg_cout": "Coste {c}",
+  "rg_gain": "ahorro estimado {g}",
+  "rg_gain_an": "unos {g} € al año",
+  "rg_legende": "Energía por día, sol y red",
+  "rg_legende_solaire": "Sol",
+  "rg_legende_reseau": "Red",
+  "rg_manque": "Objetivo no cumplido",
+  "rg_details": "Hipótesis y límites",
+  "rg_hypotheses": "Hipótesis",
+  "rg_limites": "Límites",
+  "rg_erreur": "Simulación imposible: {message}",
+  "carte_regle_nom": "UCANESS objetivo de uso",
+  "carte_regle_desc": "Objetivo de uso de un aparato y simulador de la regla sobre los días pasados (solo cálculo).",
   "veh_pilotage": "Gestión de la recarga",
   "veh_niv_non": "No activado",
   "veh_niv_non_txt": "Ucan aún no gestiona la recarga. Actívela para que Ucan proponga una estrategia y la simule.",
@@ -3244,6 +3489,13 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_b_section_titre": "**{titre}**:",
   "t_prov_detail_grid_power": "Calculado: casa + batería − solar. La instalación no tiene medición en el punto de conexión.",
   "t_prov_detail_portail": "Estimación del portal UCanPower, actualizada cada 5 minutos: sin medición reciente en el punto de conexión.",
+  "t_rg_hyp_prix": "Precios usados: punta {hp} €/kWh, complemento {hc} €/kWh, venta del excedente {injection} €/kWh",
+  "t_rg_hyp_reference": "Ahorro: la misma energía tomada de la red al precio del complemento, menos el excedente que ya no se vende",
+  "t_rg_lim_horaire": "Paso horario: dentro de una hora, el excedente se supone constante.",
+  "t_rg_lim_apres_batterie": "Excedente realmente inyectado, después de la batería de la casa: la regla no toma nada de la batería.",
+  "t_rg_lim_passe": "Repetición de días pasados: el tiempo y los hábitos futuros pueden variar.",
+  "t_rg_lim_tout_ou_rien": "Todo o nada: el aparato solo arranca si el excedente cubre el {part} % de su potencia.",
+  "t_rg_lim_peu_de_jours": "Solo {n} días completos (mínimo aconsejado: {mini}): resultado poco representativo.",
   "carte_bilan_periode_nom": "UCANESS balance por periodo",
   "carte_bilan_periode_desc": "Balance de energía del día, la semana, el mes o un periodo elegido: autosuficiencia, autoconsumo, solar, compra, venta, batería.",
   "bp_titre": "Periodo del balance",
@@ -3421,6 +3673,41 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico do dia hora a hora, com uma escolha no topo.",
   "veh_titre": "Veículo",
+  "rg_titre": "Objetivo de uso · simulador",
+  "rg_note": "Escolha um aparelho e o seu objetivo diário: o Ucan repete a regra hora a hora sobre o excedente dos dias passados. Apenas cálculo, nada é comandado.",
+  "rg_appareil": "Aparelho",
+  "rg_autre": "Outro aparelho",
+  "rg_vehicule": "Carregamento do veículo",
+  "rg_puissance": "Potência (kW)",
+  "rg_besoin": "Objetivo (kWh por dia)",
+  "rg_avant": "Antes das",
+  "rg_mode": "Modo",
+  "rg_mode_surplus": "Só sol",
+  "rg_mode_surplus_puis_creuses": "Sol e depois vazio",
+  "rg_mode_creuses": "Vazio",
+  "rg_mode_programme": "Período programado",
+  "rg_part": "Parte solar para arrancar (%)",
+  "rg_jours": "Dias repetidos",
+  "rg_n_jours": "{n} dias",
+  "rg_modulable": "Segue o excedente (regulável)",
+  "rg_simuler": "Simular",
+  "rg_calcul": "A calcular…",
+  "rg_tenu": "Objetivo cumprido {a} dias em {n}",
+  "rg_soleil": "{p} % do sol",
+  "rg_energie": "Sol {s} kWh · rede {g} kWh",
+  "rg_cout": "Custo {c}",
+  "rg_gain": "poupança estimada {g}",
+  "rg_gain_an": "cerca de {g} € por ano",
+  "rg_legende": "Energia por dia, sol e rede",
+  "rg_legende_solaire": "Sol",
+  "rg_legende_reseau": "Rede",
+  "rg_manque": "Objetivo falhado",
+  "rg_details": "Hipóteses e limites",
+  "rg_hypotheses": "Hipóteses",
+  "rg_limites": "Limites",
+  "rg_erreur": "Simulação impossível: {message}",
+  "carte_regle_nom": "UCANESS objetivo de uso",
+  "carte_regle_desc": "Objetivo de uso de um aparelho e simulador da regra nos dias passados (apenas cálculo).",
   "veh_pilotage": "Gestão do carregamento",
   "veh_niv_non": "Não ativado",
   "veh_niv_non_txt": "O Ucan ainda não gere o carregamento. Ative-o para que o Ucan proponha uma estratégia e a simule.",
@@ -3777,6 +4064,13 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_b_section_titre": "**{titre}**:",
   "t_prov_detail_grid_power": "Calculado: casa + bateria − solar. A instalação não tem medição no ponto de ligação.",
   "t_prov_detail_portail": "Estimativa do portal UCanPower, atualizada a cada 5 minutos: sem medição recente no ponto de ligação.",
+  "t_rg_hyp_prix": "Preços usados: ponta {hp} €/kWh, complemento {hc} €/kWh, venda do excedente {injection} €/kWh",
+  "t_rg_hyp_reference": "Poupança: a mesma energia tirada da rede ao preço do complemento, menos o excedente que deixa de ser vendido",
+  "t_rg_lim_horaire": "Passo horário: dentro de uma hora, o excedente é considerado constante.",
+  "t_rg_lim_apres_batterie": "Excedente realmente injetado, depois da bateria da casa: a regra não tira nada à bateria.",
+  "t_rg_lim_passe": "Repetição de dias passados: o tempo e os hábitos futuros podem ser diferentes.",
+  "t_rg_lim_tout_ou_rien": "Liga/desliga: o aparelho só arranca se o excedente cobrir {part} % da sua potência.",
+  "t_rg_lim_peu_de_jours": "Apenas {n} dias completos (mínimo aconselhado: {mini}): resultado pouco representativo.",
   "carte_bilan_periode_nom": "UCANESS balanço por período",
   "carte_bilan_periode_desc": "Balanço de energia do dia, da semana, do mês ou de um período escolhido: autossuficiência, autoconsumo, solar, compra, venda, bateria.",
   "bp_titre": "Período do balanço",
@@ -8975,6 +9269,169 @@ class UcanessBilanPeriodeCard extends HTMLElement {
 
 /* ------------------------------------------------------------------ enregistrement */
 
+/* custom:ucaness-regle-card (lot 4) : objectif d'usage et simulateur d'une règle sur l'historique.
+ *   Choisir un appareil (charges déclarées dans le routage, véhicule, ou autre), sa puissance, l'objectif du jour
+ *   (« 3 kWh avant 18 h ») et le mode ; « Simuler » rejoue la règle heure par heure sur le surplus réellement injecté
+ *   les jours passés (service ucaness.simuler_regle) : objectif tenu jour par jour, part de soleil, coût et gain.
+ *   Calcul seul : rien n'est commandé. Options : title, show_title: false, routage (sensor.ucaness_routage),
+ *   recommandation (sensor.ucan_recharge_recommandee). */
+const UC_RG_MODES = { surplus: 'rg_mode_surplus', surplus_puis_creuses: 'rg_mode_surplus_puis_creuses', creuses: 'rg_mode_creuses', programme: 'rg_mode_programme' };
+const UC_RG_DEFAUTS = {           // objectif proposé par usage (modifiable)
+  chauffe_eau: { besoin: 3, avant: '18:00', part: 1 },
+  piscine: { besoin: 6, avant: '20:00', part: 0.8 },
+  pac: { besoin: 4, avant: '20:00', part: 0.8 },
+  recharge_ve: { besoin: 8, avant: '07:30', part: 1, modulable: true, mode: 'surplus_puis_creuses' },
+  autre: { besoin: 2, avant: '', part: 1 },
+};
+
+function ucRegleAppareils(hass, c) {
+  const out = [];
+  const rt = hass && hass.states[c.routage || 'sensor.ucaness_routage'];
+  for (const ch of (rt && rt.state !== 'unavailable' && rt.attributes.charges) || [])
+    out.push({ id: ch.id, nom: ch.nom || ch.id, puissance: Number(ch.puissance_w) || 1000, usage: ch.usage || 'autre' });
+  const rc = hass && hass.states[c.recommandation || 'sensor.ucan_recharge_recommandee'];
+  if (rc && rc.state !== 'unavailable' && rc.attributes.puissance_max_w)
+    out.push({ id: 'recharge_vehicule', nom: ucT(hass, 'rg_vehicule'), puissance: Number(rc.attributes.puissance_max_w),
+      usage: 'recharge_ve', besoin: Number(rc.attributes.besoin_kwh_j) || null, avant: rc.attributes.depart || null });
+  out.push({ id: 'autre', nom: ucT(hass, 'rg_autre'), puissance: 2000, usage: 'autre' });
+  return out;
+}
+
+class UcanessRegleCard extends HTMLElement {
+  setConfig(config) {
+    this._config = Object.assign({}, config || {});
+    this._f = null;
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    this._render();
+  }
+
+  set hass(hass) {
+    const premier = !this._hass;
+    this._hass = hass;
+    if (premier) { this._f = null; this._render(); }    // appareils connus seulement avec hass
+  }
+
+  getCardSize() { return 6; }
+
+  getGridOptions() { return { columns: 12, rows: 'auto' }; }
+
+  _choisir(app) {
+    const d = Object.assign({}, UC_RG_DEFAUTS[app.usage] || UC_RG_DEFAUTS.autre);
+    this._f = { app: app.id, puissance: app.puissance / 1000, besoin: app.besoin || d.besoin, avant: app.avant || d.avant,
+      mode: d.mode || 'surplus_puis_creuses', part: d.part, modulable: !!d.modulable, jours: (this._f && this._f.jours) || 30 };
+    this._res = null;
+  }
+
+  _lire() {
+    const r = this.shadowRoot;
+    const v = (id) => r.querySelector('#' + id);
+    Object.assign(this._f, { puissance: Number(v('pu').value), besoin: Number(v('be').value), avant: v('av').value,
+      mode: v('mo').value, part: Number(v('pa').value) / 100, modulable: v('md').checked, jours: Number(v('jo').value) });
+  }
+
+  async _simuler() {
+    this._lire();
+    const f = this._f;
+    const data = { puissance_w: Math.round(f.puissance * 1000), besoin_kwh: f.besoin, mode: f.mode, part_solaire: f.part,
+      modulable: f.modulable, jours: f.jours };
+    if (f.avant) data.heure_limite = f.avant.length === 5 ? `${f.avant}:00` : f.avant;
+    this._res = { attente: true };
+    this._render();
+    try {
+      const r = await this._hass.callWS({ type: 'call_service', domain: 'ucaness', service: 'simuler_regle', service_data: data, return_response: true });
+      this._res = r.response || {};
+    } catch (err) {
+      this._res = { erreur: ucT(this._hass, 'rg_erreur', { message: (err && err.message) || String(err) }) };
+    }
+    this._render();
+  }
+
+  _resultat() {
+    const h = this._hass;
+    const r = this._res;
+    if (!r) return '';
+    if (r.attente) return `<p class="mu">${esc(ucT(h, 'rg_calcul'))}</p>`;
+    if (r.erreur) return `<p class="er">${esc(r.erreur)}</p>`;
+    const co = r.codes || {};
+    const liste = (brut, codes) => (brut || []).map((x, i) => ucTexte(h, (codes || [])[i], x));
+    const eur = (x) => `${ucNumber(h, x || 0, 2)} €`;
+    const det = r.detail || [];
+    const maxi = Math.max(0.1, ...det.map((j) => j.solaire_kwh + j.reseau_kwh));
+    const barres = det.map((j) => {
+      const s = (j.solaire_kwh / maxi) * 100, g = (j.reseau_kwh / maxi) * 100;
+      return `<span class="b${j.atteint ? '' : ' ko'}" title="${esc(j.jour)} · ${esc(ucNumber(h, j.solaire_kwh, 1))} + ${esc(ucNumber(h, j.reseau_kwh, 1))} kWh"><i class="g" style="height:${g}%"></i><i class="s" style="height:${s}%"></i></span>`;
+    }).join('');
+    return `<div class="rs">
+        <div class="kp"><b>${esc(ucT(h, 'rg_tenu', { a: r.jours_atteints, n: r.jours }))}</b>
+          ${r.part_solaire !== null && r.part_solaire !== undefined ? `<span>${esc(ucT(h, 'rg_soleil', { p: ucNumber(h, Math.round(r.part_solaire * 100), 0) }))}</span>` : ''}</div>
+        <div class="li">${esc(ucT(h, 'rg_energie', { s: ucNumber(h, r.solaire_kwh, 1), g: ucNumber(h, r.reseau_kwh, 1) }))}</div>
+        <div class="li">${esc(ucT(h, 'rg_cout', { c: eur(r.cout_eur) }))} · ${esc(ucT(h, 'rg_gain', { g: eur(r.gain_eur) }))}${r.gain_eur_an !== null && r.gain_eur_an !== undefined ? ` · ${esc(ucT(h, 'rg_gain_an', { g: ucNumber(h, r.gain_eur_an, 0) }))}` : ''}</div>
+        <div class="ba" role="img" aria-label="${esc(ucT(h, 'rg_legende'))}">${barres}</div>
+        <div class="lg"><span class="ls">${esc(ucT(h, 'rg_legende_solaire'))}</span><span class="lr">${esc(ucT(h, 'rg_legende_reseau'))}</span><span class="lk">${esc(ucT(h, 'rg_manque'))}</span></div>
+        <details><summary>${esc(ucT(h, 'rg_details'))}</summary>
+          <div class="t3">${esc(ucT(h, 'rg_hypotheses'))}</div><ul>${liste(r.hypotheses, co.hypotheses).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+          <div class="t3">${esc(ucT(h, 'rg_limites'))}</div><ul>${liste(r.limites, co.limites).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        </details></div>`;
+  }
+
+  _render() {
+    if (!this.shadowRoot || !this._config) return;
+    const h = this._hass || { states: {} };
+    const c = this._config;
+    const apps = ucRegleAppareils(h, c);
+    if (!this._f || !apps.some((a) => a.id === this._f.app)) this._choisir(apps[0]);
+    const f = this._f;
+    const opt = (v, l, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(l)}</option>`;
+    this.shadowRoot.innerHTML = `<style>${UC_BASE_CSS}
+        :host { display: block; }
+        .bx { padding: 12px; border: 1px solid var(--uc-card-border); border-radius: 14px; background: var(--uc-card-bg); display: grid; gap: 10px; }
+        h2 { margin: 0; font: 700 18px var(--uc-font); color: var(--uc-value); }
+        .mu { margin: 0; font-size: 13px; color: var(--uc-muted); }
+        .er { margin: 0; font-size: 13px; color: #F5A3A3; }
+        .fm { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+        label { display: grid; gap: 3px; font-size: 12px; color: var(--uc-label); }
+        input, select { box-sizing: border-box; width: 100%; min-width: 0; font: inherit; font-size: 14px; color: var(--uc-text); background: rgba(6, 27, 61, .7); border: 1px solid var(--uc-tab-border); border-radius: 8px; padding: 5px 7px; }
+        label.ck input { width: auto; }
+        .btn { padding: 8px 14px; border: 1px solid #2AB7E2; border-radius: 10px; background: linear-gradient(180deg, #154B84, #0B2C55); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+        label.ck { grid-auto-flow: column; justify-content: start; align-items: center; gap: 6px; }
+        .go { justify-self: start; }
+        .rs { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--uc-tab-border); border-radius: 10px; background: rgba(6, 27, 61, .55); }
+        .kp { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; color: var(--uc-value); }
+        .kp b { font-size: 16px; } .kp span { font-size: 13px; color: #FFD27A; }
+        .li { font-size: 13px; color: #CFE6FF; }
+        .ba { display: flex; align-items: flex-end; gap: 2px; height: 80px; padding-top: 4px; }
+        .ba .b { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; position: relative; }
+        .ba i { display: block; } .ba .s { background: #F5C542; } .ba .g { background: #4A90D9; }
+        .ba .ko::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #F5A3A3; }
+        .lg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--uc-muted); margin-top: 4px; }
+        .ls::before, .lr::before, .lk::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 2px; }
+        .ls::before { background: #F5C542; } .lr::before { background: #4A90D9; } .lk::before { background: #F5A3A3; border-radius: 50%; }
+        details summary { cursor: pointer; font-size: 13px; color: var(--uc-label); }
+        details ul { margin: 4px 0; padding-left: 18px; font-size: 12px; color: var(--uc-muted); }
+        .t3 { font-size: 12px; color: var(--uc-label); margin-top: 4px; }
+      </style>
+      <div class="bx">
+        ${c.show_title === false ? '' : `<h2>${esc(c.title || ucT(h, 'rg_titre'))}</h2>`}
+        <p class="mu">${esc(ucT(h, 'rg_note'))}</p>
+        <div class="fm">
+          <label>${esc(ucT(h, 'rg_appareil'))}<select id="ap">${apps.map((a) => opt(a.id, a.nom, a.id === f.app)).join('')}</select></label>
+          <label>${esc(ucT(h, 'rg_puissance'))}<input id="pu" type="number" min="0.05" max="50" step="0.05" value="${esc(f.puissance)}"></label>
+          <label>${esc(ucT(h, 'rg_besoin'))}<input id="be" type="number" min="0.1" max="200" step="0.1" value="${esc(f.besoin)}"></label>
+          <label>${esc(ucT(h, 'rg_avant'))}<input id="av" type="time" value="${esc(f.avant || '')}"></label>
+          <label>${esc(ucT(h, 'rg_mode'))}<select id="mo">${Object.keys(UC_RG_MODES).map((m) => opt(m, ucT(h, UC_RG_MODES[m]), m === f.mode)).join('')}</select></label>
+          <label>${esc(ucT(h, 'rg_part'))}<input id="pa" type="number" min="10" max="100" step="5" value="${esc(Math.round(f.part * 100))}"></label>
+          <label>${esc(ucT(h, 'rg_jours'))}<select id="jo">${[7, 14, 30, 60].map((n) => opt(n, ucT(h, 'rg_n_jours', { n }), n === f.jours)).join('')}</select></label>
+          <label class="ck"><input id="md" type="checkbox"${f.modulable ? ' checked' : ''}>${esc(ucT(h, 'rg_modulable'))}</label>
+        </div>
+        <button type="button" class="uc-key btn go" id="go">${esc(ucT(h, 'rg_simuler'))}</button>
+        ${this._resultat()}
+      </div>`;
+    const r = this.shadowRoot;
+    r.querySelector('#ap').addEventListener('change', (ev) => { this._choisir(apps.find((a) => a.id === ev.target.value) || apps[0]); this._render(); });
+    r.querySelector('#go').addEventListener('click', () => this._simuler());
+  }
+}
+
 const UC_CARDS = [
   ['ucaness-layout-card', UcanessLayoutCard, ucT(null, 'carte_layout_nom'), ucT(null, 'carte_layout_desc')],
   ['ucaness-header-card', UcanessHeaderCard, ucT(null, 'carte_header_nom'), ucT(null, 'carte_header_desc')],
@@ -8998,6 +9455,7 @@ const UC_CARDS = [
   ['ucaness-gauge-card', UcanessGaugeCard, ucT(null, 'carte_gauge_nom'), ucT(null, 'carte_gauge_desc')],
   ['ucaness-trophees-card', UcanessTropheesCard, ucT(null, 'carte_trophees_nom'), ucT(null, 'carte_trophees_desc')],
   ['ucaness-bilan-periode-card', UcanessBilanPeriodeCard, ucT(null, 'carte_bilan_periode_nom'), ucT(null, 'carte_bilan_periode_desc')],
+  ['ucaness-regle-card', UcanessRegleCard, ucT(null, 'carte_regle_nom'), ucT(null, 'carte_regle_desc')],
   ['ucaness-commandes-card', UcanessCommandesCard, ucT(null, 'carte_commandes_nom'), ucT(null, 'carte_commandes_desc')],
 ];
 
@@ -9011,4 +9469,4 @@ for (const [tag, cls, name, description] of UC_CARDS) {
 
 console.info(`%c UCANESS HOME ASSISTANT %c ${UC_VERSION} `, 'background:#0B4F8F;color:#fff;font-weight:700', 'background:#00D1D6;color:#06203F');
 
-export { UC_SILHOUETTES_ABSENTES, ucVehiculePilotage, ucBilanParJour, UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };
+export { UcanessRegleCard, ucRegleAppareils, UC_SILHOUETTES_ABSENTES, ucVehiculePilotage, ucBilanParJour, UcanessBilanPeriodeCard, ucBilanCalcul, ucBilanBornes, ucBilanEntites, ucProv, ucApprox, ucProvTitre, ucDisplay, ucTexte, UcanessCommandesCard, UcanessActivation, ucActiver, ucActDefauts, ucCommandes, ucReste, UcanessFlowCard, UcanessNoteCard, UcanessPanelCard, UcanessLayoutCard, UcanessHeaderCard, UcanessSocCard, UcanessAppCard, UcanessStatusCard, UcanessStatsCard, UcanessInfoCard, UcanessShortcutsCard, UcanessDetailCard, UcanessHoursCard, UcanessUcanCard, UcanessVehicleCard, UcanessAppareilCard, UcanessAppareilsCard, UcanessBilanCard, UcanessForecastCard, UcanessGaugeCard, ucBilanJour, ucVoisin, ucPhoto, ucAssist, ucSoleil, ucReplayFrames, ucTrophees, UcanessTropheesCard, UcanessAppareilsStrategy, ucAppareilsCartes, ucCarSvg, ucMasqueFondUni, ucUcanSvg, ucMiniMarkdown, ucWatts, ucNum, ucChanged, ucFormat, UC_LIGHT, UC_VERSION };

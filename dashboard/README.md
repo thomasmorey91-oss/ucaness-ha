@@ -39,7 +39,7 @@ Depuis la version 0.5.0 des cartes : panneaux arrondis et boutons en relief, ani
 
 1. **Fichiers.** Copier `www/ucaness/` dans `config/www/ucaness/` (application « Samba share » ou « File editor »). Le dossier `www` est servi à l'adresse `/local/`.
 2. **Ressource.** Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource :
-   - URL : `/local/ucaness/ucaness-cards.js?v=0.21.0`
+   - URL : `/local/ucaness/ucaness-cards.js?v=0.22.0`
    - Type : module JavaScript
 
    Changer le numéro après `?v=` à chaque mise à jour du fichier, pour forcer les navigateurs à le recharger.
@@ -234,6 +234,12 @@ type: custom:ucaness-commandes-card
 ```
 
 Sous les appareils pilotés, « Ce qu'Ucan peut piloter » (0.16.0) liste toutes les fonctions de commande avec leur statut. Le bouton « Activer » (0.17.0) ouvre une fenêtre qui explique la fonction et déroule le questionnaire des options de l'intégration sans quitter le tableau de bord.
+
+### `custom:ucaness-regle-card` (0.22.0)
+
+Objectif d'usage d'un appareil et simulateur de la règle sur les jours passés (lot 4). Choisir un appareil (charges déclarées dans le routage, recharge du véhicule, ou autre), sa puissance, l'objectif du jour (« 3 kWh avant 18 h »), le mode (soleil seul, soleil puis heures creuses, heures creuses, plage programmée), la part solaire pour démarrer et le nombre de jours. « Simuler » appelle `ucaness.simuler_regle` : objectif tenu jour par jour, part de soleil, énergie solaire et réseau, coût, gain estimé (et à l'année), barres par jour, hypothèses et limites. Calcul seul : rien n'est commandé.
+
+Options : `title`, `show_title: false`, `routage` (`sensor.ucaness_routage`), `recommandation` (`sensor.ucan_recharge_recommandee`).
 
 ### `custom:ucaness-bilan-periode-card` (0.20.0)
 
