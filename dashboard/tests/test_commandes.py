@@ -229,3 +229,39 @@ def test_texte_imbrique_et_nombre_fixe(pg):
     }""")
     assert got[0].startswith("Im Niedertarif laden: etwa 7 kWh pro Tag")
     assert got[1] == "Écart de prix 0,1312 €/kWh" and got[2] == "repli"
+
+
+def test_suivi_apres_ajout(pg):
+    """Lot 4.8 : sous l'appareil, l'estimation d'avant l'ajout face au gain mesuré (ou le jour en cours)."""
+    got = pg.evaluate("""async (etats) => {
+        await import('/www/ucaness/ucaness-cards.js');
+        const rendu = async (suivi) => {
+            const e = JSON.parse(JSON.stringify(etats));
+            e['sensor.ucaness_routage'].attributes.charges[0].usage = 'chauffe_eau';
+            e['sensor.ucan_suggestions'] = { state: '0', attributes: { suivis: [suivi] } };
+            const el = document.createElement('ucaness-commandes-card');
+            el.setConfig({});
+            el.hass = { states: e, language: 'fr', locale: { language: 'fr' } };
+            document.body.appendChild(el);
+            const sv = [...el.shadowRoot.querySelectorAll('.sv')].map((x) => [...x.querySelectorAll('span')].map((s) => s.textContent));
+            el.remove();
+            return sv;
+        };
+        const est = { euros_an: { bas: 40, haut: 90 } };
+        return {
+            cours: await rendu({ fonction: 'chauffe_eau', statut: 'en_cours', jours_ecoules: 12, jours_suivi: 30, estimation: est }),
+            fini: await rendu({ fonction: 'chauffe_eau', statut: 'termine', estimation: est, provenance: 'simule',
+                                mesure: { kwh: 30, kwh_an: 365, euros_an: 58 }, position: 'dans', ecart_pct: -10 }),
+            bas: await rendu({ fonction: 'chauffe_eau', statut: 'termine', estimation: est, provenance: 'estime',
+                               mesure: { kwh: 6, kwh_an: 73, euros_an: 12 }, position: 'en_dessous', ecart_pct: -82 }),
+            sans: await rendu({ fonction: 'chauffe_eau', statut: 'en_cours', jours_ecoules: 3, jours_suivi: 30, estimation: null }),
+            autre: await rendu({ fonction: 'piscine', statut: 'en_cours', jours_ecoules: 3, jours_suivi: 30, estimation: est }),
+        };
+    }""", ETATS)
+    assert got["cours"] == [["Estimé avant l'ajout, mesuré après", "Estimé : 40 à 90 € par an",
+                             "Comparaison avec l'estimation : jour 12 sur 30"]]
+    assert got["fini"][0][2] == "Mesuré : 58 € par an (365 kWh par an) · Simulé"
+    assert got["fini"][0][3] == "Dans la fourchette estimée"
+    assert got["bas"][0][3] == "En dessous de l'estimation (−82 %)"
+    assert got["sans"][0][-1] == "Pas d'estimation avant l'ajout (historique trop court)"
+    assert got["autre"] == []                       # pas de ligne piscine : rien n'est affiché

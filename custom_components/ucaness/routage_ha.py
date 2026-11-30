@@ -18,7 +18,7 @@ from typing import Any, Callable
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
-from homeassistant.util import dt as dt_util
+from homeassistant.util import dt as dt_util, slugify
 
 from . import criteres, eau_chaude, journal, routage
 from .textes import code as code_texte, simple
@@ -48,6 +48,11 @@ def _derogation(valeur: bool | None) -> str | None:
 
 def _iso(horodatage: float | None) -> str | None:
     return None if horodatage is None else dt_util.utc_from_timestamp(horodatage).isoformat(timespec="seconds")
+
+
+def entite_solaire_absorbe(charge_id: str) -> str:
+    """Entité du cumul solaire d'une charge routée (switch.relais_ballon → sensor.ucan_solaire_absorbe_relais_ballon)."""
+    return f"sensor.ucan_solaire_absorbe_{slugify(charge_id.split('.', 1)[-1])}"
 
 
 def charges(entry: UcanessConfigEntry) -> list[routage.Charge]:
@@ -101,6 +106,10 @@ class RoutageSimule:
         donnees = await self._store.async_load() or {}
         self.journal = journal.Journal.depuis_dict(donnees.get("journal"), taille_max=2000)
         self.simulation_depuis = {k: float(v) for k, v in (donnees.get("simulation_depuis") or {}).items()}
+        for cid, cumul in (donnees.get("cumuls") or {}).items():
+            etat = self.etats.setdefault(cid, routage.EtatCharge())
+            etat.solaire_kwh = float(cumul.get("solaire_kwh") or 0)
+            etat.energie_kwh = float(cumul.get("energie_kwh") or 0)
 
     @callback
     def demarrer(self) -> Callable[[], None]:
@@ -171,8 +180,8 @@ class RoutageSimule:
                              "reseau_w": None if m.reseau_w is None else round(m.reseau_w),
                              "reseau_simule_w": None if reseau_w is None else round(reseau_w)},
                 ))
-        if any(d.changement for d in self.decisions):
-            self._store.async_delay_save(self._donnees, 60)
+        # Sauvegarde différée : changements d'état et cumuls d'énergie (regroupés sur 5 min au plus).
+        self._store.async_delay_save(self._donnees, 60 if any(d.changement for d in self.decisions) else 300)
         for rappel in list(self._ecouteurs):
             rappel()
 
@@ -294,7 +303,13 @@ class RoutageSimule:
         return {}
 
     def _donnees(self) -> dict[str, Any]:
-        return {"journal": self.journal.vers_dict(), "simulation_depuis": self.simulation_depuis}
+        return {"journal": self.journal.vers_dict(), "simulation_depuis": self.simulation_depuis,
+                "cumuls": {cid: {"solaire_kwh": round(e.solaire_kwh, 4), "energie_kwh": round(e.energie_kwh, 4)}
+                           for cid, e in self.etats.items()}}
+
+    def solaire_kwh(self, charge_id: str) -> float:
+        """Cumul de l'énergie prise au surplus par une charge (kWh, ne fait que croître)."""
+        return self.etats.get(charge_id, routage.EtatCharge()).solaire_kwh
 
     # ------------------------------------------------------------------ publication
     def attributs(self) -> dict[str, Any]:
@@ -318,6 +333,7 @@ class RoutageSimule:
                     "derogation_fin": _iso(self.etats.get(c.id, routage.EtatCharge()).derogation_jusqu_a),
                     "prochaine_action": simple(pa := routage.prochaine_action(c, self.etats.get(c.id, routage.EtatCharge()), dt_util.now())),
                     "prochaine_action_code": code_texte(pa),
+                    "solaire_absorbe_kwh": round(self.etats.get(c.id, routage.EtatCharge()).solaire_kwh, 3),
                     "chauffe_cumulee_h": round(self.etats.get(c.id, routage.EtatCharge()).marche_cumul_s / 3600, 2),
                     "complement": list(c.complement) if c.complement else None,
                     "eau_chaude": self.profils_eau[c.id].vers_dict() if c.id in self.profils_eau else None,

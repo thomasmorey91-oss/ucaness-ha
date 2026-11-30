@@ -24,7 +24,7 @@ from homeassistant.util import dt as dt_util
 from . import capacites as cap, recommandation as reco, reglages, suggestions as sug, vehicule_ha
 from .const import CONF_DEVICE_CODE, DOMAIN
 from .coordinator import UcanessConfigEntry
-from .routage_ha import CONF_ROUTAGE, JOURS_SIMULATION
+from .routage_ha import CONF_ROUTAGE, JOURS_SIMULATION, entite_solaire_absorbe
 from .recharge_ha import profil as recharge_profil
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,6 +33,7 @@ E_INJECTION = "sensor.uhome_injection_reseau_totale"
 E_MAISON = "sensor.uhome_puissance_maison"
 E_PREVISION = "sensor.solcast_pv_forecast_prevision_demain"
 USAGES = {"chauffe_eau": cap.RELAIS_CHAUFFE_EAU, "piscine": cap.RELAIS_PISCINE, "pac": cap.COMMANDE_PAC}
+SUIVABLES = ("chauffe_eau", "piscine", "pac")   # modules du routage : cumul solaire par charge
 HEURE_ANALYSE = (21, 0)            # avant le résumé du soir
 VERSION_STOCKAGE = 1
 
@@ -50,6 +51,12 @@ class Fonctions:
         self.jours_historique = 0
         self.manques: list[str] = []
         self.recommandation: reco.Recommandation | None = None
+        # Suivi après l'ajout (lot 4.8) : dernière estimation par fonction, fonctions en attente lors de
+        # la dernière analyse, et suivis ouverts {fonction: {ajout, estimation, resultat}}.
+        self.estimees: dict[str, dict[str, Any]] = {}
+        self.attente_precedente: set[str] | None = None
+        self.suivis: dict[str, dict[str, Any]] = {}
+        self.comparaisons: list[dict[str, Any]] = []
         self._ecouteurs: list[Callable[[], None]] = []
 
     # ------------------------------------------------------------------ cycle de vie
@@ -57,6 +64,9 @@ class Fonctions:
         donnees = await self._store.async_load() or {}
         self.refusees = list(donnees.get("refusees") or [])
         self.annoncees = {k: float(v) for k, v in (donnees.get("annoncees") or {}).items()}
+        self.estimees = dict(donnees.get("estimees") or {})
+        self.attente_precedente = set(donnees["attente"]) if "attente" in donnees else None
+        self.suivis = dict(donnees.get("suivis") or {})
 
     @callback
     def demarrer(self) -> Callable[[], None]:
@@ -189,6 +199,10 @@ class Fonctions:
                 calculees.append(sug.sortie_secours(capacite * (1 - plancher / 100), maison))
             else:
                 self.manques.append("capacité et plancher de la batterie")
+        for s in calculees:
+            if s is not None and s.euros_an is not None:
+                self.estimees[s.fonction] = s.vers_dict()
+        await self.suivre(attente, prix_evite, prix_inj)
         self.en_vigueur = sug.valides(calculees, self.refusees)
         annonces = sug.a_annoncer(self.en_vigueur, self.annoncees)
         self.a_annoncer = [s.fonction for s in annonces]
@@ -196,8 +210,46 @@ class Fonctions:
             self.annoncees[s.fonction] = s.valeur_reference
         self.recommandation = self.recommander(injection)
         self.derniere_analyse = dt_util.now().isoformat(timespec="minutes")
-        await self._store.async_save({"refusees": self.refusees, "annoncees": self.annoncees})
+        await self._store.async_save(self._donnees())
         self._notifier()
+
+    def _donnees(self) -> dict[str, Any]:
+        donnees: dict[str, Any] = {"refusees": self.refusees, "annoncees": self.annoncees, "estimees": self.estimees,
+                                   "suivis": self.suivis}
+        if self.attente_precedente is not None:
+            donnees["attente"] = sorted(self.attente_precedente)
+        return donnees
+
+    def _charge_de(self, fonction: str) -> dict[str, Any] | None:
+        return next((c for c in (self.entry.options.get(CONF_ROUTAGE) or {}).get("charges") or []
+                     if c.get("usage") == fonction), None)
+
+    async def suivre(self, attente: set[str], prix_evite: Any, prix_inj: Any) -> None:
+        """Ouvre un suivi quand une fonction suivable quitte « En attente », puis compare l'estimation
+        au solaire réellement pris par le module sur les 30 jours suivants (suggestions.comparer)."""
+        aujourd_hui = dt_util.now().date()
+        if self.attente_precedente is not None:
+            for fonction in sorted(self.attente_precedente - attente):
+                if fonction in SUIVABLES and fonction not in self.suivis and self._charge_de(fonction):
+                    self.suivis[fonction] = {"ajout": aujourd_hui.isoformat(), "estimation": self.estimees.get(fonction),
+                                             "charge": self._charge_de(fonction).get("id")}
+        self.attente_precedente = set(attente)
+        routage = getattr(self.entry.runtime_data, "routage", None)
+        comparaisons = []
+        for fonction, suivi in sorted(self.suivis.items()):
+            if suivi.get("resultat"):
+                comparaisons.append(suivi["resultat"])
+                continue
+            ajout = date.fromisoformat(suivi["ajout"])
+            jours = min(sug.JOURS_SUIVI + 15, (aujourd_hui - ajout).days + 1)
+            solaire = await self._par_jour(entite_solaire_absorbe(str(suivi.get("charge"))), "change", jours) if jours > 1 else {}
+            simule = routage is None or (routage.attributs().get("mode") == "simulation")
+            resultat = sug.comparer(fonction, ajout, suivi.get("estimation"), solaire, prix_evite, prix_inj,
+                                    aujourd_hui, provenance="simule" if simule else "estime")
+            if resultat["statut"] == sug.SUIVI_TERMINE:
+                suivi["resultat"] = resultat           # figé : la comparaison ne bouge plus
+            comparaisons.append(resultat)
+        self.comparaisons = comparaisons
 
     def recommander(self, injection: dict[date, float] | None = None) -> reco.Recommandation:
         """Stratégie de recharge recommandée pour ce foyer (recommandation.py). Calcul seul."""
@@ -235,7 +287,7 @@ class Fonctions:
             self.annoncees.pop(fonction, None)
         elif fonction not in self.refusees:
             self.refusees.append(fonction)
-        await self._store.async_save({"refusees": self.refusees, "annoncees": self.annoncees})
+        await self._store.async_save(self._donnees())
         await self.analyser()
 
     # ------------------------------------------------------------------ publication
@@ -253,5 +305,6 @@ class Fonctions:
             "jours_minimum": sug.JOURS_MINIMUM,
             "ne_plus_proposer": list(self.refusees),
             "donnees_manquantes": list(self.manques),
+            "suivis": self.comparaisons,
             "derniere_analyse": self.derniere_analyse,
         }

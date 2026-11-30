@@ -85,3 +85,52 @@ def test_chauffe_eau_fourchette_si_type_inconnu():
     s = S.chauffe_eau(jours([4] * 20), (2.0, 6.0), 0.17, 0.04, "inconnu")
     assert s.kwh_an == (2.0 * 365, 4.0 * 365)
     assert "2 à 6 kWh" in s.hypotheses[0]
+
+
+# ---------------------------------------------------------------- suivi après l'ajout
+AJOUT = date(2026, 12, 1)
+EST = {"euros_an": {"bas": 40, "haut": 90}, "kwh_an": {"bas": 400, "haut": 900}, "periode": {"jours": 30}}
+
+
+def _solaire(kwh_j, n=30):
+    return {AJOUT + timedelta(days=i + 1): kwh_j for i in range(n)}
+
+
+def test_solaire_absorbe_heure():
+    assert S.solaire_absorbe_heure(2.0, 1.0, 0.0) == 2.0        # tout venait du surplus
+    assert S.solaire_absorbe_heure(2.0, 0.0, 1.5) == 0.5        # 1,5 kWh acheté pendant l'heure
+    assert S.solaire_absorbe_heure(2.0, 0.0, 3.0) == 0.0
+    assert S.solaire_absorbe_heure(0.0, 1.0, 0.0) == 0.0
+
+
+def test_suivi_en_cours_avant_trente_jours():
+    r = S.comparer("chauffe_eau", AJOUT, EST, _solaire(1.0, 10), 0.2, 0.04, AJOUT + timedelta(days=10))
+    assert r["statut"] == S.SUIVI_EN_COURS and r["jours_ecoules"] == 10 and r["mesure"] is None
+    assert r["estimation"]["euros_an"] == {"bas": 40, "haut": 90}
+
+
+def test_suivi_termine_dans_la_fourchette():
+    # 1 kWh/j × 365 × (0,20 − 0,04) = 58,4 €/an : dans 40–90, écart au milieu (65) ≈ −10 %
+    r = S.comparer("chauffe_eau", AJOUT, EST, _solaire(1.0), 0.2, 0.04, AJOUT + timedelta(days=31))
+    assert r["statut"] == S.SUIVI_TERMINE
+    assert r["mesure"] == {"kwh": 30.0, "kwh_an": 365, "euros_an": 58}
+    assert r["position"] == S.DANS and r["ecart_pct"] == -10
+    assert r["codes"]["hypotheses"][0]["cle"] == "s_hyp_suivi_mesure"
+
+
+def test_suivi_en_dessous_au_dessus_et_sans_estimation():
+    bas = S.comparer("chauffe_eau", AJOUT, EST, _solaire(0.2), 0.2, 0.04, AJOUT + timedelta(days=40))
+    haut = S.comparer("chauffe_eau", AJOUT, EST, _solaire(3.0), 0.2, 0.04, AJOUT + timedelta(days=40))
+    sans = S.comparer("chauffe_eau", AJOUT, None, _solaire(1.0), 0.2, 0.04, AJOUT + timedelta(days=40), provenance="simule")
+    assert bas["position"] == S.EN_DESSOUS and haut["position"] == S.AU_DESSUS
+    assert sans["position"] == S.SANS_ESTIMATION and sans["ecart_pct"] is None and sans["provenance"] == "simule"
+
+
+def test_suivi_donnees_insuffisantes_ou_hors_fenetre():
+    trous = S.comparer("chauffe_eau", AJOUT, EST, _solaire(1.0, 15), 0.2, 0.04, AJOUT + timedelta(days=31))
+    assert trous["statut"] == S.SUIVI_INSUFFISANT
+    avant = {AJOUT - timedelta(days=i): 5.0 for i in range(30)}     # jours avant l'ajout : ignorés
+    r = S.comparer("chauffe_eau", AJOUT, EST, {**avant, **_solaire(1.0)}, 0.2, 0.04, AJOUT + timedelta(days=31))
+    assert r["mesure"]["kwh"] == 30.0
+    sans_prix = S.comparer("chauffe_eau", AJOUT, EST, _solaire(1.0), None, 0.04, AJOUT + timedelta(days=31))
+    assert sans_prix["statut"] == S.SUIVI_INSUFFISANT

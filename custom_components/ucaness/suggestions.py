@@ -19,7 +19,7 @@ dans les hypothèses.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from typing import Any, Iterable, Mapping
 
 from .textes import Nombre, a_plat, codes, t
@@ -180,4 +180,75 @@ def a_annoncer(en_vigueur: Iterable[Suggestion], deja_annoncees: Mapping[str, fl
         if avant is not None and avant > 0 and abs(s.valeur_reference - avant) / avant <= VARIATION_NETTE:
             continue
         out.append(s)
+    return out
+
+
+# ---------------------------------------------------------------------- suivi après l'ajout (lot 4.8)
+# Après l'ajout réel du module, le gain mesuré sur les 30 jours qui suivent est comparé à
+# l'estimation publiée avant l'ajout. Gain mesuré (choix de Thomas, 30/11/2026) : énergie solaire
+# réellement prise par le module × (prix évité − prix de revente). Il ne dépend pas de la saison.
+JOURS_SUIVI = 30
+JOURS_SUIVI_MINIMUM = 20           # jours mesurés exigés dans la fenêtre pour conclure
+SUIVI_EN_COURS, SUIVI_TERMINE, SUIVI_INSUFFISANT = "en_cours", "termine", "donnees_insuffisantes"
+DANS, EN_DESSOUS, AU_DESSUS, SANS_ESTIMATION = "dans", "en_dessous", "au_dessus", "sans_estimation"
+
+
+def solaire_absorbe_heure(charge_kwh: float, injection_kwh: float, achat_kwh: float) -> float:
+    """Part solaire de l'énergie d'une charge sur une heure (bilan horaire).
+
+    Sans la charge, la maison aurait injecté max(0, charge + injection − achat) ; la charge a pris
+    au plus cette énergie. Approximation horaire : à l'intérieur de l'heure, solaire et achat se
+    compensent (écrit dans les hypothèses)."""
+    charge = max(0.0, charge_kwh)
+    return min(charge, max(0.0, charge + max(0.0, injection_kwh) - max(0.0, achat_kwh)))
+
+
+def fenetre_suivi(ajout: date) -> tuple[date, date]:
+    """Jours mesurés : du lendemain de l'ajout au trentième jour inclus."""
+    return ajout + timedelta(days=1), ajout + timedelta(days=JOURS_SUIVI)
+
+
+def comparer(fonction: str, ajout: date, estimation: Mapping[str, Any] | None,
+             solaire_par_jour: Mapping[date, float], prix_evite: float | None, prix_injection: float | None,
+             aujourd_hui: date, provenance: str = "mesure") -> dict[str, Any]:
+    """Estimation publiée avant l'ajout face au gain mesuré après (statut, chiffres, écart).
+
+    estimation : dictionnaire publié (Suggestion.vers_dict) ou None si aucune n'existait (historique
+    trop court au moment de l'ajout). provenance : « simule » tant que le module n'est pas commandé
+    pour de vrai (routage en simulation)."""
+    debut, fin = fenetre_suivi(ajout)
+    jours = {j: v for j, v in solaire_par_jour.items() if debut <= j <= fin}
+    out: dict[str, Any] = {
+        "fonction": fonction, "ajout": ajout.isoformat(), "fin_mesure": fin.isoformat(),
+        "jours_ecoules": max(0, min(JOURS_SUIVI, (aujourd_hui - ajout).days)), "jours_mesures": len(jours),
+        "jours_suivi": JOURS_SUIVI, "estimation": None, "mesure": None, "position": None, "ecart_pct": None,
+        "provenance": provenance, "hypotheses": [], "codes": {"hypotheses": []},
+    }
+    if estimation and estimation.get("euros_an"):
+        out["estimation"] = {"euros_an": dict(estimation["euros_an"]),
+                             "kwh_an": dict(estimation["kwh_an"]) if estimation.get("kwh_an") else None,
+                             "periode": estimation.get("periode")}
+    if aujourd_hui <= fin:
+        out["statut"] = SUIVI_EN_COURS
+        return out
+    if len(jours) < JOURS_SUIVI_MINIMUM or not isinstance(prix_evite, (int, float)) \
+            or not isinstance(prix_injection, (int, float)):
+        out["statut"] = SUIVI_INSUFFISANT
+        return out
+    ecart_prix = prix_evite - prix_injection
+    kwh = sum(max(0.0, v) for v in jours.values())
+    kwh_an = kwh / len(jours) * 365
+    euros_an = kwh_an * ecart_prix
+    out.update(statut=SUIVI_TERMINE, mesure={"kwh": round(kwh, 1), "kwh_an": round(kwh_an), "euros_an": round(euros_an)})
+    out["hypotheses"] = [t("s_hyp_suivi_mesure"), t("s_hyp_ecart", ecart=Nombre(ecart_prix, 4)), t("s_hyp_extrapolation")]
+    if out["estimation"] is None:
+        out["position"] = SANS_ESTIMATION
+    else:
+        bas, haut = float(out["estimation"]["euros_an"]["bas"]), float(out["estimation"]["euros_an"]["haut"])
+        out["position"] = DANS if bas <= euros_an <= haut else EN_DESSOUS if euros_an < bas else AU_DESSUS
+        milieu = (bas + haut) / 2
+        out["ecart_pct"] = round((euros_an - milieu) / milieu * 100) if milieu > 0 else None
+    brut = out["hypotheses"]
+    out["hypotheses"] = a_plat(brut)
+    out["codes"] = codes({"hypotheses": brut})
     return out
