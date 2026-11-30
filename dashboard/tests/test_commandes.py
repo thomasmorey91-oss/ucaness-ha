@@ -265,3 +265,24 @@ def test_suivi_apres_ajout(pg):
     assert got["bas"][0][3] == "En dessous de l'estimation (−82 %)"
     assert got["sans"][0][-1] == "Pas d'estimation avant l'ajout (historique trop court)"
     assert got["autre"] == []                       # pas de ligne piscine : rien n'est affiché
+
+
+def test_panneau_etat_en_clair_au_titre(pg):
+    """status_template : modèle Jinja rendu par Home Assistant, à droite du titre, même panneau réduit."""
+    got = pg.evaluate("""async () => {
+        await import('/www/ucaness/ucaness-cards.js');
+        localStorage.clear();
+        let msg = null;
+        const el = document.createElement('ucaness-panel-card');
+        el.setConfig({ title: 'Lave-linge', collapsed_default: true, status_template: "{{ 'en attente' }}", cards: [] });
+        el.hass = { states: {}, language: 'fr', locale: { language: 'fr' },
+                    connection: { subscribeMessage: async (cb, m) => { msg = m; setTimeout(() => cb({ result: 'En attente du soleil' }), 5); return () => {}; } } };
+        document.body.appendChild(el);
+        await new Promise((ok) => setTimeout(ok, 60));
+        const r = el.shadowRoot;
+        const out = { msg, status: r.querySelector('.status').textContent, reduit: r.querySelector('section').classList.contains('reduit') };
+        el.remove();
+        return out;
+    }""")
+    assert got["msg"]["type"] == "render_template" and got["msg"]["template"] == "{{ 'en attente' }}"
+    assert got["status"] == "En attente du soleil" and got["reduit"]
