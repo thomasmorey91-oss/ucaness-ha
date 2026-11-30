@@ -2,6 +2,11 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `appareils-replies`)
+
+### Cartes 0.23.1
+- `custom:ucaness-appareils-card` : option `replie: true`, chaque pièce et chaque appareil réduits ; un appui sur un titre les déplie (demande de Thomas, 30/11/2026).
+
 ## 30/11/2026 (branche `lot-4-historique-appareils`)
 
 ### Cartes 0.23.0 : historique superposé par appareil (lot 4)
