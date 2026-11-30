@@ -49,7 +49,7 @@ views:
     - !include 'carte-maison-en.yaml'
     - type: custom:ucaness-info-card
       title: Right now
-      template: '{%- set pv = states(''sensor.uhome_6k_puissance_solaire'') | float(0) -%} {%- set bat = states(''sensor.uhome_puissance_batterie'') | float(0) -%} {%- set res = states(''sensor.uhome_puissance_reseau'')
+      template: '{%- set pv = states(''sensor.uhome_puissance_solaire'') | float(0) -%} {%- set bat = states(''sensor.uhome_puissance_batterie'') | float(0) -%} {%- set res = states(''sensor.uhome_puissance_reseau'')
         | float(0) -%} {%- set soc = states(''sensor.uhome_soc'') | float(-1) -%} {%- set pl = states(''input_number.jarvis_batterie_plancher'') | float(13) -%} {%- set hc = is_state(''binary_sensor.jarvis_heures_creuses'',
         ''on'') -%} {%- macro kw(w) -%}{{ ((w | abs) / 1000) | round(2) }} kW{%- endmacro -%} {%- if soc < 0 -%} measurements unavailable. {%- elif bat > 50 and res > 200 -%} the battery is charging from
         the grid ({{ kw(bat) }}){% if hc %}, at the off-peak rate{% elif soc <= pl + 3 %}: below the minimum, the inverter protects itself{% endif %}. {%- elif bat > 50 -%} the sun covers the house, the
@@ -225,7 +225,7 @@ views:
     - type: custom:ucaness-hours-card
       tabs:
       - name: Solar
-        statistic: sensor.uhome_6k_production_solaire_totale
+        statistic: sensor.uhome_production_solaire_totale
         unit: kWh
         color: '#F5C542'
         hours: auto
@@ -372,6 +372,20 @@ views:
     - type: heading
       heading: Demonstration
       icon: mdi:test-tube
+    - type: custom:ucaness-shortcuts-card
+      items:
+      - name: Français
+        icon: mdi:translate
+        navigation_path: /ucan-demo/accueil
+      - name: English
+        icon: mdi:translate
+        navigation_path: /ucan-demo-en/accueil
+      - name: 中文
+        icon: mdi:translate
+        navigation_path: /ucan-demo-zh/accueil
+      - name: Profile
+        icon: mdi:account-cog
+        navigation_path: /profile/general
     - type: markdown
       content: 'Demonstration home: the battery is **simulated** and replays real measurements. Nothing you do here reaches a real battery.
 

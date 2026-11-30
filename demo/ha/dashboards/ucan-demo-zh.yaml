@@ -48,7 +48,7 @@ views:
     - !include 'carte-maison-zh.yaml'
     - type: custom:ucaness-info-card
       title: 当前
-      template: '{%- set pv = states(''sensor.uhome_6k_puissance_solaire'') | float(0) -%} {%- set bat = states(''sensor.uhome_puissance_batterie'') | float(0) -%} {%- set res = states(''sensor.uhome_puissance_reseau'')
+      template: '{%- set pv = states(''sensor.uhome_puissance_solaire'') | float(0) -%} {%- set bat = states(''sensor.uhome_puissance_batterie'') | float(0) -%} {%- set res = states(''sensor.uhome_puissance_reseau'')
         | float(0) -%} {%- set soc = states(''sensor.uhome_soc'') | float(-1) -%} {%- set pl = states(''input_number.jarvis_batterie_plancher'') | float(13) -%} {%- set hc = is_state(''binary_sensor.jarvis_heures_creuses'',
         ''on'') -%} {%- macro kw(w) -%}{{ ((w | abs) / 1000) | round(2) }} kW{%- endmacro -%} {%- if soc < 0 -%} 测量数据不可用。 {%- elif bat > 50 and res > 200 -%} 电池正在从电网充电（{{ kw(bat) }}）{% if hc %}，按低谷电价{%
         elif soc <= pl + 3 %}：低于最低电量，逆变器自我保护{% endif %}。 {%- elif bat > 50 -%} 光伏满足家庭用电，余电（{{ kw(bat) }}）为电池充电。 {%- elif bat < -50 and res > 50 -%} 电池（{{ kw(bat) }}）和电网（{{ kw(res) }}）共同为家庭供电。 {%- elif bat
@@ -219,7 +219,7 @@ views:
     - type: custom:ucaness-hours-card
       tabs:
       - name: 光伏
-        statistic: sensor.uhome_6k_production_solaire_totale
+        statistic: sensor.uhome_production_solaire_totale
         unit: kWh
         color: '#F5C542'
         hours: auto
@@ -366,6 +366,20 @@ views:
     - type: heading
       heading: 演示
       icon: mdi:test-tube
+    - type: custom:ucaness-shortcuts-card
+      items:
+      - name: Français
+        icon: mdi:translate
+        navigation_path: /ucan-demo/accueil
+      - name: English
+        icon: mdi:translate
+        navigation_path: /ucan-demo-en/accueil
+      - name: 中文
+        icon: mdi:translate
+        navigation_path: /ucan-demo-zh/accueil
+      - name: 个人资料
+        icon: mdi:account-cog
+        navigation_path: /profile/general
     - type: markdown
       content: '演示住宅：电池为**模拟**设备，回放真实测量数据。您在此处的任何操作都不会影响真实电池。
 

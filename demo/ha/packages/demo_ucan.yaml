@@ -171,8 +171,25 @@ script:
       - action: input_boolean.turn_off
         target: { entity_id: input_boolean.jarvis_mode_simulation }
 
-# Journal du pilotage en anglais et en chinois (le pilotage écrit le sien en français).
 automation:
+  # Démarrage : si les réglages ont été perdus (premier démarrage, arrêt brutal), valeurs de départ
+  # de la démonstration ; le pilotage reste en mode réel sur la batterie SIMULÉE.
+  - id: demo_valeurs_au_demarrage
+    alias: "Demo valeurs au demarrage"
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - delay: "00:00:30"
+      - if:
+          - condition: template
+            value_template: >
+              {{ states('input_number.jarvis_batterie_capacite') | float(0) == 0
+                 or is_state('input_boolean.jarvis_simulation_conserver', 'off') }}
+        then:
+          - action: script.demo_valeurs_de_depart
+
+  # Journal du pilotage en anglais et en chinois (le pilotage écrit le sien en français).
   - id: demo_journal_traduit
     alias: "Demo journal traduit"
     mode: queued

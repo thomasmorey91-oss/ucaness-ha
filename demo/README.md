@@ -17,6 +17,19 @@ sans donner accès à une vraie installation.
 - **Exposition.** Seul Caddy (HTTPS automatique) est ouvert sur internet. Le simulateur n'est
   joignable que sur le réseau interne. Bannissement d'adresse après 5 connexions refusées.
 
+## Maison réelle (facultatif, privé)
+
+Par défaut, la scène de l'accueil montre une maison générique. Pour montrer une vraie maison
+(photos, image de l'UHome, thème, « parler à Ucan », barre masquée par Kiosk Mode) :
+1. copier, depuis la configuration Home Assistant source, `dashboards/ucaness-mobile.yaml`,
+   `www/ucaness/maison/`, `themes/ucaness.yaml`, `www/community/kiosk-mode/`,
+   `packages/ucan_assist.yaml` et `custom_sentences/fr/ucan.yaml` dans un dossier ;
+2. `python demo/importer_maison.py <ce dossier>` : écrit `demo/prive/` (vues Accueil et Énergie
+   réelles, sans sécurité, caméras, volets, confort, borne ni appareils) ;
+3. copier `demo/prive/` sur le serveur, puis `./preparer.sh`.
+
+`demo/prive/` n'est jamais commité.
+
 ## Langues
 
 Trois tableaux de bord : « Ucan » (français), « Ucan (EN) » et « Ucan（中文） ». Les cartes et

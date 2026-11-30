@@ -29,11 +29,13 @@ logger:
   logs:
     custom_components.ucaness: info
 
+frontend:
+  themes: !include_dir_merge_named themes
+
 lovelace:
   resource_mode: yaml
-  resources:
-    - url: /local/ucaness/ucaness-cards.js?v=demo-2
-      type: module
+  # Écrit par preparer.sh (cartes Ucan, et Kiosk Mode s'il est fourni dans demo/prive/).
+  resources: !include ressources.yaml
   dashboards:
     ucan-demo:
       mode: yaml

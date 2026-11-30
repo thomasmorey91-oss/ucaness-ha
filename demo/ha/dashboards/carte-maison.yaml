@@ -17,7 +17,7 @@ mode_entity: sensor.uhome_mode
 battery_path: /ucan-demo/energie
 nodes:
   solar:
-    entity: sensor.uhome_6k_puissance_solaire
+    entity: sensor.uhome_puissance_solaire
     x: 63
     y: 6
     routes:

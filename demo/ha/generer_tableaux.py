@@ -22,7 +22,8 @@ NE_PAS_TRADUIRE = {"type", "path", "entity", "icon", "unit", "kind", "color", "h
                    "forecast_attribute", "forecast_key", "periode", "alert_state", "pipeline",
                    "navigation_path", "mode_entity", "simulation_entity", "battery_path", "scene",
                    "soc_entity", "state_entity", "logbook_entities", "statistic", "production",
-                   "consommation", "achat", "injection", "cout", "economie", "image", "photos", "align"}
+                   "consommation", "achat", "injection", "cout", "economie", "image", "photos", "align",
+                   "theme", "action", "heading_style", "state_content"}
 
 
 class Inclusion(str):
@@ -62,6 +63,10 @@ def traduire(objet, langue: str, table: dict[str, str], entites: dict, journal: 
                 sortie[k] = ["automation.demo_journal_traduit"]
             elif k == "target" and objet.get("type") == "logbook":
                 sortie[k] = {"entity_id": [f"sensor.demo_journal_{langue}"]}
+            elif k == "items" and objet.get("type") == "custom:ucaness-shortcuts-card" and any(
+                    isinstance(i, dict) and i.get("icon") == "mdi:translate" for i in v):
+                sortie[k] = [i if i.get("icon") == "mdi:translate" else
+                             traduire(i, langue, table, entites, journal, manquants) for i in v]
             elif k == "entities" and objet.get("type") == "entities":
                 sortie[k] = [_entite(e, langue, entites) for e in v]
             else:
@@ -70,6 +75,8 @@ def traduire(objet, langue: str, table: dict[str, str], entites: dict, journal: 
     if isinstance(objet, list):
         return [traduire(v, langue, table, entites, journal, manquants, cle) for v in objet]
     if isinstance(objet, str):
+        if cle == "navigation_path" and objet.startswith(("/ucan-demo-", "/profile")):
+            return objet  # liens de choix de langue et profil : inchangés
         if cle in ("path", "navigation_path", "battery_path"):
             return objet.replace(CHEMIN_FR, f"/ucan-demo-{langue}/")
         if cle in NE_PAS_TRADUIRE or "." in objet and " " not in objet:

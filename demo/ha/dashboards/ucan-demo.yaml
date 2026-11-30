@@ -50,7 +50,7 @@ views:
     - !include carte-maison.yaml
     - type: custom:ucaness-info-card
       title: En ce moment
-      template: '{%- set pv = states(''sensor.uhome_6k_puissance_solaire'') | float(0) -%} {%- set bat = states(''sensor.uhome_puissance_batterie'') | float(0) -%} {%- set res = states(''sensor.uhome_puissance_reseau'')
+      template: '{%- set pv = states(''sensor.uhome_puissance_solaire'') | float(0) -%} {%- set bat = states(''sensor.uhome_puissance_batterie'') | float(0) -%} {%- set res = states(''sensor.uhome_puissance_reseau'')
         | float(0) -%} {%- set soc = states(''sensor.uhome_soc'') | float(-1) -%} {%- set pl = states(''input_number.jarvis_batterie_plancher'') | float(13) -%} {%- set hc = is_state(''binary_sensor.jarvis_heures_creuses'',
         ''on'') -%} {%- macro kw(w) -%}{{ ((w | abs) / 1000) | round(2) | string | replace(''.'', '','') }} kW{%- endmacro -%} {%- if soc < 0 -%} mesures indisponibles. {%- elif bat > 50 and res > 200 -%}
         la batterie se recharge sur le réseau ({{ kw(bat) }}){% if hc %}, au tarif heures creuses{% elif soc <= pl + 3 %} : sous le plancher, l''onduleur se protège seul{% endif %}. {%- elif bat > 50 -%}
@@ -206,7 +206,7 @@ views:
     - type: custom:ucaness-hours-card
       tabs:
       - name: Soleil
-        statistic: sensor.uhome_6k_production_solaire_totale
+        statistic: sensor.uhome_production_solaire_totale
         unit: kWh
         color: '#F5C542'
         hours: auto
@@ -287,6 +287,21 @@ views:
     - type: heading
       heading: Démonstration
       icon: mdi:test-tube
+    # Langues : un tableau de bord par langue ; la langue des cartes suit le profil.
+    - type: custom:ucaness-shortcuts-card
+      items:
+      - name: Français
+        icon: mdi:translate
+        navigation_path: /ucan-demo/accueil
+      - name: English
+        icon: mdi:translate
+        navigation_path: /ucan-demo-en/accueil
+      - name: 中文
+        icon: mdi:translate
+        navigation_path: /ucan-demo-zh/accueil
+      - name: Profil
+        icon: mdi:account-cog
+        navigation_path: /profile/general
     - type: markdown
       content: 'Maison de démonstration : la batterie est **simulée** et rejoue des mesures réelles. Rien de ce que vous faites ici n''atteint une vraie batterie.
 
