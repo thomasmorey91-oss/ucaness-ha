@@ -2,6 +2,11 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `boucles-fond-ign`)
+
+### Cartes 0.26.1
+- Carte des boucles : fond Plan IGN (Géoplateforme, licence ouverte Etalab 2.0, sans clé) à la place d'OpenStreetMap, dont les serveurs refusent les tuiles demandées depuis Home Assistant. Couvre la France ; un autre fond sera à choisir pour les autres pays.
+
 ## 30/11/2026 (branche `boucles-carte`)
 
 ### Intégration 0.23.1 et cartes 0.26.0 : boucles sur une carte
