@@ -2,6 +2,14 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `lot-4-suivi-apres-ajout`)
+
+### Intégration 0.20.0 et cartes 0.24.0 : estimation d'avant face au mesuré après l'ajout d'un module (lot 4.8)
+- Routage : cumul par charge de l'énergie prise au surplus (`sensor.ucan_solaire_absorbe_<charge>`, kWh, statistiques à long terme ; simulé tant que le routage l'est). Énergie : mesure de la charge si elle existe, sinon sa puissance nominale ; part solaire minimale exigée par la charge.
+- Quand une fonction du routage (chauffe-eau, piscine, PAC) quitte « En attente », un suivi s'ouvre avec la dernière estimation publiée. Trente jours plus tard : gain mesuré = solaire pris par le module × (prix évité − prix de revente), ramené à l'année, comparé à la fourchette (dans, en dessous, au-dessus, écart au milieu en %). Résultat figé ensuite. Attribut `suivis` de `sensor.ucan_suggestions`.
+- Carte Commandes : sous l'appareil, estimation d'avant, jour en cours sur 30, puis mesuré et position. Sept langues (relecture native à prévoir).
+- Pas encore pour la recharge du véhicule : aucune suggestion chiffrée n'existe pour elle.
+
 ## 30/11/2026 (branche `appareils-replies`)
 
 ### Cartes 0.23.1

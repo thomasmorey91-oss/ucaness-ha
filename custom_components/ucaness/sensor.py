@@ -4,12 +4,12 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import EntityCategory, UnitOfPower
+from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfPower
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from homeassistant.util import dt as dt_util
+from homeassistant.util import dt as dt_util, slugify
 
 from . import assistant, installation, mesure_ha, parser, vehicule_ha
 from .recommandation import TITRES as _TITRES_RECO
@@ -19,6 +19,7 @@ def reco_titres():
     return _TITRES_RECO
 from .const import CONF_DEVICE_CODE, DOMAIN, OBJECT_IDS
 from .coordinator import UcanessConfigEntry, UcanessCoordinator
+from .routage_ha import entite_solaire_absorbe
 from .textes import code as code_texte, simple, t
 
 # Provenance de chaque chiffre (lot 4) : mesuré, estimé (calculé) ou simulé. Les cartes la montrent.
@@ -63,7 +64,8 @@ async def async_setup_entry(
          UcanessMesure(coordinator, entry, "surplus"), UcanessRoutage(coordinator, entry),
          UcanessRechargeSimulee(coordinator, entry),
          UcanessFonctions(coordinator, entry, "fonctions"), UcanessFonctions(coordinator, entry, "suggestions"),
-         UcanessFonctions(coordinator, entry, "recharge_recommandee")]
+         UcanessFonctions(coordinator, entry, "recharge_recommandee"),
+         *(UcanessSolaireAbsorbe(coordinator, entry, c.id, c.nom) for c in coordinator.routage.charges)]
     )
 
 
@@ -263,6 +265,39 @@ class UcanessRoutage(CoordinatorEntity[UcanessCoordinator], SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {**self.coordinator.routage.attributs(), "provenance": PROV_SIMULE}
+
+
+class UcanessSolaireAbsorbe(CoordinatorEntity[UcanessCoordinator], SensorEntity):
+    """Énergie prise au surplus par une charge du routage (kWh, cumul). Sert au suivi après l'ajout
+    d'un module (lot 4.8) : statistiques à long terme. Simulée tant que le routage l'est."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "solaire_absorbe"
+    _attr_icon = "mdi:solar-power-variant"
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_suggested_display_precision = 2
+
+    def __init__(self, coordinator: UcanessCoordinator, entry: UcanessConfigEntry, charge_id: str, nom: str) -> None:
+        super().__init__(coordinator)
+        self._charge = charge_id
+        self._attr_translation_placeholders = {"nom": nom}
+        self._attr_unique_id = f"{entry.data[CONF_DEVICE_CODE]}_solaire_absorbe_{slugify(charge_id)}"
+        self._attr_device_info = device_info(entry, coordinator)
+        self.entity_id = entite_solaire_absorbe(charge_id)
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.coordinator.routage.ecouter(self.async_write_ha_state))
+
+    @property
+    def native_value(self) -> float:
+        return round(self.coordinator.routage.solaire_kwh(self._charge), 3)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"charge": self._charge, "provenance": PROV_SIMULE}
 
 
 class UcanessRechargeSimulee(CoordinatorEntity[UcanessCoordinator], SensorEntity):

@@ -199,3 +199,28 @@ def test_prochaine_action():
     assert "14:00" in R.prochaine_action(CE, etat, MIDI)
     prog = R.Charge("switch.p", "P", 1, 1000, mode=R.PROGRAMME, programme=(("14:00", "16:00"),))
     assert "14:00" in R.prochaine_action(prog, R.EtatCharge(), MIDI)
+
+
+def test_cumul_solaire_seulement_sur_decision_du_surplus():
+    """10 min sur le surplus : 2000 W × 600 s = 0,333 kWh solaire. Puis 10 min en dérogation : énergie
+    comptée, mais pas comme solaire."""
+    etats = {}
+    _decider([CE], etats, 2300, T0)
+    _decider([CE], etats, 300, T0 + 600)
+    assert etats[CE.id].solaire_kwh == pytest.approx(2000 * 600 / 3.6e6)
+    R.deroger(etats[CE.id], True, 2, T0 + 600)
+    _decider([CE], etats, -500, T0 + 1200)          # le cumul de cette période est encore « surplus »
+    _decider([CE], etats, -500, T0 + 1800)          # celle-ci est en dérogation
+    assert etats[CE.id].solaire_kwh == pytest.approx(2 * 2000 * 600 / 3.6e6)
+    assert etats[CE.id].energie_kwh == pytest.approx(3 * 2000 * 600 / 3.6e6)
+
+
+def test_cumul_solaire_part_partielle_et_ballon_chaud():
+    pac = R.Charge("switch.pac", "PAC", 1, 1000, part_solaire=0.5)
+    etats = {}
+    _decider([pac], etats, 600, T0)
+    _decider([pac], etats, 100, T0 + 600)
+    assert etats[pac.id].solaire_kwh == pytest.approx(0.5 * 1000 * 600 / 3.6e6)
+    etats[pac.id].puissance_mesuree_w = 0.0          # thermostat coupé : rien n'est compté
+    _decider([pac], etats, 1100, T0 + 1200)
+    assert etats[pac.id].energie_kwh == pytest.approx(1000 * 600 / 3.6e6)

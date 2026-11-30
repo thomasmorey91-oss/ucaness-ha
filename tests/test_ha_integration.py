@@ -1430,6 +1430,56 @@ async def test_suggestions_chiffrees_et_ne_plus_proposer(hass, fake_client):
         await hass.services.async_call(DOMAIN, "ne_plus_proposer", {"fonction": "inconnue"}, blocking=True)
 
 
+async def test_suivi_apres_ajout_du_relais_du_ballon(hass, fake_client):
+    """Le ballon est suggéré, puis son relais est déclaré : un suivi s'ouvre avec l'estimation d'avant,
+    et le cumul solaire de la charge est comparé à l'estimation 30 jours plus tard."""
+    from datetime import date as _d
+    from homeassistant.util import dt as dt_util
+    reglages = {"type_tarif": "Heures pleines / heures creuses", "prix_hp": 0.25, "prix_hc": 0.18,
+                "prix_injection": 0.04, "capacite": 15.36, "plancher": 13}
+    entry = await _entry_with_options(hass, reglages=reglages)
+    jours = {_d(2026, 11, 1) + timedelta(days=i): 4.0 for i in range(20)}
+
+    async def avant(entite, type_, n):
+        return jours if "injection" in entite else {j: 16.8 for j in jours}
+    entry.runtime_data.fonctions._par_jour = avant
+    await entry.runtime_data.fonctions.analyser()
+    assert hass.states.get("sensor.ucan_suggestions").attributes["suivis"] == []
+    hass.states.async_set("switch.cet", "off")
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "routage": {"charges": [
+        {"id": "switch.cet", "nom": "Magna Aqua", "usage": "chauffe_eau", "type": "pac", "priorite": 1,
+         "puissance_w": 700, "mode": "surplus", "part_solaire": 1.0, "plage": None}]}})
+    await hass.async_block_till_done()
+    cumul = hass.states.get("sensor.ucan_solaire_absorbe_cet")
+    assert cumul is not None and cumul.attributes["unit_of_measurement"] == "kWh"
+    assert cumul.attributes["state_class"] == "total_increasing" and cumul.attributes["provenance"] == "simule"
+    fonctions = entry.runtime_data.fonctions
+    fonctions._par_jour = avant
+    await fonctions.analyser()
+    await hass.async_block_till_done()
+    [suivi] = hass.states.get("sensor.ucan_suggestions").attributes["suivis"]
+    assert suivi["fonction"] == "chauffe_eau" and suivi["statut"] == "en_cours"
+    assert suivi["estimation"]["euros_an"]["bas"] == round(2.0 * 365 * 0.14) and suivi["provenance"] == "simule"
+    # Trente et un jours plus tard : 1 kWh/j pris au surplus.
+    ajout = dt_util.now().date() - timedelta(days=31)
+    fonctions.suivis["chauffe_eau"]["ajout"] = ajout.isoformat()
+    vus = []
+
+    async def apres(entite, type_, n):
+        vus.append(entite)
+        if entite == "sensor.ucan_solaire_absorbe_cet":
+            return {ajout + timedelta(days=i + 1): 1.0 for i in range(30)}
+        return await avant(entite, type_, n)
+    fonctions._par_jour = apres
+    await fonctions.analyser()
+    await hass.async_block_till_done()
+    [suivi] = hass.states.get("sensor.ucan_suggestions").attributes["suivis"]
+    assert "sensor.ucan_solaire_absorbe_cet" in vus
+    assert suivi["statut"] == "termine" and suivi["mesure"]["euros_an"] == round(365 * 0.14)
+    assert suivi["position"] == "en_dessous"
+    assert fonctions.suivis["chauffe_eau"]["resultat"]["statut"] == "termine"
+
+
 async def test_suggestions_aucune_avant_14_jours(hass, fake_client):
     from datetime import date as _d
     entry = await _entry_with_options(hass, reglages={"prix_hp": 0.25, "prix_hc": 0.18, "prix_injection": 0.04,

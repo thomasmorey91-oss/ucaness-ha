@@ -69,7 +69,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.23.1';
+const UC_VERSION = '0.24.0';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -223,6 +223,15 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS : heure par heure",
   "carte_hours_desc": "Graphique de la journée heure par heure, avec un choix en haut.",
   "veh_titre": "Véhicule",
+  "sv_titre": "Estimé avant l'ajout, mesuré après",
+  "sv_en_cours": "Comparaison avec l'estimation : jour {n} sur {total}",
+  "sv_estime": "Estimé : {bas} à {haut} € par an",
+  "sv_mesure": "Mesuré : {euros} € par an ({kwh} kWh par an)",
+  "sv_dans": "Dans la fourchette estimée",
+  "sv_en_dessous": "En dessous de l'estimation ({pct} %)",
+  "sv_au_dessus": "Au-dessus de l'estimation (+{pct} %)",
+  "sv_sans_estimation": "Pas d'estimation avant l'ajout (historique trop court)",
+  "sv_insuffisant": "Comparaison impossible : jours mesurés ou prix manquants",
   "sup_titre": "Historique par appareil",
   "sup_aria": "Puissance de chaque appareil face au soleil, sur la journée",
   "sup_aujourdhui": "Aujourd'hui",
@@ -636,6 +645,7 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_passe": "Rejeu des jours passés : la météo et les habitudes à venir peuvent différer.",
   "t_rg_lim_tout_ou_rien": "Tout-ou-rien : l'appareil ne démarre que si le surplus couvre {part} % de sa puissance.",
   "t_rg_lim_peu_de_jours": "Seulement {n} jours complets (minimum conseillé : {mini}) : résultat peu représentatif.",
+  "t_s_hyp_suivi_mesure": "Gain mesuré : énergie prise au surplus par le module sur les 30 jours suivant son ajout, multipliée par l'écart de prix",
   "carte_bilan_periode_nom": "UCANESS bilan par période",
   "carte_bilan_periode_desc": "Bilan d'énergie du jour, de la semaine, du mois ou d'une période choisie : autoproduction, autoconsommation, solaire, achat, revente, batterie.",
   "bp_titre": "Période du bilan",
@@ -813,6 +823,15 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hour by hour",
   "carte_hours_desc": "Hour-by-hour chart of the day, with a selector at the top.",
   "veh_titre": "Vehicle",
+  "sv_titre": "Estimated before, measured after",
+  "sv_en_cours": "Comparison with the estimate: day {n} of {total}",
+  "sv_estime": "Estimated: {bas} to {haut} € per year",
+  "sv_mesure": "Measured: {euros} € per year ({kwh} kWh per year)",
+  "sv_dans": "Within the estimated range",
+  "sv_en_dessous": "Below the estimate ({pct} %)",
+  "sv_au_dessus": "Above the estimate (+{pct} %)",
+  "sv_sans_estimation": "No estimate before it was added (history too short)",
+  "sv_insuffisant": "Comparison not possible: measured days or prices missing",
   "sup_titre": "History by appliance",
   "sup_aria": "Power of each appliance against solar, over the day",
   "sup_aujourdhui": "Today",
@@ -1226,6 +1245,7 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_passe": "Replay of past days: future weather and habits may differ.",
   "t_rg_lim_tout_ou_rien": "On/off: the appliance only starts if the surplus covers {part} % of its power.",
   "t_rg_lim_peu_de_jours": "Only {n} complete days (recommended minimum: {mini}): result not very representative.",
+  "t_s_hyp_suivi_mesure": "Measured gain: energy the module took from the surplus over the 30 days after it was added, multiplied by the price difference",
   "carte_bilan_periode_nom": "UCANESS period summary",
   "carte_bilan_periode_desc": "Energy summary for the day, week, month or a chosen period: self-sufficiency, self-consumption, solar, purchase, feed-in, battery.",
   "bp_titre": "Summary period",
@@ -1403,6 +1423,15 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS：逐小时",
   "carte_hours_desc": "当天逐小时图表，顶部可切换。",
   "veh_titre": "车辆",
+  "sv_titre": "加装前估算，加装后实测",
+  "sv_en_cours": "与估算对比：第 {n} 天，共 {total} 天",
+  "sv_estime": "估算：每年 {bas} 至 {haut} €",
+  "sv_mesure": "实测：每年 {euros} €（每年 {kwh} kWh）",
+  "sv_dans": "在估算范围内",
+  "sv_en_dessous": "低于估算（{pct} %）",
+  "sv_au_dessus": "高于估算（+{pct} %）",
+  "sv_sans_estimation": "加装前没有估算（历史数据不足）",
+  "sv_insuffisant": "无法对比：实测天数或电价缺失",
   "sup_titre": "按设备的历史",
   "sup_aria": "全天各设备功率与太阳能对比",
   "sup_aujourdhui": "今天",
@@ -1816,6 +1845,7 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_passe": "回放过去的日子：未来的天气和习惯可能不同。",
   "t_rg_lim_tout_ou_rien": "开/关型：只有余电覆盖其功率的 {part} % 时设备才启动。",
   "t_rg_lim_peu_de_jours": "只有 {n} 个完整天（建议至少 {mini} 天）：结果代表性不足。",
+  "t_s_hyp_suivi_mesure": "实测收益：模块加装后 30 天内从余电中取用的电量，乘以电价差",
   "carte_bilan_periode_nom": "UCANESS 分时段能量总结",
   "carte_bilan_periode_desc": "当天、本周、本月或自选时段的能量总结：自给率、自用率、太阳能、购电、上网、电池。",
   "bp_titre": "总结时段",
@@ -1993,6 +2023,15 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: Stunde für Stunde",
   "carte_hours_desc": "Stundendiagramm des Tages, mit Auswahl oben.",
   "veh_titre": "Fahrzeug",
+  "sv_titre": "Vorher geschätzt, nachher gemessen",
+  "sv_en_cours": "Vergleich mit der Schätzung: Tag {n} von {total}",
+  "sv_estime": "Geschätzt: {bas} bis {haut} € pro Jahr",
+  "sv_mesure": "Gemessen: {euros} € pro Jahr ({kwh} kWh pro Jahr)",
+  "sv_dans": "Innerhalb der geschätzten Spanne",
+  "sv_en_dessous": "Unter der Schätzung ({pct} %)",
+  "sv_au_dessus": "Über der Schätzung (+{pct} %)",
+  "sv_sans_estimation": "Keine Schätzung vor dem Einbau (Verlauf zu kurz)",
+  "sv_insuffisant": "Vergleich nicht möglich: gemessene Tage oder Preise fehlen",
   "sup_titre": "Verlauf je Gerät",
   "sup_aria": "Leistung jedes Geräts gegenüber der Sonne, über den Tag",
   "sup_aujourdhui": "Heute",
@@ -2406,6 +2445,7 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_passe": "Nachspielen vergangener Tage: Wetter und Gewohnheiten können künftig abweichen.",
   "t_rg_lim_tout_ou_rien": "Ein/Aus: Das Gerät startet nur, wenn der Überschuss {part} % seiner Leistung deckt.",
   "t_rg_lim_peu_de_jours": "Nur {n} vollständige Tage (empfohlenes Minimum: {mini}): Ergebnis wenig aussagekräftig.",
+  "t_s_hyp_suivi_mesure": "Gemessener Gewinn: Energie, die das Modul in den 30 Tagen nach seiner Installation aus dem Überschuss bezogen hat, multipliziert mit der Preisdifferenz",
   "carte_bilan_periode_nom": "UCANESS Bilanz nach Zeitraum",
   "carte_bilan_periode_desc": "Energiebilanz für Tag, Woche, Monat oder einen gewählten Zeitraum: Autarkie, Eigenverbrauch, Solar, Bezug, Einspeisung, Batterie.",
   "bp_titre": "Bilanzzeitraum",
@@ -2583,6 +2623,15 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: ora per ora",
   "carte_hours_desc": "Grafico della giornata ora per ora, con una scelta in alto.",
   "veh_titre": "Veicolo",
+  "sv_titre": "Stimato prima, misurato dopo",
+  "sv_en_cours": "Confronto con la stima: giorno {n} di {total}",
+  "sv_estime": "Stimato: da {bas} a {haut} € all'anno",
+  "sv_mesure": "Misurato: {euros} € all'anno ({kwh} kWh all'anno)",
+  "sv_dans": "Entro l'intervallo stimato",
+  "sv_en_dessous": "Sotto la stima ({pct} %)",
+  "sv_au_dessus": "Sopra la stima (+{pct} %)",
+  "sv_sans_estimation": "Nessuna stima prima dell'aggiunta (storico troppo breve)",
+  "sv_insuffisant": "Confronto impossibile: giorni misurati o prezzi mancanti",
   "sup_titre": "Storico per apparecchio",
   "sup_aria": "Potenza di ogni apparecchio rispetto al sole, nella giornata",
   "sup_aujourdhui": "Oggi",
@@ -2996,6 +3045,7 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_passe": "Riproduzione dei giorni passati: meteo e abitudini future possono essere diverse.",
   "t_rg_lim_tout_ou_rien": "Acceso/spento: l'apparecchio parte solo se il surplus copre il {part} % della sua potenza.",
   "t_rg_lim_peu_de_jours": "Solo {n} giorni completi (minimo consigliato: {mini}): risultato poco rappresentativo.",
+  "t_s_hyp_suivi_mesure": "Guadagno misurato: energia prelevata dal surplus dal modulo nei 30 giorni successivi alla sua aggiunta, moltiplicata per la differenza di prezzo",
   "carte_bilan_periode_nom": "UCANESS bilancio per periodo",
   "carte_bilan_periode_desc": "Bilancio energetico del giorno, della settimana, del mese o di un periodo scelto: autosufficienza, autoconsumo, solare, acquisto, cessione, batteria.",
   "bp_titre": "Periodo del bilancio",
@@ -3173,6 +3223,15 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico del día hora a hora, con un selector arriba.",
   "veh_titre": "Vehículo",
+  "sv_titre": "Estimado antes, medido después",
+  "sv_en_cours": "Comparación con la estimación: día {n} de {total}",
+  "sv_estime": "Estimado: de {bas} a {haut} € al año",
+  "sv_mesure": "Medido: {euros} € al año ({kwh} kWh al año)",
+  "sv_dans": "Dentro del rango estimado",
+  "sv_en_dessous": "Por debajo de la estimación ({pct} %)",
+  "sv_au_dessus": "Por encima de la estimación (+{pct} %)",
+  "sv_sans_estimation": "Sin estimación antes de la instalación (historial demasiado corto)",
+  "sv_insuffisant": "Comparación imposible: faltan días medidos o precios",
   "sup_titre": "Historial por aparato",
   "sup_aria": "Potencia de cada aparato frente al sol, durante el día",
   "sup_aujourdhui": "Hoy",
@@ -3586,6 +3645,7 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_passe": "Repetición de días pasados: el tiempo y los hábitos futuros pueden variar.",
   "t_rg_lim_tout_ou_rien": "Todo o nada: el aparato solo arranca si el excedente cubre el {part} % de su potencia.",
   "t_rg_lim_peu_de_jours": "Solo {n} días completos (mínimo aconsejado: {mini}): resultado poco representativo.",
+  "t_s_hyp_suivi_mesure": "Ganancia medida: energía que el módulo tomó del excedente en los 30 días posteriores a su instalación, multiplicada por la diferencia de precio",
   "carte_bilan_periode_nom": "UCANESS balance por periodo",
   "carte_bilan_periode_desc": "Balance de energía del día, la semana, el mes o un periodo elegido: autosuficiencia, autoconsumo, solar, compra, venta, batería.",
   "bp_titre": "Periodo del balance",
@@ -3763,6 +3823,15 @@ const UC_I18N = /* I18N-DEBUT */{
   "carte_hours_nom": "UCANESS: hora a hora",
   "carte_hours_desc": "Gráfico do dia hora a hora, com uma escolha no topo.",
   "veh_titre": "Veículo",
+  "sv_titre": "Estimado antes, medido depois",
+  "sv_en_cours": "Comparação com a estimativa: dia {n} de {total}",
+  "sv_estime": "Estimado: {bas} a {haut} € por ano",
+  "sv_mesure": "Medido: {euros} € por ano ({kwh} kWh por ano)",
+  "sv_dans": "Dentro do intervalo estimado",
+  "sv_en_dessous": "Abaixo da estimativa ({pct} %)",
+  "sv_au_dessus": "Acima da estimativa (+{pct} %)",
+  "sv_sans_estimation": "Sem estimativa antes da instalação (histórico demasiado curto)",
+  "sv_insuffisant": "Comparação impossível: faltam dias medidos ou preços",
   "sup_titre": "Histórico por aparelho",
   "sup_aria": "Potência de cada aparelho face ao sol, ao longo do dia",
   "sup_aujourdhui": "Hoje",
@@ -4176,6 +4245,7 @@ const UC_I18N = /* I18N-DEBUT */{
   "t_rg_lim_passe": "Repetição de dias passados: o tempo e os hábitos futuros podem ser diferentes.",
   "t_rg_lim_tout_ou_rien": "Liga/desliga: o aparelho só arranca se o excedente cobrir {part} % da sua potência.",
   "t_rg_lim_peu_de_jours": "Apenas {n} dias completos (mínimo aconselhado: {mini}): resultado pouco representativo.",
+  "t_s_hyp_suivi_mesure": "Ganho medido: energia que o módulo retirou do excedente nos 30 dias após a sua instalação, multiplicada pela diferença de preço",
   "carte_bilan_periode_nom": "UCANESS balanço por período",
   "carte_bilan_periode_desc": "Balanço de energia do dia, da semana, do mês ou de um período escolhido: autossuficiência, autoconsumo, solar, compra, venda, bateria.",
   "bp_titre": "Período do balanço",
@@ -8708,15 +8778,38 @@ function ucReste(hass, fin, maintenant) {
   return ucT(hass, 'cmd_reste', { h: Math.floor(s / 3600), m: Math.floor((s % 3600) / 60) });
 }
 
+/* Suivi après l'ajout d'un module (lot 4.8) : lignes de texte, estimation d'avant puis mesure. */
+function ucSuiviLignes(hass, sv) {
+  const out = [ucT(hass, 'sv_titre')];
+  const est = sv.estimation && sv.estimation.euros_an;
+  if (est) out.push(ucT(hass, 'sv_estime', { bas: ucNumber(hass, est.bas, 0), haut: ucNumber(hass, est.haut, 0) }));
+  if (sv.statut === 'en_cours') out.push(ucT(hass, 'sv_en_cours', { n: sv.jours_ecoules || 0, total: sv.jours_suivi || 30 }));
+  else if (sv.statut === 'donnees_insuffisantes') out.push(ucT(hass, 'sv_insuffisant'));
+  else if (sv.mesure) {
+    const prov = sv.provenance === 'simule' ? ` · ${ucT(hass, 'prov_simule')}` : '';
+    out.push(ucT(hass, 'sv_mesure', { euros: ucNumber(hass, sv.mesure.euros_an, 0), kwh: ucNumber(hass, sv.mesure.kwh_an, 0) }) + prov);
+    const pct = sv.ecart_pct == null ? '' : ucNumber(hass, Math.abs(sv.ecart_pct), 0);
+    out.push(sv.position === 'dans' ? ucT(hass, 'sv_dans') : sv.position === 'en_dessous' ? ucT(hass, 'sv_en_dessous', { pct: `−${pct}` })
+      : sv.position === 'au_dessus' ? ucT(hass, 'sv_au_dessus', { pct }) : ucT(hass, 'sv_sans_estimation'));
+  }
+  if (!est && sv.statut !== 'termine') out.push(ucT(hass, 'sv_sans_estimation'));
+  return out;
+}
+
 function ucCommandes(hass, c) {
   const rt = hass && hass.states[c.routage || 'sensor.ucaness_routage'];
   const ve = hass && hass.states[c.recharge || 'sensor.ucan_recharge_simulee'];
   const lignes = [];
   const simulation = (rt && rt.attributes.mode === 'simulation') || (ve && ve.attributes.mode === 'simulation');
+  // Suivi après l'ajout d'un module (sensor.ucan_suggestions, attribut suivis) : estimation d'avant face au mesuré.
+  const sg = hass && hass.states[c.suggestions || 'sensor.ucan_suggestions'];
+  const suivis = {};
+  for (const sv of (sg && sg.attributes.suivis) || []) suivis[sv.fonction] = sv;
   for (const ch of (rt && rt.state !== 'unavailable' && rt.attributes.charges) || []) {
     lignes.push({ id: ch.id, nom: ch.nom || ch.id, marche: !!ch.en_marche_simule, puissance: ch.en_marche_simule ? ch.puissance_w : 0,
       priorite: ch.priorite, mode: ch.mode, motif: ucTexte(hass, ch.motif_code, ch.motif), prochaine: ucTexte(hass, ch.prochaine_action_code, ch.prochaine_action),
-      derogation: ch.derogation === 'marche' ? 'marche' : ch.derogation === 'arret' ? 'arret' : null, fin: ch.derogation_fin, vehicule: false });
+      derogation: ch.derogation === 'marche' ? 'marche' : ch.derogation === 'arret' ? 'arret' : null, fin: ch.derogation_fin, vehicule: false,
+      suivi: suivis[ch.usage] || null });
   }
   if (ve && ve.state !== 'unavailable') {
     const a = ve.attributes;
@@ -8795,6 +8888,7 @@ class UcanessCommandesCard extends HTMLElement {
           ${etiquettes ? `<div class="tg">${esc(etiquettes)}</div>` : ''}
           ${l.motif ? `<div class="mo">${esc(l.motif)}</div>` : ''}
           ${l.prochaine ? `<div class="pr">${esc(ucT(h, 'cmd_prochaine', { action: l.prochaine }))}</div>` : ''}
+          ${l.suivi ? `<div class="sv">${ucSuiviLignes(h, l.suivi).map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
           ${derog}</li>`;
     };
     this.shadowRoot.innerHTML = `<style>${UC_BASE_CSS}
@@ -8812,6 +8906,8 @@ class UcanessCommandesCard extends HTMLElement {
         .tg { margin-top: 2px; font-size: 12px; color: var(--uc-label); }
         .mo { margin-top: 4px; font-size: 14px; color: #CFE6FF; }
         .pr { margin-top: 2px; font-size: 12px; color: var(--uc-muted); }
+        .sv { margin-top: 6px; padding: 6px 8px; border-left: 2px solid #F5A623; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+        .sv span:first-child { font-weight: 700; }
         .ac, .dg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
         .dg { color: #F5C542; font-size: 14px; }
         .du { display: inline-flex; gap: 4px; }

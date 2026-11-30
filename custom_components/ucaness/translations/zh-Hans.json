@@ -968,6 +968,9 @@
       },
       "recharge_simulee": {
         "name": "车辆充电（模拟）"
+      },
+      "solaire_absorbe": {
+        "name": "{nom} 消纳的光伏电量"
       }
     },
     "binary_sensor": {

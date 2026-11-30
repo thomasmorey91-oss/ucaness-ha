@@ -968,6 +968,9 @@
       },
       "recharge_simulee": {
         "name": "Recarga del vehículo (simulación)"
+      },
+      "solaire_absorbe": {
+        "name": "Solar aprovechado por {nom}"
       }
     },
     "binary_sensor": {

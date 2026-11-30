@@ -94,6 +94,9 @@ class EtatCharge:
     dernier_calcul: float | None = None
     en_complement: bool = False
     besoin_complement: bool | None = None         # fixé par l'analyse d'eau chaude, sinon objectif_s
+    sur_surplus: bool = False                     # en marche par décision du surplus (dernière décision)
+    solaire_kwh: float = 0.0                      # cumul : énergie prise au surplus (suivi après l'ajout)
+    energie_kwh: float = 0.0                      # cumul : énergie totale de la charge
 
     def satisfaite(self, charge: "Charge") -> bool:
         """En marche mais la charge ne consomme plus (thermostat du ballon coupé)."""
@@ -101,8 +104,18 @@ class EtatCharge:
                 and self.puissance_mesuree_w < SATISFAIT_PART * charge.puissance_w)
 
     def cumuler(self, charge: "Charge", maintenant: float) -> None:
+        """Temps de chauffe et énergie depuis le dernier calcul (10 min au plus, pour ne pas compter
+        une coupure). Énergie : la mesure de la charge si elle existe, sinon sa puissance nominale ;
+        part solaire : la part minimale du surplus exigée par la charge (part_solaire) quand elle est
+        en marche sur décision du surplus."""
         if self.dernier_calcul is not None and self.allumee and not self.satisfaite(charge):
-            self.marche_cumul_s += max(0.0, min(maintenant - self.dernier_calcul, 600.0))
+            duree = max(0.0, min(maintenant - self.dernier_calcul, 600.0))
+            self.marche_cumul_s += duree
+            puissance = charge.puissance_w if self.puissance_mesuree_w is None else max(0.0, self.puissance_mesuree_w)
+            kwh = puissance * duree / 3.6e6
+            self.energie_kwh += kwh
+            if self.sur_surplus:
+                self.solaire_kwh += kwh * charge.part_solaire
         self.dernier_calcul = maintenant
 
     def basculer(self, allumee: bool, maintenant: float) -> None:
@@ -248,6 +261,7 @@ def decider(charges: Iterable[Charge], etats: dict[str, EtatCharge], reseau_w: f
         changement = voulu != etat.allumee
         if appliquer:
             etat.basculer(voulu, maintenant)
+            etat.sur_surplus = bool(voulu) and contrainte == C_SURPLUS
         decisions.append(Decision(c.id, voulu, changement, contrainte, motif))
     return decisions
 
