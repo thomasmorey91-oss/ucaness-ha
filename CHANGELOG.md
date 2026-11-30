@@ -2,6 +2,12 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `lot-4-historique-appareils`)
+
+### Cartes 0.23.0 : historique superposé par appareil (lot 4)
+- `custom:ucaness-superpose-card` : sur une journée, la production solaire en fond, la consommation de la maison et la puissance de chaque appareil choisi, au pas de 5 minutes (statistiques longues, moyenne, converties en W). Jour précédent et suivant ; un appareil se masque en touchant sa légende ; valeurs de l'instant au survol ou à l'appui. Sous le graphique : énergie du jour et durée de marche par appareil (seuil 20 W réglable). Sept langues.
+- Feuille de route : deux sujets reportés en fin de plan (électricité partagée ; variante « avant la batterie » du simulateur de règle).
+
 ## 30/11/2026 (branche `lot-4-objectifs`)
 
 ### Intégration 0.19.0 et cartes 0.22.0 : objectifs d'usage et simulateur de règle (lot 4)

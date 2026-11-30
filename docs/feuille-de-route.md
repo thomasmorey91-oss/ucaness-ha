@@ -64,3 +64,8 @@ Principe : les intégrations de Home Assistant qui existent déjà (DSMR, PVPC, 
 Fait en 0.6.0 (évaluation des offres et simulateur seulement, pas encore le pilotage) : grilles 2.0TD (Espagne), F1, F2, F3 (Italie), bi- et tri-horaire en cycle quotidien (Portugal) ; tarifs réglementés du Portugal. Reste : deux puissances souscrites (Espagne), cycle hebdomadaire et plages de 2027 (Portugal), offres du Portale Offerte (Italie), limite du compteur de 3 kW.
 
 Les règles de chaque pays sont à confirmer par un professionnel local avant leur mise en service.
+
+## 5. À trancher en fin de plan (décisions de Thomas du 30/11/2026)
+
+- **Électricité partagée** : dernier lot du plan. Recherche de boucles d'autoconsommation collective, charge des batteries en journée au prix de la boucle, fiche de profil du foyer ; arbitrage de la passation du 30/11/2026 (écran et liens seulement, ou inventaire national des PMO avec import, ou liens vers les plateformes seulement).
+- **Simulateur de règle, variante « avant la batterie »** : compter aussi la part du solaire qui charge aujourd'hui la batterie, pour chiffrer l'arbitrage ballon / batterie (plus juste en hiver). Suppose de décider la priorité du ballon face à la batterie.
