@@ -22,6 +22,7 @@ import asyncio
 import hashlib
 import hmac
 import logging
+import os
 import time
 from collections import deque
 from typing import Any
@@ -31,6 +32,18 @@ import aiohttp
 _LOGGER = logging.getLogger(__name__)
 
 BASE_URL = "https://app.ucaness.com"
+# Démonstration seulement : adresse d'un simulateur d'UHome (demo/simulateur), lue dans
+# l'environnement de Home Assistant. Une installation normale ne la définit pas.
+ENV_BASE_URL = "UCANESS_BASE_URL"
+
+
+def adresse_service() -> str:
+    """Adresse du service : UCANESS, sauf démonstration (variable d'environnement)."""
+    adresse = os.environ.get(ENV_BASE_URL, "").strip()
+    if adresse:
+        _LOGGER.warning("UCANESS : adresse de démonstration utilisée (%s)", adresse)
+        return adresse
+    return BASE_URL
 DEFAULT_TIMEOUT = 30
 
 OK_CODES = {2000, "2000"}
@@ -235,7 +248,7 @@ class UcanessClient:
         session: aiohttp.ClientSession,
         email: str,
         password_md5: str,
-        base_url: str = BASE_URL,
+        base_url: str | None = None,
         timeout: int = DEFAULT_TIMEOUT,
         app_key: str | None = None,
         app_secret: str | None = None,
@@ -251,7 +264,7 @@ class UcanessClient:
         self._session = session
         self._email = email
         self._password_md5 = password_md5
-        self._base_url = base_url.rstrip("/")
+        self._base_url = (base_url or adresse_service()).rstrip("/")
         self._timeout = aiohttp.ClientTimeout(total=timeout)
         self._token: str | None = None
         self._login_lock = asyncio.Lock()

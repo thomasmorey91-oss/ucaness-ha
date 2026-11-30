@@ -1,0 +1,163 @@
+# =============================================================================
+# Démonstration Ucan : ce qui remplace, sur l'instance de démonstration, les services extérieurs.
+#   - prévision solaire « Solcast » : fournie par le simulateur (même noms d'entités) ;
+#   - état du simulateur et scénarios (défauts, remise à zéro) ;
+#   - valeurs de départ des réglages du pilotage et du tarif.
+# Le simulateur n'est joignable que sur le réseau interne de la démonstration.
+# =============================================================================
+
+rest:
+  - resource: http://simulateur:8099/demo/prevision
+    scan_interval: 600
+    sensor:
+      - name: "Solcast PV Forecast Prevision aujourdhui"
+        unique_id: demo_solcast_prevision_aujourdhui
+        unit_of_measurement: kWh
+        value_template: >
+          {% set j = now().date() | string %}
+          {{ value_json.detailedHourly | selectattr('period_start', 'search', '^' ~ j)
+             | map(attribute='pv_estimate') | sum | round(2) }}
+        json_attributes: [detailedHourly]
+      - name: "Solcast PV Forecast Prevision demain"
+        unique_id: demo_solcast_prevision_demain
+        unit_of_measurement: kWh
+        value_template: >
+          {% set j = (now() + timedelta(days=1)).date() | string %}
+          {{ value_json.detailedHourly | selectattr('period_start', 'search', '^' ~ j)
+             | map(attribute='pv_estimate') | sum | round(2) }}
+        json_attributes: [detailedHourly]
+      - name: "Solcast PV Forecast Derniere interrogation de l API"
+        unique_id: demo_solcast_derniere_interrogation
+        device_class: timestamp
+        value_template: "{{ value_json.maj }}"
+  - resource: http://simulateur:8099/demo/etat
+    scan_interval: 30
+    sensor:
+      - name: "Demo simulateur"
+        unique_id: demo_simulateur
+        icon: mdi:test-tube
+        value_template: "{{ value_json.defaut }}"
+        json_attributes: [soc, reglages, puissances_w, jours_rejoues]
+
+template:
+  - sensor:
+      - name: "Solcast PV Forecast Limite API"
+        unique_id: demo_solcast_limite_api
+        state: "10"
+      - name: "Solcast PV Forecast API utilisee"
+        unique_id: demo_solcast_api_utilisee
+        state: "0"
+
+rest_command:
+  demo_reinitialiser:
+    url: http://simulateur:8099/demo/reinitialiser
+    method: POST
+  demo_defaut:
+    url: http://simulateur:8099/demo/defaut
+    method: POST
+    content_type: application/json
+    payload: '{"type": "{{ type }}"}'
+
+script:
+  demo_recalculer_la_recharge:
+    alias: "Recalculer la recharge maintenant"
+    icon: mdi:calculator-variant-outline
+    sequence:
+      - event: jarvis_recalcul_batterie
+
+  demo_defaut_batterie:
+    alias: "Simuler un défaut batterie"
+    icon: mdi:battery-alert
+    sequence:
+      - action: rest_command.demo_defaut
+        data: { type: batterie }
+
+  demo_temperature_trop_basse:
+    alias: "Simuler une batterie trop froide"
+    icon: mdi:snowflake-alert
+    sequence:
+      - action: rest_command.demo_defaut
+        data: { type: temperature }
+
+  demo_perte_de_liaison:
+    alias: "Simuler une perte de liaison au cloud"
+    icon: mdi:cloud-off-outline
+    sequence:
+      - action: rest_command.demo_defaut
+        data: { type: liaison }
+
+  demo_champ_solaire_arrete:
+    alias: "Simuler un champ solaire arrêté (MPPT 2)"
+    icon: mdi:solar-panel
+    sequence:
+      - action: rest_command.demo_defaut
+        data: { type: champ }
+
+  demo_effacer_les_defauts:
+    alias: "Effacer les défauts simulés"
+    icon: mdi:check-circle-outline
+    sequence:
+      - action: rest_command.demo_defaut
+        data: { type: aucun }
+
+  demo_remettre_a_zero:
+    alias: "Remettre la démonstration à zéro"
+    icon: mdi:restore
+    sequence:
+      - action: rest_command.demo_reinitialiser
+      - action: script.demo_valeurs_de_depart
+
+  demo_valeurs_de_depart:
+    alias: "Démo : valeurs de départ des réglages"
+    sequence:
+      - action: input_number.set_value
+        target: { entity_id: input_number.jarvis_batterie_capacite }
+        data: { value: 15.36 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.jarvis_batterie_plancher }
+        data: { value: 10 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.jarvis_batterie_rendement }
+        data: { value: 95 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.jarvis_batterie_puissance_charge }
+        data: { value: 3.6 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.jarvis_batterie_marge }
+        data: { value: 10 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.jarvis_conso_journaliere }
+        data: { value: 20 }
+      - action: input_select.select_option
+        target: { entity_id: input_select.jarvis_type_tarif }
+        data: { option: "Heures pleines / heures creuses" }
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.jarvis_hc_debut }
+        data: { time: "23:00:00" }
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.jarvis_hc_fin }
+        data: { time: "06:00:00" }
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.jarvis_hc_jours_non_ouvres }
+      - action: input_number.set_value
+        target: { entity_id: input_number.jarvis_prix_hp }
+        data: { value: 0.30638 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.jarvis_prix_hc }
+        data: { value: 0.1729 }
+      - action: input_number.set_value
+        target: { entity_id: input_number.jarvis_prix_injection }
+        data: { value: 0.04 }
+      - action: input_select.select_option
+        target: { entity_id: input_select.jarvis_solaire }
+        data: { option: "Avec panneaux" }
+      - action: input_text.set_value
+        target: { entity_id: input_text.jarvis_service_notification }
+        data: { value: persistent_notification }
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.jarvis_alertes_actives }
+      # Mode réel : les consignes partent vers le simulateur, jamais vers une vraie batterie.
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.jarvis_simulation_conserver }
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.jarvis_mode_simulation }
