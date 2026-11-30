@@ -181,3 +181,9 @@ Chaque écriture est journalisée, puis relue sur l'onduleur. Si la relecture ne
 MIT, voir le fichier `LICENSE`. Projet indépendant, sans lien avec UCanpower.
 
 Catalogue des véhicules (`custom_components/ucaness/donnees/vehicules.json`) : données d'[OpenEV Data](https://github.com/open-ev-data/open-ev-data-dataset), licence [CDLA-Permissive-2.0](https://cdla.dev/permissive-2-0/), extraites et réduites (marque, modèle, année, version, capacité, puissance de charge, phases, consommation). Les valeurs sont proposées à l'utilisateur, qui les confirme ou les corrige.
+
+---
+
+Si ce projet vous plaît et que vous voulez y contribuer, vous pouvez le soutenir ou laisser une étoile sur le dépôt ⭐
+
+💖 [Sponsor sur GitHub](https://github.com/sponsors/thomasmorey91-oss)
