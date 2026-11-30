@@ -69,7 +69,7 @@ def test_carte_boucles(pg):
 
 
 def test_vue_carte(pg):
-    """Onglet « Carte » : tuiles OpenStreetMap, cercle du rayon, un repère par boucle située ; un appui montre la fiche."""
+    """Onglet « Carte » : tuiles Plan IGN, cercle du rayon, un repère par boucle située ; un appui montre la fiche."""
     got = pg.evaluate("""async ([fiche, autre]) => {
         await import('/www/ucaness/ucaness-cards.js');
         const reponse = { commune: { nom: 'Commune A', code_insee: '00001', centre: [43.55, 3.78] }, rayon_km: 10,
@@ -94,7 +94,7 @@ def test_vue_carte(pg):
         return { avant, choisie, liste };
     }""", [FICHE, AUTRE])
     a = got["avant"]
-    assert a["tuiles"] >= 4 and a["reperes"] == 1 and a["osm"] == "© OpenStreetMap" and a["onglet"] == "Carte"
-    assert a["url"].startswith("https://tile.openstreetmap.org/11/")
+    assert a["tuiles"] >= 4 and a["reperes"] == 1 and a["osm"] == "© IGN – Géoplateforme" and a["onglet"] == "Carte"
+    assert a["url"].startswith("https://data.geopf.fr/wmts?") and "TILEMATRIX=11&" in a["url"]
     assert "1 sans position" in a["legende"] and a["aide"]
     assert got["choisie"] == ["Boucle du stade"] and got["liste"] == 2

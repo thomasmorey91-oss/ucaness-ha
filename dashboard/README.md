@@ -39,7 +39,7 @@ Depuis la version 0.5.0 des cartes : panneaux arrondis et boutons en relief, ani
 
 1. **Fichiers.** Copier `www/ucaness/` dans `config/www/ucaness/` (application « Samba share » ou « File editor »). Le dossier `www` est servi à l'adresse `/local/`.
 2. **Ressource.** Paramètres → Tableaux de bord → ⋮ → Ressources → Ajouter une ressource :
-   - URL : `/local/ucaness/ucaness-cards.js?v=0.26.0`
+   - URL : `/local/ucaness/ucaness-cards.js?v=0.26.1`
    - Type : module JavaScript
 
    Changer le numéro après `?v=` à chaque mise à jour du fichier, pour forcer les navigateurs à le recharger.
@@ -254,7 +254,7 @@ Options : `appareils` (entités de puissance, avec `name` et `color` facultatifs
 
 Électricité partagée : boucles d'autoconsommation collective publiées par les plateformes branchées (options de l'intégration, « Configurer l'électricité partagée »), autour d'une commune (celle de Home Assistant à l'ouverture). Commune, rayon (2, 10 ou 20 km) et filtre « Recrute des particuliers » ; chaque fiche donne la distance, l'état, l'organisateur, le tarif ou « Tarif à demander », la source et sa date, et le bouton « Rejoindre » qui ouvre la page d'adhésion de la plateforme. Aucune liste tenue à la main : format des plateformes dans `docs/boucles-contrat-api.md`. L'option « Démonstration » de l'intégration ajoute des boucles fictives, marquées comme telles.
 
-Sous « Chercher », deux vues (0.26.0) : « Liste » et « Carte ». La carte (fond OpenStreetMap, attribution affichée) met la commune au centre avec le cercle du rayon, et un repère par boucle à la position publiée par la plateforme (vert : recrute ; orange : à confirmer ; gris : ne recrute pas) ; un appui sur un repère affiche la fiche.
+Sous « Chercher », deux vues (0.26.0) : « Liste » et « Carte ». La carte (fond Plan IGN de la Géoplateforme, licence ouverte, attribution affichée ; couvre la France) met la commune au centre avec le cercle du rayon, et un repère par boucle à la position publiée par la plateforme (vert : recrute ; orange : à confirmer ; gris : ne recrute pas) ; un appui sur un repère affiche la fiche.
 
 Options : `title`, `show_title: false`, `rayon_km` (20), `recrute_seulement` (false), `vue` (`liste` ou `carte`).
 

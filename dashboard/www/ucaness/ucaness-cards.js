@@ -70,7 +70,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.26.0';
+const UC_VERSION = '0.26.1';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -9971,8 +9971,12 @@ class UcanessRegleCard extends HTMLElement {
  *   collective publiées par les plateformes branchées (service ucaness.chercher_boucles, contrat d'API Ucan).
  *   Aucune liste tenue à la main : chaque fiche cite sa plateforme et sa date. L'adhésion se fait chez la plateforme
  *   (bouton « Rejoindre ») ; l'éligibilité est toujours à vérifier auprès de l'organisateur (PMO).
- *   Vue « Liste » ou « Carte » (fond OpenStreetMap, un repère par boucle à sa position publiée) sous « Chercher ».
+ *   Vue « Liste » ou « Carte » (fond Plan IGN, un repère par boucle à sa position publiée) sous « Chercher ».
  *   Options : title, show_title (true), rayon_km (20), recrute_seulement (false), vue (liste ou carte). */
+/* Fond de carte : Plan IGN v2 (Géoplateforme de l'IGN, licence ouverte Etalab 2.0, sans clé ; couvre la France).
+ * Les serveurs d'OpenStreetMap refusent les tuiles demandées depuis Home Assistant (politique d'usage). */
+const UC_FOND_IGN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png';
+
 class UcanessBouclesCard extends HTMLElement {
   setConfig(config) {
     this._config = Object.assign({}, config || {});
@@ -10065,7 +10069,7 @@ class UcanessBouclesCard extends HTMLElement {
     return `${entete}${onglets}<ul class="ls">${ops.map((o) => this._fiche(o)).join('')}</ul>`;
   }
 
-  /* Carte : fond OpenStreetMap (tuiles 256 px, projection Web Mercator), la commune au centre, le cercle du rayon
+  /* Carte : fond Plan IGN de la Géoplateforme (licence ouverte Etalab, tuiles 256 px, projection Web Mercator), la commune au centre, le cercle du rayon
    * cherché et un repère par boucle à sa position publiée (couleur selon le recrutement). Sans position, la boucle
    * n'est pas placée (« sans position » en légende). Aucune bibliothèque : quelques images et un SVG. */
   _carte(r, ops) {
@@ -10084,7 +10088,7 @@ class UcanessBouclesCard extends HTMLElement {
     for (let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + W) / 256); tx++) {
       for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + H) / 256); ty++) {
         const m = 2 ** z;
-        tuiles.push(`<img alt="" src="https://tile.openstreetmap.org/${z}/${((tx % m) + m) % m}/${ty}.png" style="left:${Math.round(tx * 256 - x0)}px;top:${Math.round(ty * 256 - y0)}px">`);
+        tuiles.push(`<img alt="" src="${UC_FOND_IGN}&TILEMATRIX=${z}&TILEROW=${ty}&TILECOL=${((tx % m) + m) % m}" style="left:${Math.round(tx * 256 - x0)}px;top:${Math.round(ty * 256 - y0)}px">`);
       }
     }
     const mParPx = (156543.03392 * Math.cos((centre[0] * Math.PI) / 180)) / 2 ** z;
@@ -10110,7 +10114,7 @@ class UcanessBouclesCard extends HTMLElement {
           <circle cx="${W / 2}" cy="${H / 2}" r="${rayonPx.toFixed(1)}" fill="rgba(42,183,226,.08)" stroke="#2AB7E2" stroke-dasharray="6 4"/>
           <circle cx="${W / 2}" cy="${H / 2}" r="5" fill="#2AB7E2" stroke="#fff" stroke-width="2"><title>${esc(r.commune.nom)}</title></circle>
           ${reperes}</svg>
-        <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></div>
+        <a class="osm" href="https://geoservices.ign.fr/cgu-licences" target="_blank" rel="noopener noreferrer">© IGN – Géoplateforme</a></div>
       <div class="lg">${legende}</div>`;
   }
 
@@ -10144,7 +10148,7 @@ class UcanessBouclesCard extends HTMLElement {
         .ov { padding: 5px 12px; border: 1px solid var(--uc-tab-border); border-radius: 999px; background: transparent; color: var(--uc-label); font: inherit; font-size: 13px; cursor: pointer; }
         .ov.on { border-color: #2AB7E2; color: #fff; background: rgba(42, 183, 226, .18); }
         .ca { position: relative; overflow: hidden; border-radius: 10px; border: 1px solid var(--uc-tab-border); background: #0B2C55; }
-        .ca img { position: absolute; width: 256px; height: 256px; filter: saturate(.85) brightness(.92); }
+        .ca img { position: absolute; width: 256px; height: 256px; }
         .ca svg { position: absolute; left: 0; top: 0; }
         .ca .rp { cursor: pointer; }
         .osm { position: absolute; right: 4px; bottom: 3px; font-size: 10px; color: #061B3D; background: rgba(255, 255, 255, .8); padding: 0 4px; border-radius: 3px; text-decoration: none; }
