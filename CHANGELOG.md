@@ -2,6 +2,12 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 30/11/2026 (branche `demo-ucanpower`)
+
+### Intégration 0.23.2 et démonstration
+- Adresse du service réglable par la variable d'environnement `UCANESS_BASE_URL`, pour la démonstration seulement (journalisée) ; sans elle, rien ne change.
+- `demo/` : Home Assistant de démonstration avec un simulateur d'UHome (portail et API tierce imités, batterie modélisée, mesures rejouées), pilotage de nuit en mode réel sur la batterie simulée, compte invité sans administration, scénarios de défaut et remise à zéro, déploiement Docker avec HTTPS, mise en service automatique et export des mesures en lecture seule (`demo/README.md`).
+
 ## 30/11/2026 (branche `boucles-fond-ign`)
 
 ### Cartes 0.26.1

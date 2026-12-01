@@ -6,3 +6,9 @@ __pycache__/
 
 # Détourage de la photo du véhicule (tools/vehicules/installer_detourage.sh)
 dashboard/www/ucaness/detourage/
+
+# Démonstration : configuration assemblée, mesures réelles et secrets (jamais dans le dépôt)
+demo/config/
+demo/donnees/
+demo/.env
+demo/prive/

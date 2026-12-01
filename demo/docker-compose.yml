@@ -1,0 +1,67 @@
+# Démonstration Ucan : Home Assistant + simulateur d'UHome + HTTPS (Caddy).
+# Le simulateur n'est joignable que sur le réseau interne « demo » ; seul Caddy est exposé.
+name: ucan-demo
+
+services:
+  simulateur:
+    build: { context: ., dockerfile: simulateur/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SIMU_ETAT: /data/etat.json
+      SIMU_MESURES: ${SIMU_MESURES:-}
+      SIMU_APP_SECRET: demo
+      HA_URL: http://homeassistant:8123
+    volumes:
+      - ./donnees:/data
+    networks: [demo]
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:${HA_VERSION:-2026.11.3}
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Paris
+      UCANESS_BASE_URL: http://simulateur:8099
+    volumes:
+      - ./config:/config
+    depends_on: [simulateur]
+    networks: [demo]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAINE: ${DOMAINE}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [homeassistant]
+    networks: [demo]
+
+  # Mise en service (une fois) : docker compose run --rm provision
+  provision:
+    profiles: [outils]
+    build: { context: ., dockerfile: simulateur/Dockerfile }
+    command: ["python", "provisionner.py"]
+    environment:
+      HA_URL: http://homeassistant:8123
+      DEMO_ADMIN_NOM: ${DEMO_ADMIN_NOM:-admin}
+      DEMO_ADMIN_MDP: ${DEMO_ADMIN_MDP}
+      DEMO_INVITE_NOM: ${DEMO_INVITE_NOM:-ucanpower}
+      DEMO_INVITE_MDP: ${DEMO_INVITE_MDP}
+      DEMO_INVITE_LANGUE: ${DEMO_INVITE_LANGUE:-zh-Hans}
+      SIMU_MESURES: ${SIMU_MESURES:-}
+    volumes:
+      - ./donnees:/data
+    networks: [demo]
+
+networks:
+  demo:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  caddy_data:
+  caddy_config:

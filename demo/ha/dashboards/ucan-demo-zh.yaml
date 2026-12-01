@@ -1,0 +1,440 @@
+# Généré par demo/ha/generer_tableaux.py depuis ucan-demo.yaml (zh). Ne pas modifier à la main.
+title: Ucan（中文）
+views:
+- title: 首页
+  path: accueil
+  type: panel
+  cards:
+  - type: custom:ucaness-app-card
+    site: 家庭
+    alert_entities:
+    - binary_sensor.uhome_defaut_batterie
+    - binary_sensor.uhome_temperature_hors_plage
+    - entity: binary_sensor.ucan_defaut_solaire
+      name: 光伏发电故障
+    - entity: binary_sensor.uhome_connexion_cloud
+      alert_state: 'off'
+      name: UCANESS 云端连接中断
+    nav:
+    - title: 首页
+      icon: mdi:home
+      path: /ucan-demo-zh/accueil
+    - title: 能源
+      icon: mdi:home-battery
+      path: /ucan-demo-zh/energie
+    - title: Ucan
+      icon: mdi:robot-happy-outline
+      path: /ucan-demo-zh/ucan
+    - title: 统计
+      icon: mdi:chart-bar
+      path: /ucan-demo-zh/bilan
+    - title: 演示
+      icon: mdi:test-tube
+      path: /ucan-demo-zh/demo
+    cards:
+    - type: custom:ucaness-status-card
+      alert_entities:
+      - binary_sensor.uhome_defaut_batterie
+      - binary_sensor.uhome_temperature_hors_plage
+      - entity: binary_sensor.ucan_defaut_solaire
+        name: 光伏发电故障
+      - entity: binary_sensor.uhome_connexion_cloud
+        alert_state: 'off'
+        name: UCANESS 云端连接中断
+      notice_entities:
+      - entity: input_boolean.jarvis_mode_simulation
+        name: 电池处于模拟模式：不发送指令
+      info_template: '{%- if is_state(''binary_sensor.jarvis_heures_creuses'', ''on'') -%} 低谷时段 {%- else -%} 高峰时段 · {{ states(''input_datetime.jarvis_hc_debut'')[:5] }} 进入低谷 {%- endif -%}'
+    - !include 'carte-maison-zh.yaml'
+    - type: custom:ucaness-info-card
+      title: 当前
+      template: '{%- set pv = states(''sensor.uhome_puissance_solaire'') | float(0) -%} {%- set bat = states(''sensor.uhome_puissance_batterie'') | float(0) -%} {%- set res = states(''sensor.uhome_puissance_reseau'')
+        | float(0) -%} {%- set soc = states(''sensor.uhome_soc'') | float(-1) -%} {%- set pl = states(''input_number.jarvis_batterie_plancher'') | float(13) -%} {%- set hc = is_state(''binary_sensor.jarvis_heures_creuses'',
+        ''on'') -%} {%- macro kw(w) -%}{{ ((w | abs) / 1000) | round(2) }} kW{%- endmacro -%} {%- if soc < 0 -%} 测量数据不可用。 {%- elif bat > 50 and res > 200 -%} 电池正在从电网充电（{{ kw(bat) }}）{% if hc %}，按低谷电价{%
+        elif soc <= pl + 3 %}：低于最低电量，逆变器自我保护{% endif %}。 {%- elif bat > 50 -%} 光伏满足家庭用电，余电（{{ kw(bat) }}）为电池充电。 {%- elif bat < -50 and res > 50 -%} 电池（{{ kw(bat) }}）和电网（{{ kw(res) }}）共同为家庭供电。 {%- elif bat
+        < -50 -%} 电池为家庭供电（{{ kw(bat) }}）{{ ''，光伏同时供电'' if pv > 50 else '''' }}：无需购电。 {%- elif soc <= pl + 1 -%} 电池处于最低电量（{{ pl | int }} %）：由电网供电{{ ''（低谷时段）'' if hc else '''' }}。 {%- elif soc >= 99 -%} 电池已满：光伏余电送入电网。
+        {%- elif res > 50 -%} 由电网为家庭供电。 {%- else -%} 电池处于待机状态。 {%- endif -%}'
+    - type: custom:ucaness-bilan-card
+      production: sensor.uhome_production_solaire_aujourdhui
+      consommation: sensor.uhome_6k_consommation_maison_aujourd_hui
+      achat: sensor.uhome_6k_soutirage_reseau_aujourd_hui
+      injection: sensor.uhome_6k_injection_reseau_aujourd_hui
+      cout: sensor.jarvis_cout_reseau_du_jour
+      economie: sensor.jarvis_gain_reel_du_jour
+    - type: custom:ucaness-trophees-card
+      production: sensor.uhome_production_solaire_aujourdhui
+      achat: sensor.uhome_6k_soutirage_reseau_aujourd_hui
+    - type: custom:ucaness-info-card
+      icon: mdi:weather-night
+      navigation_path: /ucan-demo-zh/energie
+      title_template: '{{ ''昨晚'' if (state_attr(''sensor.jarvis_recharge_reseau_prevue'', ''pour_le'') | string) == (now().date() | string) else ''今晚'' }}'
+      template: '{%- set s = ''sensor.jarvis_recharge_reseau_prevue'' -%} {%- set k = states(s) -%} {%- set d = state_attr(s, ''plan_debut'') | string -%} {%- set f = state_attr(s, ''plan_fin'') | string
+        -%} {%- if is_number(k) and k | float > 0 and d | length == 4 and f | length == 4 -%} 电网充电 {{ (k | float) | round(1) }} kWh，{{ d[:2] }}:{{ d[2:] }} → {{ f[:2] }}:{{ f[2:] }} {%- elif is_number(k)
+        -%} 不从电网充电{{ ''（全天低谷电价）'' if state_attr(s, ''jour_ouvre'') == false else '''' }} {%- else -%} 22:30 计算 {%- endif -%}'
+    - type: custom:ucaness-shortcuts-card
+      items:
+      - name: 调度
+        icon: mdi:battery-clock-outline
+        navigation_path: /ucan-demo-zh/energie
+      - name: 统计
+        icon: mdi:chart-bar
+        navigation_path: /ucan-demo-zh/bilan
+      - name: 演示
+        icon: mdi:test-tube
+        navigation_path: /ucan-demo-zh/demo
+- title: 能源
+  path: energie
+  type: panel
+  cards:
+  - type: custom:ucaness-app-card
+    site: 家庭
+    alert_entities:
+    - binary_sensor.uhome_defaut_batterie
+    - binary_sensor.uhome_temperature_hors_plage
+    - entity: binary_sensor.ucan_defaut_solaire
+      name: 光伏发电故障
+    - entity: binary_sensor.uhome_connexion_cloud
+      alert_state: 'off'
+      name: UCANESS 云端连接中断
+    nav:
+    - title: 首页
+      icon: mdi:home
+      path: /ucan-demo-zh/accueil
+    - title: 能源
+      icon: mdi:home-battery
+      path: /ucan-demo-zh/energie
+    - title: Ucan
+      icon: mdi:robot-happy-outline
+      path: /ucan-demo-zh/ucan
+    - title: 统计
+      icon: mdi:chart-bar
+      path: /ucan-demo-zh/bilan
+    - title: 演示
+      icon: mdi:test-tube
+      path: /ucan-demo-zh/demo
+    cards:
+    - type: custom:ucaness-soc-card
+      compact: true
+      mode_entity: sensor.uhome_mode
+      simulation_entity: input_boolean.jarvis_mode_simulation
+    - type: custom:ucaness-detail-card
+      title_template: '{{ ''昨晚'' if (state_attr(''sensor.jarvis_recharge_reseau_prevue'', ''pour_le'') | string) == (now().date() | string) else ''今晚'' }}'
+      aside_template: '{%- set le = state_attr(''sensor.jarvis_recharge_reseau_prevue'', ''pour_le'') | string -%} {%- set j = [''周一'', ''周二'', ''周三'', ''周四'', ''周五'', ''周六'', ''周日''] -%} {%- if le | length
+        == 10 -%}{{ le[5:7] | int }}月{{ le[8:10] | int }}日 {{ j[as_datetime(le).weekday()] }}{%- endif -%}'
+      headline_template: '{%- set s = ''sensor.jarvis_recharge_reseau_prevue'' -%} {%- set k = states(s) -%} {%- if is_number(k) and k | float > 0 -%} 电网充电 {{ (k | float) | round(1) }} kWh {%- elif is_number(k)
+        -%} 不从电网充电 {%- else -%} 22:30 计算 {%- endif -%}'
+      template: '{%- from ''ucan_demo.jinja'' import motif -%} {%- set s = ''sensor.jarvis_recharge_reseau_prevue'' -%} {%- set k = states(s) -%} {%- set a = states[s].attributes if states[s] is defined
+        and states[s] else {} -%} {%- set le = a.get(''pour_le'', '''') | string -%} {%- set jours = [''周一'', ''周二'', ''周三'', ''周四'', ''周五'', ''周六'', ''周日''] -%} {%- set quand = (''今天'' if le == (now().date()
+        | string) else ''明天'') ~ ((jours[as_datetime(le).weekday()]) if le | length == 10 else '''') -%} {%- set m = a.get(''justification'', '''') | string -%} {%- set d = a.get(''plan_debut'') | string
+        -%} {%- set f = a.get(''plan_fin'') | string -%} {%- if not is_number(k) -%} 每晚 22:30 计算，23:00 再根据当前电量重新计算。 {%- elif not a.get(''calcul_valide'', true) -%} 缺少数据：不从电网充电（安全回退）。 {%- elif k | float
+        > 0 and d | length == 4 and f | length == 4 -%} {{ d[:2] }}:{{ d[2:] }} 至 {{ f[:2] }}:{{ f[2:] }}，按低谷电价充电，以支撑到光伏发电{{ (''（约 '' ~ a.relais_h ~ '' 点）'') if a.get(''relais_h'') is number and a.relais_h
+        < 20 else '''' }}。 {%- elif not a.get(''jour_ouvre'', true) -%} {{ quand }}：全天均为低谷电价，从电网充电没有收益。 {%- elif m.startswith(''Soleil prévu suffisant'') -%} {{ quand }}：预计光伏从早上起即可满足需求。 {%- elif m.startswith(''Stock
+        actuel suffisant'') -%} {{ quand }}：电池储能足以支撑到光伏发电。 {%- elif m.startswith(''Écart HP/HC'') -%} 从电网充电不划算。 {%- elif m.startswith(''Batterie sous 0'') -%} 电池温度过低：禁止充电。 {%- else -%} {{ motif(''zh'',
+        a) }} {%- endif -%}'
+      details_label: 为什么？
+      details: '{%- from ''ucan_demo.jinja'' import motif -%}
+
+        {%- set s = ''sensor.jarvis_recharge_reseau_prevue'' -%}
+
+        {%- set a = states[s].attributes if states[s] is defined and states[s] else {} -%}
+
+        {%- set k = states(s) -%}
+
+        {%- macro e(x, n=1) -%}{{ (x | float(0)) | round(n) }}{%- endmacro -%}
+
+        {%- macro hm(x) -%}{%- set x = x | string -%}{{ x[:2] ~ '':'' ~ x[2:] if x | length == 4 else x }}{%- endmacro -%}
+
+        {%- set m = states(''input_number.jarvis_batterie_marge'') | float(0) | int -%}
+
+        {% if not is_number(k) -%}
+
+        尚未进行计算。
+
+        {%- elif not a.get(''calcul_valide'', false) -%}
+
+        {{ motif(''zh'', a) }}
+
+
+        数据不完整时，Ucan 不会从电网充电：电池以自发自用模式运行。
+
+        {%- elif not a.get(''jour_ouvre'', true) -%}
+
+        周末和法定节假日全天均为低谷电价：电网电价昼夜相同。从电网为电池充电没有收益，电池将由光伏充满。
+
+        {%- else -%}
+
+        - **预计高峰时段用电**：{{ e(a.conso_prevue_hp_kwh) }} kWh（最近 7 天平均）
+
+        - **预计光伏发电**：{{ e(a.solaire_prevu_kwh) }} kWh（视天气在 {{ e(a.solaire_p10_kwh) }} 至 {{ e(a.solaire_p90_kwh) }} 之间）
+
+        - **到光伏接替前的需求**：{{ e(a.besoin_kwh) }} kWh，含 {{ m }}% 余量
+
+        - **夜间结束时可用电量**（不充电）：{{ e(a.stock_apres_nuit_kwh) }} kWh
+
+        {% if k | float > 0 -%}
+
+        - **电网充电**：{{ e(k) }} kWh，{{ hm(a.plan_debut) }} 至 {{ hm(a.plan_fin) }}；与高峰电价相比预计节省 {{ ''%.2f'' | format(a.gain_estime_eur | float(0)) }} €
+
+        {%- else -%}
+
+        - **不从电网充电**：{{ motif(''zh'', a) }}
+
+        {%- endif %}
+
+        {%- endif %}
+
+
+        每晚 22:30 计算，23:00 根据当前电量重新计算，充电前 1 小时再次评估。'
+      buttons:
+      - name: 日志
+        icon: mdi:notebook-outline
+        logbook: Ucan 电池
+        logbook_entities:
+        - automation.demo_journal_traduit
+        days: 7
+        limit: 8
+    - type: custom:ucaness-stats-card
+      items:
+      - name: 光伏
+        entity: sensor.uhome_production_solaire_aujourdhui
+        digits: 1
+        color: '#F5C542'
+        sub_template: 预测 {{ (states('sensor.solcast_pv_forecast_prevision_aujourdhui') | float(0)) | round(1) }}
+      - name: 家庭
+        entity: sensor.uhome_6k_consommation_maison_aujourd_hui
+        digits: 1
+        sub: 自午夜起
+      - name: 电网
+        entity: sensor.jarvis_cout_reseau_du_jour
+        digits: 2
+        sub_template: 购电 {{ ((states('sensor.jarvis_soutirage_jour_hp') | float(0)) + (states('sensor.jarvis_soutirage_jour_hc') | float(0))) | round(1) }} kWh
+    - type: custom:ucaness-info-card
+      title: 调度收益
+      icon: mdi:piggy-bank-outline
+      entity: sensor.jarvis_gain_reel_du_jour
+      template: '{%- set g = ''sensor.jarvis_gain_reel_du_jour'' -%} {%- set m = ''sensor.jarvis_gain_reel_du_mois'' -%} {%- macro eur(x) -%}{{ (''%.2f'' | format(x | float(0))) | replace(''-'', ''−'')
+        }} €{%- endmacro -%} {%- set j = state_attr(g, ''jour'') | string -%} {%- set quand = ''今天'' if j == (now().date() | string) else (''昨天'' if j == ((now().date() - timedelta(days=1)) | string) else
+        ((j[5:7] | int | string ~ ''月'' ~ j[8:10] | int | string ~ ''日'') if j | length == 10 else ''当日'')) -%} {%- set mo = state_attr(m, ''mois'') | string -%} {%- set mois = ((mo[5:7] | int | string)
+        ~ ''月'') if mo | length == 7 else ''本月'' -%} {{ quand }} {{ eur(states(g)) if is_number(states(g)) else ''—'' }} · {{ mois }} {{ eur(states(m)) if is_number(states(m)) else ''—'' }}'
+    - type: custom:ucaness-hours-card
+      tabs:
+      - name: 光伏
+        statistic: sensor.uhome_production_solaire_totale
+        unit: kWh
+        color: '#F5C542'
+        hours: auto
+        total_label: 今日发电
+        forecast_entity: sensor.solcast_pv_forecast_prevision_aujourdhui
+        forecast_attribute: detailedHourly
+        forecast_key: pv_estimate
+        forecast_label: 预测
+      - name: 家庭
+        statistic: sensor.uhome_6k_consommation_maison_totale
+        unit: kWh
+        color: '#00FFFF'
+        total_label: 今日用电
+      - name: 电池
+        statistic: sensor.uhome_soc
+        stat_type: mean
+        kind: line
+        unit: '%'
+        min: 0
+        max: 100
+        color: '#2ECC71'
+        floor_entity: input_number.jarvis_batterie_plancher
+        total_label: 今日充电
+- title: Ucan
+  path: ucan
+  type: panel
+  cards:
+  - type: custom:ucaness-app-card
+    site: 家庭
+    alert_entities:
+    - binary_sensor.uhome_defaut_batterie
+    - binary_sensor.uhome_temperature_hors_plage
+    - entity: binary_sensor.ucan_defaut_solaire
+      name: 光伏发电故障
+    - entity: binary_sensor.uhome_connexion_cloud
+      alert_state: 'off'
+      name: UCANESS 云端连接中断
+    nav:
+    - title: 首页
+      icon: mdi:home
+      path: /ucan-demo-zh/accueil
+    - title: 能源
+      icon: mdi:home-battery
+      path: /ucan-demo-zh/energie
+    - title: Ucan
+      icon: mdi:robot-happy-outline
+      path: /ucan-demo-zh/ucan
+    - title: 统计
+      icon: mdi:chart-bar
+      path: /ucan-demo-zh/bilan
+    - title: 演示
+      icon: mdi:test-tube
+      path: /ucan-demo-zh/demo
+    cards:
+    - type: custom:ucaness-ucan-card
+      floating: false
+      parler:
+        pipeline: Home Assistant
+      resume:
+        production: sensor.uhome_production_solaire_aujourdhui
+        consommation: sensor.uhome_6k_consommation_maison_aujourd_hui
+        achat: sensor.uhome_6k_soutirage_reseau_aujourd_hui
+        injection: sensor.uhome_6k_injection_reseau_aujourd_hui
+        cout: sensor.jarvis_cout_reseau_du_jour
+        economie: sensor.jarvis_gain_reel_du_jour
+      simulateur:
+        puissance_actuelle_kva: 10
+        abonnement_actuel_eur_an: 250
+        jours: 30
+      offset_bottom: 80
+      offset_right: 16
+      alert_entities:
+      - binary_sensor.uhome_defaut_batterie
+      - binary_sensor.uhome_temperature_hors_plage
+      - entity: binary_sensor.ucan_defaut_solaire
+        name: 光伏发电故障
+      - entity: binary_sensor.uhome_connexion_cloud
+        alert_state: 'off'
+        name: UCANESS 云端连接中断
+- title: 统计
+  path: bilan
+  type: panel
+  cards:
+  - type: custom:ucaness-app-card
+    site: 家庭
+    alert_entities:
+    - binary_sensor.uhome_defaut_batterie
+    - binary_sensor.uhome_temperature_hors_plage
+    - entity: binary_sensor.ucan_defaut_solaire
+      name: 光伏发电故障
+    - entity: binary_sensor.uhome_connexion_cloud
+      alert_state: 'off'
+      name: UCANESS 云端连接中断
+    nav:
+    - title: 首页
+      icon: mdi:home
+      path: /ucan-demo-zh/accueil
+    - title: 能源
+      icon: mdi:home-battery
+      path: /ucan-demo-zh/energie
+    - title: Ucan
+      icon: mdi:robot-happy-outline
+      path: /ucan-demo-zh/ucan
+    - title: 统计
+      icon: mdi:chart-bar
+      path: /ucan-demo-zh/bilan
+    - title: 演示
+      icon: mdi:test-tube
+      path: /ucan-demo-zh/demo
+    cards:
+    - type: custom:ucaness-bilan-periode-card
+      periode: jour
+- title: 演示
+  path: demo
+  type: panel
+  cards:
+  - type: custom:ucaness-app-card
+    site: 家庭
+    nav:
+    - title: 首页
+      icon: mdi:home
+      path: /ucan-demo-zh/accueil
+    - title: 能源
+      icon: mdi:home-battery
+      path: /ucan-demo-zh/energie
+    - title: Ucan
+      icon: mdi:robot-happy-outline
+      path: /ucan-demo-zh/ucan
+    - title: 统计
+      icon: mdi:chart-bar
+      path: /ucan-demo-zh/bilan
+    - title: 演示
+      icon: mdi:test-tube
+      path: /ucan-demo-zh/demo
+    alert_entities:
+    - binary_sensor.uhome_defaut_batterie
+    - binary_sensor.uhome_temperature_hors_plage
+    - entity: binary_sensor.ucan_defaut_solaire
+      name: 光伏发电故障
+    - entity: binary_sensor.uhome_connexion_cloud
+      alert_state: 'off'
+      name: UCANESS 云端连接中断
+    cards:
+    - type: heading
+      heading: 演示
+      icon: mdi:test-tube
+    - type: custom:ucaness-shortcuts-card
+      items:
+      - name: Français
+        icon: mdi:translate
+        navigation_path: /ucan-demo/accueil
+      - name: English
+        icon: mdi:translate
+        navigation_path: /ucan-demo-en/accueil
+      - name: 中文
+        icon: mdi:translate
+        navigation_path: /ucan-demo-zh/accueil
+      - name: 个人资料
+        icon: mdi:account-cog
+        navigation_path: /profile/general
+    - type: markdown
+      content: '演示住宅：电池为**模拟**设备，回放真实测量数据。您在此处的任何操作都不会影响真实电池。
+
+
+        模拟器：荷电状态 {{ state_attr(''sensor.demo_simulateur'',''soc'') }} %，模式 {{ ''分时套利（Peak Fill）'' if (state_attr(''sensor.demo_simulateur'',''reglages'') or {}).get(''work_mode'') == 1 else ''自发自用（Match
+        Load）'' }}，模拟故障：{{ {''aucun'': ''无'', ''batterie'': ''电池'', ''temperature'': ''温度'', ''liaison'': ''云端连接'', ''champ'': ''光伏组串''}.get(states(''sensor.demo_simulateur''), states(''sensor.demo_simulateur''))
+        }}。'
+    - type: entities
+      title: 场景
+      entities:
+      - entity: script.demo_recalculer_la_recharge
+        name: 立即重新计算夜间充电
+      - entity: script.demo_defaut_batterie
+        name: 模拟电池故障
+      - entity: script.demo_temperature_trop_basse
+        name: 模拟电池温度过低
+      - entity: script.demo_perte_de_liaison
+        name: 模拟云端连接中断
+      - entity: script.demo_champ_solaire_arrete
+        name: 模拟光伏组串停止（MPPT 2）
+      - entity: script.demo_effacer_les_defauts
+        name: 清除模拟故障
+      - entity: script.demo_remettre_a_zero
+        name: 重置演示
+    - type: entities
+      title: 调度
+      entities:
+      - entity: input_boolean.jarvis_mode_simulation
+        name: 模拟模式（不发送指令）
+      - entity: input_number.jarvis_batterie_capacite
+        name: 电池总容量
+      - entity: input_number.jarvis_batterie_plancher
+        name: 最低荷电状态（100 − DOD）
+      - entity: input_number.jarvis_batterie_rendement
+        name: 充电或放电效率
+      - entity: input_number.jarvis_batterie_puissance_charge
+        name: 电网充电功率
+      - entity: input_number.jarvis_batterie_marge
+        name: 需求安全余量
+      - entity: input_number.jarvis_conso_journaliere
+        name: 默认日用电量
+    - type: entities
+      title: 电价
+      entities:
+      - entity: input_number.jarvis_prix_hp
+        name: 峰时电价
+      - entity: input_number.jarvis_prix_hc
+        name: 谷时电价
+      - entity: input_datetime.jarvis_hc_debut
+        name: 低谷时段开始
+      - entity: input_datetime.jarvis_hc_fin
+        name: 低谷时段结束
+    - type: logbook
+      title: 调度日志
+      hours_to_show: 48
+      target:
+        entity_id:
+        - sensor.demo_journal_zh
