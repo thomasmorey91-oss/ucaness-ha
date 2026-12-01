@@ -1,0 +1,8 @@
+# Port 80 déjà pris sur le serveur, port 443 libre :
+#   docker compose -f docker-compose.yml -f sans-port-80.yml up -d --build
+# Caddy n'écoute que sur 443 ; le certificat est obtenu par le défi TLS-ALPN sur 443.
+# Pas de redirection http → https : ouvrir directement https://<sous-domaine>/.
+services:
+  caddy:
+    ports: !override
+      - "443:443"
