@@ -2,6 +2,17 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 01/12/2026 (branche `lot-1bis-couplage-ac`)
+
+### Intégration 0.24.0 : couplage AC et passerelles solaires (lot 1 bis, partie testable sans site pilote)
+- `couplage_ac.py` (Python pur) : trois topologies, une source de référence par branche, sans double comptage — panneaux sur l'UHome (MPPT), sur micro-onduleurs (passerelle), ou les deux. Un site AC est reconnu même avec les MPPT à zéro. Consommation recalculée par bilan au point de raccordement, surplus AC.
+- Recette de la charge sur surplus AC, évaluée sur les mesures sans rien commander : surplus AC ≥ 500 W et batterie non pleine ⇒ soutirage moyen ≤ 50 W sur 10 min et ≤ 2 % de l'énergie chargée prise au réseau sur la journée (critères réglables, `criteres.py`).
+- Options : étape « Passerelle solaire » — choix d'une entité de puissance déjà présente dans Home Assistant (Enphase Envoy, Hoymiles, APsystems… repérés automatiquement), test de connexion (valeur, unité, date de dernière mesure), type d'installation (automatique par défaut). Aucune ressaisie, rien n'est recopié.
+- Nouveaux capteurs : `sensor.ucan_solaire_total` (W ; topologie et état de la passerelle en attributs) et `sensor.ucan_couplage_ac` (conforme, non conforme, pas assez de données ; site AC ou mixte seulement).
+- Registre des capacités : la passerelle devient un module ; la fonction « Solaire des micro-onduleurs » passe de « En attente » à « Active » quand elle répond.
+- Traductions en 7 langues (à faire relire). Tests : `tests/test_couplage_ac.py` (12) et 3 tests Home Assistant.
+- Reste en attente : confirmation par UCanPower du comportement de l'UHome sur un surplus AC externe, connecteurs Modbus (Hoymiles DTU-Pro) et APsystems ECU directs, intégration à Solcast et à l'optimiseur, recette sur un site pilote.
+
 ## 01/12/2026 (branche `readme-a-jour-0-23`)
 
 ### Documentation et tests

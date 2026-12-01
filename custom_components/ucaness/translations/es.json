@@ -42,7 +42,8 @@
           "configurer_mesure": "Elegir el contador del punto de conexión en el paso siguiente",
           "configurer_routage": "Configurar una carga con el excedente solar (simulación) en el paso siguiente",
           "configurer_recharge": "Configurar la recarga del vehículo en el paso siguiente",
-          "configurer_boucles": "Configurar la electricidad compartida (plataformas) en el paso siguiente"
+          "configurer_boucles": "Configurar la electricidad compartida (plataformas) en el paso siguiente",
+          "configurer_passerelle": "Conectar una pasarela solar (microinversores) en el siguiente paso"
         }
       },
       "vehicule_marque": {
@@ -188,6 +189,15 @@
           "retirer": "Quitar todas las plataformas conectadas",
           "demonstration": "Demostración: mostrar operaciones ficticias"
         }
+      },
+      "passerelle_pv": {
+        "title": "Pasarela solar (acoplamiento AC)",
+        "description": "Si sus paneles están en microinversores o en un inversor de red (lado AC) y no en la UHome, elija la entidad de potencia de su pasarela ya presente en Home Assistant (Enphase Envoy, Hoymiles, APsystems…). No se copia ni se controla nada. Pasarelas encontradas: {candidats}. Última prueba: {test}.",
+        "data": {
+          "passerelle": "Potencia producida por la pasarela",
+          "topologie": "Tipo de instalación",
+          "garder_si_muette": "Conservar esta pasarela aunque ahora no responda"
+        }
       }
     },
     "error": {
@@ -199,7 +209,8 @@
       "mesure_requise": "Elija la medida de potencia de la recarga.",
       "puissance_prise_invalide": "Potencia de una toma: entre 500 y 3.700 W.",
       "type_prise_invalide": "Tipo de toma desconocido.",
-      "adresse_invalide": "Indique un nombre y una dirección que empiece por https://."
+      "adresse_invalide": "Indique un nombre y una dirección que empiece por https://.",
+      "passerelle_muette": "La pasarela no responde ({test}). Revísela o marque la casilla para conservarla."
     }
   },
   "services": {
@@ -688,6 +699,15 @@
         "creuses": "Valle",
         "programme": "Franja programada"
       }
+    },
+    "topologie_solaire": {
+      "options": {
+        "auto": "Automático",
+        "dc": "Paneles en la UHome",
+        "ac": "Paneles en microinversores (AC)",
+        "mixte": "Ambos",
+        "sans": "Sin solar"
+      }
     }
   },
   "issues": {
@@ -1012,6 +1032,17 @@
       },
       "prevision_solaire_du_jour": {
         "name": "Previsión solar de hoy"
+      },
+      "solaire_total": {
+        "name": "Producción solar total"
+      },
+      "couplage_ac": {
+        "name": "Control del acoplamiento AC",
+        "state": {
+          "conforme": "Conforme",
+          "non_conforme": "No conforme",
+          "indetermine": "Datos insuficientes"
+        }
       }
     },
     "binary_sensor": {

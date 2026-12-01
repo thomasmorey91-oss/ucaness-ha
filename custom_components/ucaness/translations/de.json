@@ -42,7 +42,8 @@
           "configurer_mesure": "Im nächsten Schritt den Zähler am Netzanschlusspunkt wählen",
           "configurer_routage": "Im nächsten Schritt einen Verbraucher am Solarüberschuss einrichten (Simulation)",
           "configurer_recharge": "Im nächsten Schritt das Laden des Fahrzeugs einrichten",
-          "configurer_boucles": "Geteilten Strom (Plattformen) im nächsten Schritt einrichten"
+          "configurer_boucles": "Geteilten Strom (Plattformen) im nächsten Schritt einrichten",
+          "configurer_passerelle": "Im nächsten Schritt ein Solar-Gateway (Mikrowechselrichter) verbinden"
         }
       },
       "vehicule_marque": {
@@ -188,6 +189,15 @@
           "retirer": "Alle angebundenen Plattformen entfernen",
           "demonstration": "Demonstration: fiktive Projekte anzeigen"
         }
+      },
+      "passerelle_pv": {
+        "title": "Solar-Gateway (AC-Kopplung)",
+        "description": "Wenn Ihre Module an Mikrowechselrichtern oder einem Netzwechselrichter (AC-seitig) statt an der UHome hängen, wählen Sie die Leistungsentität ihres Gateways, die bereits in Home Assistant vorhanden ist (Enphase Envoy, Hoymiles, APsystems…). Nichts wird kopiert oder gesteuert. Gefundene Gateways: {candidats}. Letzter Test: {test}.",
+        "data": {
+          "passerelle": "Erzeugte Leistung des Gateways",
+          "topologie": "Art der Anlage",
+          "garder_si_muette": "Dieses Gateway behalten, auch wenn es gerade nicht antwortet"
+        }
       }
     },
     "error": {
@@ -199,7 +209,8 @@
       "mesure_requise": "Wählen Sie die Messung der Ladeleistung.",
       "puissance_prise_invalide": "Leistung einer Steckdose: zwischen 500 und 3.700 W.",
       "type_prise_invalide": "Unbekannter Steckdosentyp.",
-      "adresse_invalide": "Geben Sie einen Namen und eine Adresse mit https:// an."
+      "adresse_invalide": "Geben Sie einen Namen und eine Adresse mit https:// an.",
+      "passerelle_muette": "Das Gateway antwortet nicht ({test}). Prüfen Sie es oder setzen Sie das Häkchen, um es zu behalten."
     }
   },
   "services": {
@@ -688,6 +699,15 @@
         "creuses": "Niedertarif",
         "programme": "Zeitfenster"
       }
+    },
+    "topologie_solaire": {
+      "options": {
+        "auto": "Automatisch",
+        "dc": "Module an der UHome",
+        "ac": "Module an Mikrowechselrichtern (AC)",
+        "mixte": "Beides",
+        "sans": "Keine Solaranlage"
+      }
     }
   },
   "issues": {
@@ -1012,6 +1032,17 @@
       },
       "prevision_solaire_du_jour": {
         "name": "Solarprognose für heute"
+      },
+      "solaire_total": {
+        "name": "Gesamte Solarerzeugung"
+      },
+      "couplage_ac": {
+        "name": "Prüfung der AC-Kopplung",
+        "state": {
+          "conforme": "Konform",
+          "non_conforme": "Nicht konform",
+          "indetermine": "Zu wenige Daten"
+        }
       }
     },
     "binary_sensor": {

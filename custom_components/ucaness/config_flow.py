@@ -1,6 +1,7 @@
 """Assistant de configuration : identifiants UCANESS + ID EMS de l'appareil."""
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import voluptuous as vol
@@ -31,6 +32,8 @@ from .reglages import CONF_REGLAGES
 from .mesure_ha import CONF_MESURE, candidats as candidats_compteur, config as config_mesure
 from .routage_ha import CONF_ROUTAGE
 from .boucles_ha import CONF_BOUCLES, plateformes as plateformes_boucles
+from .couplage_ac_ha import CONF_COUPLAGE, candidats as candidats_passerelle, config as config_couplage
+from . import couplage_ac
 from .routage import MODES as MODES_ROUTAGE
 from . import ballon, recharge
 from .reglages import valeur as valeur_reglage
@@ -140,13 +143,14 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 CONF_WRITE_ENABLED: bool(user_input.get(CONF_WRITE_ENABLED, False)),
             }
             # Les réglages du pilotage (reglages.py) et le véhicule vivent aussi dans les options : on les garde.
-            for cle in (CONF_REGLAGES, CONF_VEHICULE, CONF_MESURE, CONF_ROUTAGE, CONF_RECHARGE, CONF_BOUCLES):
+            for cle in (CONF_REGLAGES, CONF_VEHICULE, CONF_MESURE, CONF_ROUTAGE, CONF_RECHARGE, CONF_BOUCLES, CONF_COUPLAGE):
                 if cle in options:
                     data[cle] = options[cle]
             self._data = data
             # Étapes cochées, dans cet ordre ; le véhicule (qui crée l'entrée) vient toujours en dernier.
             self._etapes = [etape for case, etape in (
                 ("configurer_mesure", self.async_step_mesure_reseau),
+                ("configurer_passerelle", self.async_step_passerelle_pv),
                 ("configurer_routage", self.async_step_routage_usage),
                 ("configurer_recharge", self.async_step_recharge_equipement),
                 ("configurer_boucles", self.async_step_boucles),
@@ -164,6 +168,7 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
                 ),
                 vol.Required(CONF_WRITE_ENABLED, default=options.get(CONF_WRITE_ENABLED, False)): bool,
                 vol.Optional("configurer_mesure", default=False): bool,
+                vol.Optional("configurer_passerelle", default=False): bool,
                 vol.Optional("configurer_routage", default=False): bool,
                 vol.Optional("configurer_recharge", default=False): bool,
                 vol.Optional("configurer_boucles", default=False): bool,
@@ -510,6 +515,42 @@ class UcanessOptionsFlow(config_entries.OptionsFlow):
         })
         return self.async_show_form(step_id="mesure_reseau", data_schema=schema, errors=errors,
                                     description_placeholders={"candidats": ", ".join(candidats_compteur(self.hass)[:5]) or "—"})
+
+    # ---------------------------------------------------------------- passerelle solaire (couplage AC)
+
+    async def async_step_passerelle_pv(self, user_input: dict[str, Any] | None = None):
+        """Passerelle des micro-onduleurs déjà présente dans Home Assistant, et type d'installation.
+
+        Lecture seule : l'entité choisie est lue telle quelle (rien n'est recopié ni commandé).
+        La connexion est testée avant d'enregistrer : valeur lisible, unité en W ou kW, mesure récente."""
+        actuel = config_couplage(dict(self.config_entry.options))
+        errors: dict[str, str] = {}
+        placeholders = {"candidats": ", ".join(candidats_passerelle(self.hass)[:5]) or "—", "test": "—"}
+        if user_input is not None:
+            entite = user_input.get("passerelle") or None
+            if entite:
+                etat = self.hass.states.get(entite)
+                test = couplage_ac.etat_passerelle(
+                    entite, etat.state if etat else None,
+                    etat.attributes.get("unit_of_measurement") if etat else None,
+                    etat.last_updated.timestamp() if etat else None, time.time(), None)
+                if not test.connectee and not user_input.get("garder_si_muette"):
+                    errors["passerelle"] = "passerelle_muette"
+                    placeholders["test"] = test.message
+            if not errors:
+                self._data[CONF_COUPLAGE] = {"passerelle": entite, "topologie": user_input.get("topologie", "auto")}
+                return await self._suivante()
+        proposee = actuel["passerelle"] or (candidats_passerelle(self.hass)[:1] or [None])[0]
+        schema = vol.Schema({
+            vol.Optional("passerelle", description={"suggested_value": proposee}): EntitySelector(
+                EntitySelectorConfig(domain="sensor", device_class="power")),
+            vol.Required("topologie", default=actuel["topologie"]): SelectSelector(
+                SelectSelectorConfig(options=list(couplage_ac.CHOIX), translation_key="topologie_solaire",
+                                     mode=SelectSelectorMode.LIST)),
+            vol.Optional("garder_si_muette", default=False): bool,
+        })
+        return self.async_show_form(step_id="passerelle_pv", data_schema=schema, errors=errors,
+                                    description_placeholders=placeholders)
 
     # ---------------------------------------------------------------- votre véhicule
 

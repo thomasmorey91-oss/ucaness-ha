@@ -42,7 +42,8 @@
           "configurer_mesure": "Choisir le compteur au point de raccordement à l'étape suivante",
           "configurer_routage": "Configurer une charge sur le surplus solaire (simulation) à l'étape suivante",
           "configurer_recharge": "Configurer la recharge du véhicule à l'étape suivante",
-          "configurer_boucles": "Configurer l'électricité partagée (plateformes) à l'étape suivante"
+          "configurer_boucles": "Configurer l'électricité partagée (plateformes) à l'étape suivante",
+          "configurer_passerelle": "Connecter une passerelle solaire (micro-onduleurs) à l'étape suivante"
         }
       },
       "vehicule_marque": {
@@ -188,6 +189,15 @@
           "retirer": "Retirer toutes les plateformes branchées",
           "demonstration": "Démonstration : afficher des opérations fictives"
         }
+      },
+      "passerelle_pv": {
+        "title": "Passerelle solaire (couplage AC)",
+        "description": "Si vos panneaux sont sur des micro-onduleurs ou un onduleur réseau (côté AC) et non sur l'UHome, choisissez l'entité de puissance de leur passerelle déjà présente dans Home Assistant (Enphase Envoy, Hoymiles, APsystems…). Rien n'est recopié ni commandé. Passerelles trouvées : {candidats}. Dernier test : {test}.",
+        "data": {
+          "passerelle": "Puissance produite par la passerelle",
+          "topologie": "Type d'installation",
+          "garder_si_muette": "Garder cette passerelle même si elle ne répond pas maintenant"
+        }
       }
     },
     "error": {
@@ -199,7 +209,8 @@
       "mesure_requise": "Choisissez la mesure de puissance de la recharge.",
       "puissance_prise_invalide": "Puissance d'une prise : entre 500 et 3 700 W.",
       "type_prise_invalide": "Type de prise inconnu.",
-      "adresse_invalide": "Indiquez un nom et une adresse qui commence par https://."
+      "adresse_invalide": "Indiquez un nom et une adresse qui commence par https://.",
+      "passerelle_muette": "La passerelle ne répond pas ({test}). Vérifiez-la, ou cochez la case pour la garder."
     }
   },
   "services": {
@@ -688,6 +699,15 @@
         "creuses": "Heures creuses",
         "programme": "Plage programmée"
       }
+    },
+    "topologie_solaire": {
+      "options": {
+        "auto": "Automatique",
+        "dc": "Panneaux sur l'UHome",
+        "ac": "Panneaux sur micro-onduleurs (AC)",
+        "mixte": "Les deux",
+        "sans": "Pas de solaire"
+      }
     }
   },
   "issues": {
@@ -1012,6 +1032,17 @@
       },
       "prevision_solaire_du_jour": {
         "name": "Prévision solaire du jour"
+      },
+      "solaire_total": {
+        "name": "Production solaire totale"
+      },
+      "couplage_ac": {
+        "name": "Contrôle du couplage AC",
+        "state": {
+          "conforme": "Conforme",
+          "non_conforme": "Non conforme",
+          "indetermine": "Pas assez de données"
+        }
       }
     },
     "binary_sensor": {

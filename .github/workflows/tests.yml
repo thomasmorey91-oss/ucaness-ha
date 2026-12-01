@@ -51,6 +51,8 @@ jobs:
         run: pytest -p no:homeassistant -p no:socket tests/test_routage.py
       - name: Surveillance de la production solaire
         run: pytest -p no:homeassistant -p no:socket tests/test_surveillance_pv.py
+      - name: Couplage AC et passerelles solaires
+        run: pytest -p no:homeassistant -p no:socket tests/test_couplage_ac.py
       - name: Électricité partagée
         run: pytest -p no:homeassistant -p no:socket tests/test_boucles.py
       - name: Suggestions chiffrées (lot 4)

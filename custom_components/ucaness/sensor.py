@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util, slugify
 
-from . import assistant, installation, mesure_ha, parser, vehicule_ha
+from . import assistant, couplage_ac, installation, mesure_ha, parser, vehicule_ha
 from .recommandation import TITRES as _TITRES_RECO
 
 
@@ -66,7 +66,8 @@ async def async_setup_entry(
          UcanessFonctions(coordinator, entry, "fonctions"), UcanessFonctions(coordinator, entry, "suggestions"),
          UcanessFonctions(coordinator, entry, "recharge_recommandee"),
          *(UcanessSolaireAbsorbe(coordinator, entry, c.id, c.nom) for c in coordinator.routage.charges),
-         UcanessCopieCiel(coordinator, entry, "couverture_nuageuse"), UcanessCopieCiel(coordinator, entry, "prevision_solaire_du_jour")]
+         UcanessCopieCiel(coordinator, entry, "couverture_nuageuse"), UcanessCopieCiel(coordinator, entry, "prevision_solaire_du_jour"),
+         UcanessCouplage(coordinator, entry, "solaire_total"), UcanessCouplage(coordinator, entry, "couplage_ac")]
     )
 
 
@@ -431,3 +432,59 @@ class UcanessCopieCiel(CoordinatorEntity[UcanessCoordinator], SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {"source": self._source()[0], "provenance": PROV_MESURE if self._cle == "couverture_nuageuse" else PROV_ESTIME}
+
+
+class UcanessCouplage(CoordinatorEntity[UcanessCoordinator], SensorEntity):
+    """Couplage AC (couplage_ac_ha.py), lecture seule :
+
+    - solaire_total : production solaire du site en W, une source par branche (MPPT de l'UHome,
+      passerelle des micro-onduleurs, ou les deux) ; attributs : topologie, état de la passerelle ;
+    - couplage_ac : recette de la charge sur surplus AC du jour (conforme, non conforme,
+      indéterminé) ; disponible seulement sur un site AC ou mixte."""
+
+    _attr_has_entity_name = True
+
+    def __init__(self, coordinator: UcanessCoordinator, entry: UcanessConfigEntry, cle: str) -> None:
+        super().__init__(coordinator)
+        self._cle = cle
+        self._attr_translation_key = cle
+        self._attr_unique_id = f"{entry.data[CONF_DEVICE_CODE]}_{cle}"
+        self._attr_device_info = device_info(entry, coordinator)
+        self.entity_id = f"sensor.ucan_{cle}"
+        if cle == "solaire_total":
+            self._attr_icon = "mdi:solar-power-variant"
+            self._attr_device_class = SensorDeviceClass.POWER
+            self._attr_state_class = SensorStateClass.MEASUREMENT
+            self._attr_native_unit_of_measurement = UnitOfPower.WATT
+            self._attr_suggested_display_precision = 0
+        else:
+            self._attr_icon = "mdi:transmission-tower-import"
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = [couplage_ac.CONFORME, couplage_ac.NON_CONFORME, couplage_ac.INDETERMINE]
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def _suivi(self):
+        return self.coordinator.couplage
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self._suivi.ecouter(self.async_write_ha_state))
+
+    @property
+    def available(self) -> bool:
+        if self._cle == "solaire_total":
+            return self._suivi.solaire_w is not None
+        return self._suivi.topologie in (couplage_ac.AC, couplage_ac.MIXTE)
+
+    @property
+    def native_value(self) -> float | str | None:
+        if self._cle == "solaire_total":
+            return None if self._suivi.solaire_w is None else round(self._suivi.solaire_w)
+        return self._suivi.controle.statut
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        if self._cle == "solaire_total":
+            return {**self._suivi.attributs_solaire(), "provenance": PROV_MESURE}
+        return {**self._suivi.controle.attributs(), "topologie": self._suivi.topologie}

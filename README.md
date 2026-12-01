@@ -143,6 +143,7 @@ pytest -p no:homeassistant -p no:socket tests/test_socle.py              # capac
 pytest -p no:homeassistant -p no:socket tests/test_mesure.py             # mesure au point de raccordement
 pytest -p no:homeassistant -p no:socket tests/test_routage.py            # routage du surplus
 pytest -p no:homeassistant -p no:socket tests/test_surveillance_pv.py    # surveillance de la production solaire
+pytest -p no:homeassistant -p no:socket tests/test_couplage_ac.py       # couplage AC et passerelles solaires
 pytest -p no:homeassistant -p no:socket tests/test_boucles.py            # électricité partagée
 pytest -p no:homeassistant -p no:socket tests/test_suggestions.py        # suggestions chiffrées
 pytest -p no:homeassistant -p no:socket tests/test_recharge.py           # profil de recharge
