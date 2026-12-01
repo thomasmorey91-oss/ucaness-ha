@@ -1896,3 +1896,49 @@ async def test_provenance_des_chiffres(hass, fake_client):
     assert len(mesures) > 10
     assert etats["sensor.ucaness_routage"]["provenance"] == "simule"
     assert etats["sensor.ucan_recharge_recommandee"]["provenance"] == "estime"
+
+
+async def test_couplage_ac_passerelle_choisie_dans_les_options(hass, fake_client):
+    """Lot 1 bis : passerelle Envoy FICTIVE déjà dans Home Assistant, choisie et testée dans les
+    options ; production totale sans double comptage ; module passerelle reconnu. Lecture seule."""
+    hass.states.async_set("sensor.envoy_test_current_power_production", "900",
+                          {"device_class": "power", "unit_of_measurement": "W"})
+    entry = await _entry_with_options(hass)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"scan_interval": 60, "write_enabled": False, "configurer_passerelle": True})
+    assert flow["step_id"] == "passerelle_pv"
+    # Passerelle muette : refusée, sauf si l'on choisit de la garder.
+    hass.states.async_set("sensor.envoy_muette_power", "unavailable", {"device_class": "power", "unit_of_measurement": "W"})
+    refus = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"passerelle": "sensor.envoy_muette_power", "topologie": "auto"})
+    assert refus["errors"] == {"passerelle": "passerelle_muette"}
+    fin = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"passerelle": "sensor.envoy_test_current_power_production", "topologie": "auto"})
+    assert fin["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options["couplage_ac"] == {"passerelle": "sensor.envoy_test_current_power_production", "topologie": "auto"}
+
+    # Les MPPT de l'onduleur FICTIF produisent (718 + 1 488 W) : site mixte, les deux branches s'additionnent.
+    solaire = hass.states.get("sensor.ucan_solaire_total")
+    assert solaire.attributes["topologie"] == "mixte"
+    assert float(solaire.state) == 718 + 1488 + 900
+    assert solaire.attributes["passerelle_connectee"] is True
+    assert hass.states.get("sensor.ucan_couplage_ac").state == "indetermine"     # pas encore de fenêtre
+    roles = {m.role: m.disponible for m in entry.runtime_data.fonctions.modules()}
+    assert roles["passerelle_pv"] is True
+
+
+async def test_couplage_ac_site_ac_avec_mppt_a_zero(hass, fake_client):
+    """Site AC déclaré : seule la passerelle compte, les MPPT sont ignorés (aucun double comptage)."""
+    hass.states.async_set("sensor.dtu_power", "1.5", {"device_class": "power", "unit_of_measurement": "kW"})
+    await _entry_with_options(hass, couplage_ac={"passerelle": "sensor.dtu_power", "topologie": "ac"})
+    solaire = hass.states.get("sensor.ucan_solaire_total")
+    assert float(solaire.state) == 1500 and solaire.attributes["topologie"] == "ac"
+    assert hass.states.get("sensor.ucan_couplage_ac").state != "unavailable"
+
+
+async def test_sans_passerelle_le_controle_ac_est_indisponible(hass, fake_client):
+    await _entry_with_options(hass, scan_interval=60)
+    assert hass.states.get("sensor.ucan_couplage_ac").state == "unavailable"
+    assert hass.states.get("sensor.ucan_solaire_total").attributes["topologie"] == "dc"

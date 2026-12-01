@@ -42,7 +42,8 @@
           "configurer_mesure": "Scegliere il contatore al punto di connessione nel passo successivo",
           "configurer_routage": "Configurare un carico sul surplus solare (simulazione) nel passo successivo",
           "configurer_recharge": "Configurare la ricarica del veicolo nel passo successivo",
-          "configurer_boucles": "Configurare l'elettricità condivisa (piattaforme) al passo successivo"
+          "configurer_boucles": "Configurare l'elettricità condivisa (piattaforme) al passo successivo",
+          "configurer_passerelle": "Collegare un gateway solare (microinverter) al passo successivo"
         }
       },
       "vehicule_marque": {
@@ -188,6 +189,15 @@
           "retirer": "Rimuovi tutte le piattaforme collegate",
           "demonstration": "Dimostrazione: mostra operazioni fittizie"
         }
+      },
+      "passerelle_pv": {
+        "title": "Gateway solare (accoppiamento AC)",
+        "description": "Se i pannelli sono collegati a microinverter o a un inverter di rete (lato AC) e non alla UHome, scegliete l'entità di potenza del loro gateway già presente in Home Assistant (Enphase Envoy, Hoymiles, APsystems…). Nulla viene copiato né comandato. Gateway trovati: {candidats}. Ultimo test: {test}.",
+        "data": {
+          "passerelle": "Potenza prodotta dal gateway",
+          "topologie": "Tipo di impianto",
+          "garder_si_muette": "Mantenere questo gateway anche se ora non risponde"
+        }
       }
     },
     "error": {
@@ -199,7 +209,8 @@
       "mesure_requise": "Scegliete la misura della potenza di ricarica.",
       "puissance_prise_invalide": "Potenza di una presa: tra 500 e 3.700 W.",
       "type_prise_invalide": "Tipo di presa sconosciuto.",
-      "adresse_invalide": "Indicate un nome e un indirizzo che inizia con https://."
+      "adresse_invalide": "Indicate un nome e un indirizzo che inizia con https://.",
+      "passerelle_muette": "Il gateway non risponde ({test}). Verificatelo o spuntate la casella per mantenerlo."
     }
   },
   "services": {
@@ -688,6 +699,15 @@
         "creuses": "Fascia economica",
         "programme": "Fascia programmata"
       }
+    },
+    "topologie_solaire": {
+      "options": {
+        "auto": "Automatico",
+        "dc": "Pannelli sulla UHome",
+        "ac": "Pannelli su microinverter (AC)",
+        "mixte": "Entrambi",
+        "sans": "Nessun impianto solare"
+      }
     }
   },
   "issues": {
@@ -1012,6 +1032,17 @@
       },
       "prevision_solaire_du_jour": {
         "name": "Previsione solare di oggi"
+      },
+      "solaire_total": {
+        "name": "Produzione solare totale"
+      },
+      "couplage_ac": {
+        "name": "Controllo dell'accoppiamento AC",
+        "state": {
+          "conforme": "Conforme",
+          "non_conforme": "Non conforme",
+          "indetermine": "Dati insufficienti"
+        }
       }
     },
     "binary_sensor": {

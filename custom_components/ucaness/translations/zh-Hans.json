@@ -42,7 +42,8 @@
           "configurer_mesure": "在下一步选择并网点电表",
           "configurer_routage": "在下一步配置一个使用光伏余电的负载（模拟）",
           "configurer_recharge": "在下一步配置车辆充电",
-          "configurer_boucles": "在下一步配置共享电力（平台）"
+          "configurer_boucles": "在下一步配置共享电力（平台）",
+          "configurer_passerelle": "在下一步连接光伏网关（微型逆变器）"
         }
       },
       "vehicule_marque": {
@@ -188,6 +189,15 @@
           "retirer": "移除所有已接入的平台",
           "demonstration": "演示：显示虚构项目"
         }
+      },
+      "passerelle_pv": {
+        "title": "光伏网关（交流耦合）",
+        "description": "如果您的光伏板接在微型逆变器或并网逆变器（交流侧）上，而不是接在 UHome 上，请选择 Home Assistant 中已有的网关功率实体（Enphase Envoy、Hoymiles、APsystems 等）。不会复制或控制任何内容。找到的网关：{candidats}。最近一次测试：{test}。",
+        "data": {
+          "passerelle": "网关发电功率",
+          "topologie": "安装类型",
+          "garder_si_muette": "即使网关当前无响应也保留"
+        }
       }
     },
     "error": {
@@ -199,7 +209,8 @@
       "mesure_requise": "请选择充电功率测量实体。",
       "puissance_prise_invalide": "插座功率：500 至 3700 W。",
       "type_prise_invalide": "未知的插座类型。",
-      "adresse_invalide": "请填写名称和以 https:// 开头的地址。"
+      "adresse_invalide": "请填写名称和以 https:// 开头的地址。",
+      "passerelle_muette": "网关无响应（{test}）。请检查网关，或勾选复选框以保留。"
     }
   },
   "services": {
@@ -688,6 +699,15 @@
         "creuses": "谷时",
         "programme": "预设时段"
       }
+    },
+    "topologie_solaire": {
+      "options": {
+        "auto": "自动",
+        "dc": "光伏板接在 UHome 上",
+        "ac": "光伏板接在微型逆变器上（交流）",
+        "mixte": "两者都有",
+        "sans": "无光伏"
+      }
     }
   },
   "issues": {
@@ -1012,6 +1032,17 @@
       },
       "prevision_solaire_du_jour": {
         "name": "今日光伏预测"
+      },
+      "solaire_total": {
+        "name": "光伏总发电功率"
+      },
+      "couplage_ac": {
+        "name": "交流耦合检查",
+        "state": {
+          "conforme": "合格",
+          "non_conforme": "不合格",
+          "indetermine": "数据不足"
+        }
       }
     },
     "binary_sensor": {

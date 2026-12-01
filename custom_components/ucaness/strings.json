@@ -42,7 +42,8 @@
           "configurer_mesure": "Choose the grid connection meter in the next step",
           "configurer_routage": "Configure a load on solar surplus (simulation) in the next step",
           "configurer_recharge": "Configure vehicle charging in the next step",
-          "configurer_boucles": "Configure shared electricity (platforms) in the next step"
+          "configurer_boucles": "Configure shared electricity (platforms) in the next step",
+          "configurer_passerelle": "Connect a solar gateway (micro-inverters) in the next step"
         }
       },
       "vehicule_marque": {
@@ -188,6 +189,15 @@
           "retirer": "Remove all connected platforms",
           "demonstration": "Demonstration: show fictitious operations"
         }
+      },
+      "passerelle_pv": {
+        "title": "Solar gateway (AC coupling)",
+        "description": "If your panels are on micro-inverters or a grid inverter (AC side) rather than on the UHome, choose the power entity of their gateway already in Home Assistant (Enphase Envoy, Hoymiles, APsystems…). Nothing is copied or controlled. Gateways found: {candidats}. Last test: {test}.",
+        "data": {
+          "passerelle": "Gateway production power",
+          "topologie": "Installation type",
+          "garder_si_muette": "Keep this gateway even if it is not answering now"
+        }
       }
     },
     "error": {
@@ -199,7 +209,8 @@
       "mesure_requise": "Select the charging power measurement.",
       "puissance_prise_invalide": "Socket power: between 500 and 3,700 W.",
       "type_prise_invalide": "Unknown socket type.",
-      "adresse_invalide": "Enter a name and an address starting with https://."
+      "adresse_invalide": "Enter a name and an address starting with https://.",
+      "passerelle_muette": "The gateway is not answering ({test}). Check it, or tick the box to keep it."
     }
   },
   "services": {
@@ -688,6 +699,15 @@
         "creuses": "Off-peak",
         "programme": "Scheduled window"
       }
+    },
+    "topologie_solaire": {
+      "options": {
+        "auto": "Automatic",
+        "dc": "Panels on the UHome",
+        "ac": "Panels on micro-inverters (AC)",
+        "mixte": "Both",
+        "sans": "No solar"
+      }
     }
   },
   "issues": {
@@ -1012,6 +1032,17 @@
       },
       "prevision_solaire_du_jour": {
         "name": "Today's solar forecast"
+      },
+      "solaire_total": {
+        "name": "Total solar production"
+      },
+      "couplage_ac": {
+        "name": "AC coupling check",
+        "state": {
+          "conforme": "Compliant",
+          "non_conforme": "Not compliant",
+          "indetermine": "Not enough data"
+        }
       }
     },
     "binary_sensor": {

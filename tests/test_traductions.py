@@ -101,7 +101,7 @@ def test_toutes_les_erreurs_ont_un_message_traduit():
     code = "".join(_source(f.name) for f in COMPOSANT.glob("*.py"))
     cles = set(re.findall(r'translation_key="(\w+)"', code)) | set(re.findall(r'"(reglage_\w+)"', code))
     cles |= set(re.findall(r'"((?:plages|mode)_(?:non_\w+|relecture_impossible))"', code))
-    cles -= {"type_tarif", "marque_vehicule", "gabarit", "phases", "sens_mesure", "type_charge", "mode_charge", "usage_charge", "equipement_recharge", "type_prise", "reprise_recharge", "presence_vehicule", "technologie_ballon", "commande_ballon"}   # clés de sélecteur
+    cles -= {"type_tarif", "marque_vehicule", "gabarit", "phases", "sens_mesure", "type_charge", "mode_charge", "usage_charge", "equipement_recharge", "type_prise", "reprise_recharge", "presence_vehicule", "technologie_ballon", "commande_ballon", "topologie_solaire"}   # clés de sélecteur
     assert len(cles) > 10
     assert sorted(f"exceptions.{c}.message" for c in cles if f"exceptions.{c}.message" not in REF) == []
 

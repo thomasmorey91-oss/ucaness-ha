@@ -42,7 +42,8 @@
           "configurer_mesure": "Escolher o contador do ponto de ligação no passo seguinte",
           "configurer_routage": "Configurar uma carga com o excedente solar (simulação) no passo seguinte",
           "configurer_recharge": "Configurar o carregamento do veículo no passo seguinte",
-          "configurer_boucles": "Configurar a eletricidade partilhada (plataformas) no passo seguinte"
+          "configurer_boucles": "Configurar a eletricidade partilhada (plataformas) no passo seguinte",
+          "configurer_passerelle": "Ligar um gateway solar (microinversores) no passo seguinte"
         }
       },
       "vehicule_marque": {
@@ -188,6 +189,15 @@
           "retirer": "Remover todas as plataformas ligadas",
           "demonstration": "Demonstração: mostrar operações fictícias"
         }
+      },
+      "passerelle_pv": {
+        "title": "Gateway solar (acoplamento AC)",
+        "description": "Se os seus painéis estão em microinversores ou num inversor de rede (lado AC) e não na UHome, escolha a entidade de potência do respetivo gateway já presente no Home Assistant (Enphase Envoy, Hoymiles, APsystems…). Nada é copiado nem comandado. Gateways encontrados: {candidats}. Último teste: {test}.",
+        "data": {
+          "passerelle": "Potência produzida pelo gateway",
+          "topologie": "Tipo de instalação",
+          "garder_si_muette": "Manter este gateway mesmo que agora não responda"
+        }
       }
     },
     "error": {
@@ -199,7 +209,8 @@
       "mesure_requise": "Escolha a medição da potência de carregamento.",
       "puissance_prise_invalide": "Potência de uma tomada: entre 500 e 3700 W.",
       "type_prise_invalide": "Tipo de tomada desconhecido.",
-      "adresse_invalide": "Indique um nome e um endereço que comece por https://."
+      "adresse_invalide": "Indique um nome e um endereço que comece por https://.",
+      "passerelle_muette": "O gateway não responde ({test}). Verifique-o ou marque a caixa para o manter."
     }
   },
   "services": {
@@ -688,6 +699,15 @@
         "creuses": "Vazio",
         "programme": "Período programado"
       }
+    },
+    "topologie_solaire": {
+      "options": {
+        "auto": "Automático",
+        "dc": "Painéis na UHome",
+        "ac": "Painéis em microinversores (AC)",
+        "mixte": "Ambos",
+        "sans": "Sem solar"
+      }
     }
   },
   "issues": {
@@ -1012,6 +1032,17 @@
       },
       "prevision_solaire_du_jour": {
         "name": "Previsão solar de hoje"
+      },
+      "solaire_total": {
+        "name": "Produção solar total"
+      },
+      "couplage_ac": {
+        "name": "Controlo do acoplamento AC",
+        "state": {
+          "conforme": "Conforme",
+          "non_conforme": "Não conforme",
+          "indetermine": "Dados insuficientes"
+        }
       }
     },
     "binary_sensor": {

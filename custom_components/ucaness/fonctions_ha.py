@@ -103,6 +103,10 @@ class Fonctions:
             if len(suivi.mesure.phases) > 1:
                 apports.add(cap.MESURE_PAR_PHASE)
             out.append(cap.Module(",".join(suivi.mesure.sources), "compteur_reseau", frozenset(apports)))
+        couplage = getattr(coordinator, "couplage", None)
+        if couplage is not None and couplage.passerelle.entite:
+            out.append(cap.Module(couplage.passerelle.entite, "passerelle_pv", frozenset({cap.PASSERELLE_PV}),
+                                  disponible=couplage.passerelle.connectee))
         prix_hp = reglages.valeur(self.hass, self.entry, "prix_hp")
         if isinstance(prix_hp, (int, float)) and prix_hp > 0:
             out.append(cap.Module("contrat", "tarif", frozenset({cap.TARIF})))
