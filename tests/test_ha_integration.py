@@ -1919,10 +1919,10 @@ async def test_couplage_ac_passerelle_choisie_dans_les_options(hass, fake_client
     await hass.async_block_till_done()
     assert entry.options["couplage_ac"] == {"passerelle": "sensor.envoy_test_current_power_production", "topologie": "auto"}
 
-    # Les MPPT de l'onduleur FICTIF produisent (718 + 1 488 W) : site mixte, les deux branches s'additionnent.
+    # L'onduleur FICTIF produit (2 172 W sur ses MPPT) : site mixte, les deux branches s'additionnent.
     solaire = hass.states.get("sensor.ucan_solaire_total")
     assert solaire.attributes["topologie"] == "mixte"
-    assert float(solaire.state) == 718 + 1488 + 900
+    assert float(solaire.state) == 2172 + 900
     assert solaire.attributes["passerelle_connectee"] is True
     assert hass.states.get("sensor.ucan_couplage_ac").state == "indetermine"     # pas encore de fenêtre
     roles = {m.role: m.disponible for m in entry.runtime_data.fonctions.modules()}
@@ -1942,3 +1942,20 @@ async def test_sans_passerelle_le_controle_ac_est_indisponible(hass, fake_client
     await _entry_with_options(hass, scan_interval=60)
     assert hass.states.get("sensor.ucan_couplage_ac").state == "unavailable"
     assert hass.states.get("sensor.ucan_solaire_total").attributes["topologie"] == "dc"
+
+
+async def test_couplage_ac_lit_l_onduleur_et_non_ses_entites(hass, fake_client):
+    """Constat du 01/12/2026 sur le Green : entités renommées (« sensor.uhome_6k_… ») et MPPT
+    inconnus la nuit. La production se lit dans les valeurs de l'onduleur : jamais indisponible
+    pour ces raisons."""
+    entry = await _entry_with_options(hass, scan_interval=60)
+    registre = er.async_get(hass)
+    for ancien in ("sensor.uhome_production_solaire_totale", "sensor.uhome_puissance_solaire"):
+        if registre.async_get(ancien):
+            registre.async_update_entity(ancien, new_entity_id=ancien.replace("uhome_", "uhome_6k_"))
+    hass.states.async_set("sensor.uhome_puissance_mppt_1", "unknown")
+    await hass.async_block_till_done()
+    entry.runtime_data.couplage._tick()
+    await hass.async_block_till_done()
+    solaire = hass.states.get("sensor.ucan_solaire_total")
+    assert solaire.state == "2172" and solaire.attributes["topologie"] == "dc"

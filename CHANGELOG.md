@@ -2,6 +2,12 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 01/12/2026 (branche `couplage-ac-valeurs-onduleur`)
+
+### Intégration 0.24.1 : correctif du couplage AC constaté sur le Green
+- `sensor.ucan_solaire_total` restait indisponible après le dépôt de la 0.24.0 : il lisait des entités par leur identifiant (`sensor.uhome_production_solaire_totale`, puissances des MPPT), or ces identifiants varient d'une installation à l'autre (`sensor.uhome_6k_…` sur le Green) et les puissances des MPPT sont inconnues la nuit. Les valeurs sont désormais lues dans l'onduleur (coordinateur) : puissance solaire (0 la nuit), production cumulée, puissance et charge de la batterie.
+- Test Home Assistant ajouté (entités renommées, MPPT inconnus).
+
 ## 01/12/2026 (branche `lot-1bis-couplage-ac`)
 
 ### Intégration 0.24.0 : couplage AC et passerelles solaires (lot 1 bis, partie testable sans site pilote)
