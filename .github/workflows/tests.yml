@@ -59,6 +59,16 @@ jobs:
         run: pytest -p no:homeassistant -p no:socket tests/test_recharge.py
       - name: Recharge recommandée (lot 3)
         run: pytest -p no:homeassistant -p no:socket tests/test_recommandation.py
+      - name: Chauffe-eau et eau chaude selon les habitudes
+        run: pytest -p no:homeassistant -p no:socket tests/test_ballon.py
+      - name: Recharge du véhicule en simulation (lot 3)
+        run: pytest -p no:homeassistant -p no:socket tests/test_recharge_sim.py
+      - name: Objectifs d'usage et simulateur de règle (lot 4)
+        run: pytest -p no:homeassistant -p no:socket tests/test_regles.py
+      - name: Textes de l'intégration traduits
+        run: pytest -p no:homeassistant -p no:socket tests/test_textes.py
+      - name: Simulateur d'UHome de la démonstration
+        run: pytest -p no:homeassistant -p no:socket tests/test_simulateur.py
       - name: Évaluation des offres d'électricité
         run: pytest -p no:homeassistant -p no:socket tests/test_tarifs.py
       - name: Grilles et offres de référence par pays
