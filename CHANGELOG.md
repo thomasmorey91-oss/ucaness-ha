@@ -2,6 +2,12 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 01/12/2026 (branche `readme-a-jour-0-23`)
+
+### Documentation et tests
+- `README.md` à jour des versions 0.7 à 0.23.2 : fonctions ajoutées (tableau), options du questionnaire, cinq actions (`ne_plus_proposer`, `recommander_recharge`, `deroger`, `simuler_regle`, `chercher_boucles`), limites (simulation, électricité partagée, relecture des traductions), liste des tests, contenu du dépôt (dont `demo/`), sources de la carte des boucles. Il annonçait encore la 0.6.0.
+- GitHub Actions lance aussi `tests/test_ballon.py`, `test_recharge_sim.py`, `test_regles.py`, `test_textes.py` et `test_simulateur.py`, qui n'y figuraient pas.
+
 ## 30/11/2026 (branche `demo-ucanpower`)
 
 ### Intégration 0.23.2 et démonstration

@@ -1,6 +1,6 @@
 # Intégration Home Assistant « UCANESS » (UCanpower UHome)
 
-Version 0.6.0, 27/11/2026. Testée sur un onduleur UHome 6K.
+Intégration 0.23.2 et cartes du tableau de bord 0.26.1, 30/11/2026. Testée sur un onduleur UHome 6K.
 
 > **Non officielle.** Les mesures sont lues par l'API du portail UCANESS (oss.ucaness.com), qui n'est pas documentée. Le pilotage passe par l'API tierce documentée d'UCanpower (chemins `/api/v1`, clé d'application).
 > **Lecture seule par défaut.** L'onduleur n'est piloté que si l'option « Écriture autorisée » est activée, et seulement sur deux points : le mode (autoconsommation ou arbitrage horaire) et les plages de charge. Tout autre réglage (DOD, hystérésis, courant, protections réseau, type de batterie, retour usine, commandes) est refusé par le client avant d'atteindre le réseau (§ 6 et § 8).
@@ -22,7 +22,28 @@ Nouveautés : voir `CHANGELOG.md`. Fonctions à venir : `docs/feuille-de-route.m
 | Assistant d'installation (0.4) | état de l'installation et étape suivante (`sensor.ucaness_installation`) |
 | Réglages du pilotage (0.4) | 9 nombres, 2 heures, 2 interrupteurs et 1 liste (capacité, plancher, contrat, panneaux solaires…) |
 
-**Langues (0.5.0 à 0.5.4).** Les écrans de l'intégration (connexion, options, assistant d'installation, actions), les noms des entités et les messages d'erreur suivent la langue de votre profil Home Assistant : français, anglais, chinois simplifié (0.5.1), allemand (0.5.2 ; tutoiement depuis la 0.5.3, comme le reste de Home Assistant), italien, espagnol ou portugais du Portugal (0.5.4). Toute autre langue s'affiche en anglais. Les cartes du tableau de bord sont traduites dans les mêmes langues (0.6.0, puis 0.6.1 pour l'italien, l'espagnol et le portugais) (`dashboard/README.md`). Restent en français pour l'instant : les textes calculés par le moteur (explications, conseils, résultats des actions `evaluer_offres` et `simuler`) et le pilotage (packages YAML).
+**Fonctions ajoutées depuis la 0.7.** Toutes se règlent dans les options de l'intégration (§ 8). **Tout ce qui commanderait un appareil fonctionne en simulation** : Ucan calcule et journalise ce qu'il ferait, aucun relais, aucune borne ni aucun chauffe-eau n'est commandé. Le passage en réel viendra après 7 jours de simulation relus et validés.
+
+| Fonction | Ce qu'elle apporte | Entités et actions |
+|---|---|---|
+| Véhicule électrique (0.7) | Choix du véhicule dans un catalogue (1 157 versions, dix modèles les plus vendus du pays en tête), plan de recharge calculé (surplus solaire d'abord, puis heures les moins chères) | `sensor.ucaness_vehicule`, `ucaness.planifier_recharge_vehicule`, `ucaness.definir_image_vehicule` |
+| Mesure au point de raccordement (0.8, 0.10) | Puissance réseau mesurée par un compteur local (Shelly, TIC, P1…), une entité totale ou une par phase, avec contrôle du sens et de l'unité ; à défaut, la pince de l'UHome lue toutes les 15 s, réservée aux charges lentes | `sensor.ucaness_reseau_mesure`, `sensor.ucaness_surplus` |
+| Routage du surplus (0.9, simulation) | Charges sur le surplus solaire (relais, puissance, priorité, mode, part solaire, créneau), décision toutes les 30 s avec durées minimales et hystérésis | `sensor.ucaness_routage` |
+| Fonctions disponibles et suggestions (0.11) | Liste de ce qu'Ucan sait faire chez vous et de ce qui manque ; chaque soir, le gain qu'un module manquant aurait apporté sur les 30 derniers jours, en fourchette annuelle | `sensor.ucaness_fonctions`, `sensor.ucan_suggestions`, `ucaness.ne_plus_proposer` |
+| Recharge du véhicule (0.12 à 0.14, simulation) | Questionnaire sans marque supposée (borne pilotable, prise commandée ou recharge observée), habitudes, stratégie recommandée avec motifs et alternatives, recharge simulée à la puissance permise | `sensor.ucan_recharge_recommandee`, `sensor.ucan_recharge_simulee`, `ucaness.recommander_recharge` |
+| Chauffe-eau (0.13, simulation) | Questionnaire par technologie (électrique, thermodynamique), conseil de câblage et de réglage, complément en heures creuses selon les habitudes de puisage | via `sensor.ucaness_routage` |
+| Arbitrage entre charges (0.15) | Priorité du véhicule face au chauffe-eau et aux autres charges | — |
+| Commandes et dérogations (0.16, 0.17) | Marche ou arrêt imposés 2, 4 ou 10 h, retour seul au mode prévu ; activation d'une fonction depuis le tableau de bord | `ucaness.deroger` |
+| Textes traduits et provenance (0.17, 0.18) | Phrases de l'intégration dans les sept langues ; chaque chiffre marqué mesuré, estimé ou simulé | attributs `provenance`, `motif_code` |
+| Objectifs d'usage (0.19) | Rejeu d'une règle d'appareil sur le surplus réellement injecté : objectif tenu ou non chaque jour, coût, gain | `ucaness.simuler_regle` |
+| Suivi après l'ajout d'un module (0.20) | Trente jours après la mise en service d'une fonction, gain mesuré face à l'estimation d'avant | attribut `suivis` de `sensor.ucan_suggestions`, `sensor.ucan_solaire_absorbe_<charge>` |
+| Surveillance de la production solaire (0.21, 0.22) | Champ de panneaux arrêté, écart entre les deux champs, baisse du rendement par ciel clair (salissure, ombre) | `binary_sensor.ucan_defaut_solaire` |
+| Électricité partagée (0.23) | Recherche, autour d'une commune, des opérations d'autoconsommation collective publiées par les plateformes branchées, en liste ou sur une carte | `ucaness.chercher_boucles` |
+| Démonstration (0.23.2) | Home Assistant de démonstration branché sur un UHome simulé, pour faire essayer Ucan sans donner accès à une vraie installation (`demo/README.md`) | variable `UCANESS_BASE_URL`, réservée à la démonstration |
+
+Le détail de chaque version est dans `CHANGELOG.md`, les cartes du tableau de bord dans `dashboard/README.md`.
+
+**Langues (0.5.0 à 0.5.4).** Les écrans de l'intégration (connexion, options, assistant d'installation, actions), les noms des entités et les messages d'erreur suivent la langue de votre profil Home Assistant : français, anglais, chinois simplifié (0.5.1), allemand (0.5.2 ; tutoiement depuis la 0.5.3, comme le reste de Home Assistant), italien, espagnol ou portugais du Portugal (0.5.4). Toute autre langue s'affiche en anglais. Les cartes du tableau de bord sont traduites dans les mêmes langues (0.6.0, puis 0.6.1 pour l'italien, l'espagnol et le portugais) (`dashboard/README.md`). Depuis la 0.17, les phrases produites par l'intégration (motifs, prochaine action, recommandation, suggestions, conseils) sont aussi traduites (`donnees/textes.json`). Restent en français pour l'instant : les résultats des actions `evaluer_offres` et `simuler`, et le pilotage (packages YAML).
 - Le français est la langue de référence (`translations/fr.json`) ; `tests/test_traductions.py` vérifie que chaque langue a les mêmes clés et les mêmes paramètres.
 - Identifiants : en français, les entités gardent les identifiants d'avant (`sensor.uhome_production_solaire_totale`…). Dans une autre langue, les entités qui n'ont pas d'identifiant fixe prennent un identifiant tiré de leur nom dans cette langue (allemand, anglais…) ou, pour le chinois, du nom anglais (règle de Home Assistant). Les entités lues par le pilotage et le tableau de bord ont un identifiant fixe, quelle que soit la langue.
 - `select.ucaness_type_tarif` a désormais pour état `hphc` ou `base` (affichés « Heures pleines / heures creuses » et « Base ») ; l'entrée du package `input_select.jarvis_type_tarif` garde ses textes.
@@ -46,7 +67,17 @@ Le script demande votre e-mail, votre mot de passe (saisie masquée) et votre **
 4. Saisissez l'e-mail, le mot de passe et l'ID EMS.
 5. Facultatif : **Configurer** permet de changer la fréquence d'interrogation (60 s par défaut, 30 s minimum).
 
-Compatibilité : tests automatiques sous Home Assistant 2026.2.3 (§ 7), tests réussis aussi sous 2026.10.4 ; version 0.3.0 en service sous Home Assistant 2026.11. La version 0.4.0 n'a pas encore été essayée sur une installation réelle (§ 5).
+Compatibilité : tests automatiques sous Home Assistant 2026.2.3 (§ 7), tests réussis aussi sous 2026.10.4 ; en service sur une installation réelle sous Home Assistant 2026.11. Les fonctions récentes n'ont pas toutes été essayées sur une installation réelle (§ 5).
+
+**Options ajoutées depuis la 0.7** (Paramètres → Appareils et services → UCANESS → Configurer). Les cases cochées sur le premier écran s'enchaînent dans l'ordre : compteur, charge sur le surplus, recharge, véhicule, électricité partagée.
+
+| Case | Ce qu'elle ouvre |
+|---|---|
+| Choisir le compteur au point de raccordement | Entité de puissance totale ou une par phase, sens de la mesure |
+| Configurer une charge sur le surplus solaire | Relais, type, puissance, priorité, mode, part solaire, créneau, usage (chauffe-eau, piscine, pompe à chaleur, autre) ; questionnaire du chauffe-eau |
+| Configurer la recharge du véhicule | Équipement (borne, prise ou recharge observée), raccordement, habitudes, priorité face aux autres charges |
+| Configurer votre véhicule électrique | Marque, modèle, version et caractéristiques (§ 8) |
+| Configurer l'électricité partagée | Plateformes branchées (nom, adresse, clé d'API) ; option « Démonstration » avec des boucles fictives |
 
 **Assistant d'installation.** Une fois la batterie connectée, l'intégration vous guide une étape à la fois vers une installation complète du pilotage, en 9 étapes : connexion, pilotage installé, mesures reconnues par le pilotage, capacité de la batterie, panneaux solaires, contrat d'électricité, jours ouvrés, prévision solaire (s'il y a des panneaux), notifications (facultative).
 - L'étape suivante apparaît dans **Paramètres → Système → Réparations**, avec la raison de l'étape et un lien vers l'écran où la faire. Elle disparaît d'elle-même une fois faite (à la lecture suivante de l'onduleur), et la suivante prend sa place.
@@ -79,6 +110,9 @@ Tableau de bord Énergie (Paramètres → Tableaux de bord → Énergie) :
 - **Codes d'alarme à interpréter.** Le pack batterie peut remonter un « code alarme » brut non nul alors que le résumé batterie affiche 0. Seul ce résumé (alarme et défaut) déclenche le capteur « Défaut ou alarme batterie ». Le sens des codes est à demander à UCanpower.
 - **Codes défaut 001 à 049 du manuel** : le journal d'événements du portail est vide pour l'instant, il n'a donc pas encore été possible de voir sous quelle forme ils remontent.
 - **Assistant d'installation (0.4.0)** : les liens et les écrans de questions des réparations sont testés dans un Home Assistant de test, pas encore sur une installation réelle.
+- **Commandes en simulation** : routage du surplus, chauffe-eau, recharge du véhicule et dérogations ne commandent encore rien. Les dérogations sont perdues au redémarrage de Home Assistant.
+- **Électricité partagée** : aucune plateforme n'est encore branchée ; seule l'option « Démonstration » montre des résultats, fictifs et signalés comme tels. Carte sur fond Plan IGN : couvre la France seulement.
+- **Traductions** : les textes en anglais, allemand, italien, espagnol, portugais et chinois n'ont pas encore été relus par des locuteurs natifs.
 - **Rythme d'interrogation** : aucune limite d'appels n'est connue. Le portail web interroge toutes les 10 s ; l'intégration le fait toutes les 60 s par défaut.
 
 ## 6. Points d'accès utilisés (tous en lecture)
@@ -99,20 +133,33 @@ Chemins d'écriture repérés sur le portail, **volontairement bloqués** : `/de
 Dépendances (Python 3.13) : `pip install -r requirements_test.txt`. Les mêmes commandes tournent dans GitHub Actions à chaque envoi et à chaque demande de fusion (`.github/workflows/tests.yml`) ; le rendu dans Chrome y est facultatif.
 
 ```
-pytest -p no:homeassistant -p no:socket tests/test_client_and_parser.py   # client et décodage (9 tests)
-pytest -p no:homeassistant -p no:socket tests/test_pilotage.py           # signature, garde-fous, écriture et relecture (29 tests)
-pytest tests/test_ha_integration.py                                       # dans Home Assistant (37 tests)
-pytest -p no:homeassistant -p no:socket tests/test_installation.py       # assistant d'installation (28 tests)
-pytest -p no:homeassistant -p no:socket tests/test_tarifs.py             # évaluation des offres d'électricité (47 tests)
-pytest -p no:homeassistant -p no:socket tests/test_catalogues.py         # grilles et offres de référence par pays (53 tests)
-pytest -p no:homeassistant tests/test_optimiseur.py                      # moteur du tarif dynamique (20 tests)
-pytest tools/dimensionnement/tests -q                                     # analyse et dimensionnement (14 tests, dont 1 qui demande le paquet breos)
-pytest -p no:homeassistant -p no:socket dashboard/tests -q                # tableau de bord et générateur de maison (10 tests), rendu dans Chrome (15 tests, ignorés sans Chrome)
+pytest tests/test_ha_integration.py                                       # dans Home Assistant
+pytest -p no:homeassistant -p no:socket tests/test_client_and_parser.py   # client et décodage
+pytest -p no:homeassistant -p no:socket tests/test_pilotage.py           # signature, garde-fous, écriture et relecture
+pytest -p no:homeassistant -p no:socket tests/test_traductions.py        # mêmes clés dans les sept langues
+pytest -p no:homeassistant -p no:socket tests/test_installation.py       # assistant d'installation
+pytest -p no:homeassistant -p no:socket tests/test_mise_en_service.py    # mise en service (lot 0 bis)
+pytest -p no:homeassistant -p no:socket tests/test_socle.py              # capacités, critères, journal (lot 0)
+pytest -p no:homeassistant -p no:socket tests/test_mesure.py             # mesure au point de raccordement
+pytest -p no:homeassistant -p no:socket tests/test_routage.py            # routage du surplus
+pytest -p no:homeassistant -p no:socket tests/test_surveillance_pv.py    # surveillance de la production solaire
+pytest -p no:homeassistant -p no:socket tests/test_boucles.py            # électricité partagée
+pytest -p no:homeassistant -p no:socket tests/test_suggestions.py        # suggestions chiffrées
+pytest -p no:homeassistant -p no:socket tests/test_recharge.py           # profil de recharge
+pytest -p no:homeassistant -p no:socket tests/test_recommandation.py     # recharge recommandée
+pytest -p no:homeassistant -p no:socket tests/test_tarifs.py             # évaluation des offres d'électricité
+pytest -p no:homeassistant -p no:socket tests/test_catalogues.py         # grilles et offres de référence par pays
+pytest -p no:homeassistant -p no:socket tests/test_vehicules.py          # véhicule et plan de recharge
+pytest -p no:homeassistant tests/test_optimiseur.py                      # moteur du tarif dynamique
+pytest tools/dimensionnement/tests -q                                     # analyse et dimensionnement (1 test demande le paquet breos)
+pytest -p no:homeassistant -p no:socket dashboard/tests -q                # cartes du tableau de bord (rendu dans Chrome ignoré sans Chrome)
+pytest -p no:homeassistant -p no:socket tests/test_ballon.py tests/test_recharge_sim.py tests/test_regles.py tests/test_textes.py   # chauffe-eau, recharge simulée, règles, textes
+pytest -p no:homeassistant -p no:socket tests/test_simulateur.py           # simulateur d'UHome de la démonstration
 ```
 
 Tests du pilotage : voir `pilotage/README.md` (§ Tests). Un contrôle refuse aussi tout fichier qui contient encore un marqueur de conflit de fusion.
 
-## 8. Pilotage (versions 0.2 à 0.4)
+## 8. Pilotage et actions
 
 ### Options de l'intégration (Paramètres → Appareils et services → UCANESS → Configurer)
 
@@ -137,6 +184,11 @@ Tests du pilotage : voir `pilotage/README.md` (§ Tests). Un contrôle refuse au
 | `ucaness.plages_depuis_plan` (0.3) | Calcul seul : traduit le plan batterie d'EMHASS (ou de tout autre moteur) en 3 plages de charge au plus. Réponse : `plages`, `fenetres` (fenêtres datées retenues), `nombre_fenetres` (fenêtres trouvées, depuis la 0.3.1), énergie retenue et écartée |
 | `ucaness.planifier_recharge_vehicule` (0.7) | Calcul seul, rien n'est envoyé à la borne : énergie à prendre = (charge visée − charge actuelle) × capacité utile, pertes de charge comprises (90 %) ; puissance = la plus faible de la borne et du chargeur du véhicule ; créneaux d'une heure jusqu'au départ (7 h 30 le lendemain par défaut, 7 jours au plus), le surplus solaire prévu (Solcast, moins la consommation moyenne de la maison) d'abord, valorisé au prix de revente, puis les heures les moins chères. Les plages qui prennent sur le réseau portent `tenir_batterie_maison: true` : la batterie de la maison ne doit pas se vider dans la voiture. Charge actuelle : celle transmise par la voiture (entité choisie dans les options), sinon `soc_actuel` |
 | `ucaness.definir_image_vehicule` (0.7) | Enregistre l'image de la voiture affichée sur la carte du véhicule (adresse servie par Home Assistant, `/api/image/serve/…` ou `/local/…`) ; vide pour revenir à la silhouette |
+| `ucaness.ne_plus_proposer` (0.11) | Ucan cesse de proposer le module qui débloquerait une fonction (`fonction`) ; `retablir: true` le propose de nouveau. Rien d'autre n'est modifié |
+| `ucaness.recommander_recharge` (0.12) | Calcul seul : stratégie de recharge adaptée à l'équipement, au véhicule, aux habitudes, au surplus mesuré et au contrat, avec ses motifs, hypothèses, alternatives et les données manquantes |
+| `ucaness.deroger` (0.16) | Marche ou arrêt imposés pendant 2, 4 ou 10 h sur une charge du routage, ou sur la recharge du véhicule (`charge: recharge_vehicule`) ; le mode reprend seul à l'échéance, « lever » annule. Simulation : rien n'est commandé |
+| `ucaness.simuler_regle` (0.19) | Calcul seul : rejoue une règle d'appareil (puissance, mode, part solaire, plage, objectif en kWh avant une heure) sur le surplus réellement injecté les jours passés ; objectif tenu ou non chaque jour, coût et gain |
+| `ucaness.chercher_boucles` (0.23) | Lecture seule : opérations d'autoconsommation collective publiées par les plateformes branchées, autour d'une commune (celle de Home Assistant par défaut), dans un rayon de 2, 10 ou 20 km ; filtre « recrute des particuliers ». L'adhésion se fait sur la plateforme |
 
 Chaque écriture est journalisée, puis relue sur l'onduleur. Si la relecture ne correspond pas, l'action échoue : un script qui enchaîne plages puis mode s'arrête avant de changer de mode.
 
@@ -170,17 +222,24 @@ Chaque écriture est journalisée, puis relue sur l'onduleur. Si la relecture ne
 | `dashboard/` | Tableau de bord « UCANESS HOME ASSISTANT » dans le style du portail UCANESS : maison en direct au centre, pilotage des appareils autour, onglet Batterie (`dashboard/README.md`). Prérequis pour afficher sa propre maison : `dashboard/MAISON.md` |
 | `docs/api-ucanpower.md` | Synthèse de l'API tierce UCanpower et constats sur le modèle `mr` |
 | `docs/etat-de-l-art.md` | Projets existants (EMHASS, batcontrol, Predbat, PVGIS, pvlib, BREOS), ce que ce dépôt en reprend |
-| `docs/feuille-de-route.md` | Fonctions spécifiées, pas encore développées (météo, mode alerte avant une coupure, plusieurs pays) |
+| `docs/feuille-de-route.md` | Fonctions spécifiées, pas encore développées (météo, mode alerte avant une coupure, plusieurs pays), et sujets à trancher en fin de plan |
 | `docs/ucan-conversation.md` | Conversation avec Ucan par un assistant relié à Home Assistant (ha-mcp), en lecture seule |
+| `docs/boucles-contrat-api.md` | Contrat d'API qu'une plateforme d'électricité partagée publie pour être trouvée par Ucan (0.23) |
+| `docs/lot-0bis-synthese.md` | Synthèse des lots 0 et 0 bis : socle commun et mise en service |
+| `docs/demo/` | Démonstration de la mise en service, page HTML autonome |
+| `demo/` | Démonstration : Home Assistant et simulateur d'UHome (portail et API tierce imités, batterie modélisée, mesures rejouées), compte invité, scénarios de défaut, déploiement Docker avec HTTPS (`demo/README.md`) |
+| `custom_components/ucaness/donnees/` | Catalogue des véhicules, meilleures ventes par pays, textes traduits (`textes.json`), matrice des capacités par modèle d'onduleur |
 | `custom_components/ucaness/donnees/vehicules.json` | Catalogue des véhicules électriques extrait d'OpenEV Data (licence CDLA-Permissive-2.0), reconstruit par `tools/vehicules/construire_catalogue.py` |
 | `CHANGELOG.md` | Journal des changements |
-| `tools/` | Sonde en lecture seule à lancer hors de Home Assistant ; `tools/dimensionnement/` : analyse de l'installation et préconisation de solaire et de batterie, jusqu'à l'autonomie totale |
+| `tools/` | Sonde en lecture seule à lancer hors de Home Assistant ; `tools/dimensionnement/` : analyse de l'installation et préconisation de solaire et de batterie, jusqu'à l'autonomie totale ; `tools/vehicules/` : construction du catalogue des véhicules et détourage facultatif des photos |
 
 ## 10. Licence
 
 MIT, voir le fichier `LICENSE`. Projet indépendant, sans lien avec UCanpower.
 
 Catalogue des véhicules (`custom_components/ucaness/donnees/vehicules.json`) : données d'[OpenEV Data](https://github.com/open-ev-data/open-ev-data-dataset), licence [CDLA-Permissive-2.0](https://cdla.dev/permissive-2-0/), extraites et réduites (marque, modèle, année, version, capacité, puissance de charge, phases, consommation). Les valeurs sont proposées à l'utilisateur, qui les confirme ou les corrige.
+
+Électricité partagée : centre des communes par [geo.api.gouv.fr](https://geo.api.gouv.fr) ; fond de carte Plan IGN de la Géoplateforme, [licence ouverte Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/), sans clé.
 
 ---
 
