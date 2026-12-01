@@ -27,10 +27,13 @@ from .coordinator import UcanessConfigEntry
 
 CONF_COUPLAGE = "couplage_ac"      # options : {"passerelle": entity_id | None, "topologie": "auto" | …}
 INTERVALLE = timedelta(seconds=15)
-E_MPPT = ("sensor.uhome_puissance_mppt_1", "sensor.uhome_puissance_mppt_2")
-E_MPPT_CUMUL = "sensor.uhome_production_solaire_totale"
-E_BATTERIE = "sensor.uhome_puissance_batterie"
-E_SOC = "sensor.uhome_soc"
+# Valeurs de l'onduleur lues dans le coordinateur (parser.MEASURES), pas dans les entités : leurs
+# identifiants varient d'une installation à l'autre (ex. « sensor.uhome_6k_… »), et les puissances
+# des MPPT sont inconnues la nuit alors que la puissance solaire y vaut 0.
+V_SOLAIRE_UHOME = "solar_power"          # MPPT 1 + 2, 0 la nuit
+V_SOLAIRE_CUMUL = "energy_solar_total"   # kWh depuis la mise en service
+V_BATTERIE = "battery_power"             # charge > 0
+V_SOC = "soc"
 
 
 def config(options: dict[str, Any]) -> dict[str, Any]:
@@ -53,11 +56,10 @@ def candidats(hass: HomeAssistant) -> list[str]:
     return cac.proposer_passerelles(entites)
 
 
-def _nombre(hass: HomeAssistant, entite: str) -> float | None:
-    etat = hass.states.get(entite)
+def _valeur(valeurs: dict[str, Any], cle: str) -> float | None:
     try:
-        return float(etat.state) if etat is not None else None
-    except (TypeError, ValueError):
+        return float(valeurs[cle])
+    except (KeyError, TypeError, ValueError):
         return None
 
 
@@ -104,21 +106,21 @@ class SuiviCouplage:
         self.passerelle = cac.etat_passerelle(
             entite, etat.state if etat else None, etat.attributes.get("unit_of_measurement") if etat else None,
             etat.last_updated.timestamp() if etat else None, maintenant, plateforme)
-        self.topologie = cac.topologie(self.cfg["topologie"], bool(entite),
-                                       _nombre(self.hass, E_MPPT_CUMUL))
-        mppt = [_nombre(self.hass, e) for e in E_MPPT]
-        mppt_w = None if all(v is None for v in mppt) else sum(v or 0.0 for v in mppt)
+        coordinator = self.entry.runtime_data
+        valeurs = (coordinator.data or {}).get("values", {}) if coordinator.last_update_success else {}
+        self.topologie = cac.topologie(self.cfg["topologie"], bool(entite), _valeur(valeurs, V_SOLAIRE_CUMUL))
+        mppt_w = _valeur(valeurs, V_SOLAIRE_UHOME)
         passerelle_w = self.passerelle.puissance_w if self.passerelle.connectee else None
         self.solaire_w = cac.solaire_w(self.topologie, mppt_w, passerelle_w)
         # Réseau : compteur au point de raccordement, seulement frais (sinon pas de bilan).
         suivi = getattr(self.entry.runtime_data, "suivi_mesure", None)
         reseau = suivi.mesure.reseau_w if suivi is not None and suivi.mesure.fraiche else None
-        batterie = _nombre(self.hass, E_BATTERIE)
+        batterie = _valeur(valeurs, V_BATTERIE)
         self.maison_w = cac.maison_w(reseau, self.solaire_w, batterie)
         self.surplus_ac_w = cac.surplus_ac_w(self.topologie, passerelle_w, self.maison_w)
         if self.topologie in (cac.AC, cac.MIXTE):
             self.controle.ajouter(cac.Echantillon(maintenant, self.surplus_ac_w, batterie, reseau,
-                                                  _nombre(self.hass, E_SOC)),
+                                                  _valeur(valeurs, V_SOC)),
                                   dt_util.now().date().isoformat())
 
     def attributs_solaire(self) -> dict[str, Any]:
