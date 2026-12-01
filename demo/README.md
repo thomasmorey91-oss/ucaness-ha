@@ -109,6 +109,11 @@ docker compose run --rm provision
 ```
 La mise en service affiche « Démonstration prête. ». Ouvrir `https://<sous-domaine>/ucan-demo/accueil`.
 
+**Port 80 déjà pris sur le serveur** (port 443 libre) : ajouter `-f sans-port-80.yml` aux commandes
+`docker compose` (`up`, `run`, `restart`, `logs`…), par exemple
+`docker compose -f docker-compose.yml -f sans-port-80.yml up -d --build`. Caddy n'écoute alors que sur
+443 et obtient le certificat par le défi TLS-ALPN ; il n'y a pas de redirection http → https.
+
 ## 4. Exploitation
 
 | Besoin | Commande (dans `ucaness-ha/demo`) |
