@@ -2,6 +2,14 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 03/12/2026 (branche `sortie-secours-detectee`)
+
+### Intégration 0.24.2 : sortie de secours reconnue
+- La fonction « Mode alerte avant une coupure » restait « En attente du raccordement de la sortie de secours » même une fois la sortie raccordée : aucun module n'apportait la sortie de secours au registre des capacités. Constaté sur le Green le 03/12/2026, après le raccordement de 8 circuits sur la sortie LOAD de l'UHome.
+- Le réglage « Sortie de secours raccordée » du package `jarvis_secours.yaml` (`input_boolean.jarvis_secours_cablee`) apporte désormais le module `sortie_secours` quand il est allumé. Ni l'onduleur ni l'API ne disent si des circuits sont branchés sur la sortie LOAD : la déclaration reste celle de l'utilisateur.
+- Lecture seule : aucune commande, rien n'est écrit sur l'onduleur. La fonction suit ensuite le parcours d'essai habituel (Détectée, À confirmer…).
+- Test Home Assistant ajouté.
+
 ## 01/12/2026 (branche `couplage-ac-valeurs-onduleur`)
 
 ### Intégration 0.24.1 : correctif du couplage AC constaté sur le Green

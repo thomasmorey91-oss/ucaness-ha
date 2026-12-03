@@ -32,6 +32,9 @@ _LOGGER = logging.getLogger(__name__)
 E_INJECTION = "sensor.uhome_injection_reseau_totale"
 E_MAISON = "sensor.uhome_puissance_maison"
 E_PREVISION = "sensor.solcast_pv_forecast_prevision_demain"
+# Sortie de secours (EPS) raccordée : déclarée par l'utilisateur dans le package jarvis_secours.yaml.
+# Ni l'onduleur ni l'API ne disent si des circuits sont branchés sur la sortie LOAD.
+E_SECOURS = "input_boolean.jarvis_secours_cablee"
 USAGES = {"chauffe_eau": cap.RELAIS_CHAUFFE_EAU, "piscine": cap.RELAIS_PISCINE, "pac": cap.COMMANDE_PAC}
 SUIVABLES = ("chauffe_eau", "piscine", "pac")   # modules du routage : cumul solaire par charge
 HEURE_ANALYSE = (21, 0)            # avant le résumé du soir
@@ -112,6 +115,9 @@ class Fonctions:
             out.append(cap.Module("contrat", "tarif", frozenset({cap.TARIF})))
         if self.hass.states.get(E_PREVISION) is not None:
             out.append(cap.Module(E_PREVISION, "prevision_solaire", frozenset({cap.PREVISION_SOLAIRE})))
+        secours = self.hass.states.get(E_SECOURS)
+        if secours is not None and secours.state == "on":
+            out.append(cap.Module(E_SECOURS, "sortie_secours", frozenset({cap.SORTIE_SECOURS})))
         profil = recharge_profil(self.entry)
         if profil.pilotable:
             apport = cap.BORNE_MODULABLE if profil.modulable else cap.PRISE_PILOTEE

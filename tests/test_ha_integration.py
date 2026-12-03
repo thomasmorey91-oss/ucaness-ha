@@ -26,6 +26,7 @@ from custom_components.ucaness.api import (
     UcanessWriteRefused,
     validate_settings,
 )
+from custom_components.ucaness import capacites as cap
 from custom_components.ucaness.const import CONF_DEVICE_CODE, DOMAIN
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
@@ -1959,3 +1960,25 @@ async def test_couplage_ac_lit_l_onduleur_et_non_ses_entites(hass, fake_client):
     await hass.async_block_till_done()
     solaire = hass.states.get("sensor.ucan_solaire_total")
     assert solaire.state == "2172" and solaire.attributes["topologie"] == "dc"
+
+
+async def test_sortie_de_secours_raccordee_detectee(hass, fake_client):
+    """03/12/2026 : la fonction « Mode alerte avant une coupure » restait « En attente du raccordement
+    de la sortie de secours » même raccordée, aucun module ne l'apportant. Le réglage du package
+    jarvis_secours (« Sortie de secours raccordée ») apporte désormais ce module. Lecture seule."""
+    entry = await _entry_with_options(hass, scan_interval=60)
+    fonctions = entry.runtime_data.fonctions
+
+    def mode_alerte():
+        return next(f for f in fonctions.etats() if f.cle == "mode_alerte")
+
+    # Sans le réglage, puis réglage éteint : en attente du raccordement.
+    assert "sortie_secours" not in {m.role for m in fonctions.modules()}
+    hass.states.async_set("input_boolean.jarvis_secours_cablee", "off")
+    assert "sortie_secours" not in {m.role for m in fonctions.modules()}
+    assert mode_alerte().statut == cap.EN_ATTENTE
+
+    # Réglage allumé : module reconnu, la fonction n'est plus en attente.
+    hass.states.async_set("input_boolean.jarvis_secours_cablee", "on")
+    assert "sortie_secours" in {m.role for m in fonctions.modules()}
+    assert mode_alerte().statut != cap.EN_ATTENTE
