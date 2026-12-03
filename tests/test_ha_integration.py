@@ -1982,3 +1982,28 @@ async def test_sortie_de_secours_raccordee_detectee(hass, fake_client):
     hass.states.async_set("input_boolean.jarvis_secours_cablee", "on")
     assert "sortie_secours" in {m.role for m in fonctions.modules()}
     assert mode_alerte().statut != cap.EN_ATTENTE
+
+
+async def test_mode_alerte_actif_quand_le_package_de_secours_tourne(hass, fake_client):
+    """03/12/2026 : le mode alerte est assuré par le package jarvis_secours.yaml. Sortie de secours
+    raccordée : la fonction est « Détectée », puis « Active » quand les automatisations de coupure et
+    de risque sont actives et que les alertes Jarvis sont autorisées. Lecture seule."""
+    entry = await _entry_with_options(hass, scan_interval=60)
+    fonctions = entry.runtime_data.fonctions
+
+    def statut():
+        return next(f for f in fonctions.etats() if f.cle == "mode_alerte").statut
+
+    hass.states.async_set("input_boolean.jarvis_secours_cablee", "on")
+    assert statut() == cap.DETECTEE                     # package absent
+    ids = ("jarvis_secours_debut_coupure", "jarvis_secours_suivi_coupure", "jarvis_secours_fin_coupure", "jarvis_secours_risque")
+    for i, ident in enumerate(ids):
+        hass.states.async_set(f"automation.secours_{i}", "on", {"id": ident})
+    assert statut() == cap.DETECTEE                     # alertes Jarvis non autorisées
+    hass.states.async_set("input_boolean.jarvis_alertes_actives", "on")
+    assert statut() == cap.ACTIVE
+    hass.states.async_set("automation.secours_3", "off", {"id": "jarvis_secours_risque"})
+    assert statut() == cap.DETECTEE                     # une automatisation coupée
+    hass.states.async_set("automation.secours_3", "on", {"id": "jarvis_secours_risque"})
+    hass.states.async_set("input_boolean.jarvis_secours_cablee", "off")
+    assert statut() == cap.EN_ATTENTE                   # sortie de secours non déclarée

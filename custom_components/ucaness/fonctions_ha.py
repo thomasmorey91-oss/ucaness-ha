@@ -35,6 +35,11 @@ E_PREVISION = "sensor.solcast_pv_forecast_prevision_demain"
 # Sortie de secours (EPS) raccordée : déclarée par l'utilisateur dans le package jarvis_secours.yaml.
 # Ni l'onduleur ni l'API ne disent si des circuits sont branchés sur la sortie LOAD.
 E_SECOURS = "input_boolean.jarvis_secours_cablee"
+# Mode alerte en service : les automatisations du package jarvis_secours.yaml (repérées par leur `id`,
+# l'identifiant d'entité dépend du nom) sont actives et les alertes Jarvis sont autorisées.
+SECOURS_AUTOMATISATIONS = frozenset({"jarvis_secours_debut_coupure", "jarvis_secours_suivi_coupure",
+                                     "jarvis_secours_fin_coupure", "jarvis_secours_risque"})
+E_ALERTES = "input_boolean.jarvis_alertes_actives"
 USAGES = {"chauffe_eau": cap.RELAIS_CHAUFFE_EAU, "piscine": cap.RELAIS_PISCINE, "pac": cap.COMMANDE_PAC}
 SUIVABLES = ("chauffe_eau", "piscine", "pac")   # modules du routage : cumul solaire par charge
 HEURE_ANALYSE = (21, 0)            # avant le résumé du soir
@@ -138,6 +143,7 @@ class Fonctions:
         essais: dict[str, str] = {}
         installation = self.hass.states.get("sensor.ucaness_installation")
         essais["pilotage_nuit"] = cap.ACTIVE if installation is not None and installation.state == "en_service" else cap.DETECTEE
+        essais["mode_alerte"] = cap.ACTIVE if self._secours_en_service() else cap.DETECTEE
         routage = getattr(self.entry.runtime_data, "routage", None)
         if routage is not None:
             maintenant = time.time()
@@ -147,6 +153,15 @@ class Fonctions:
                     depuis = routage.simulation_depuis.get(str(charge.get("id")), maintenant)
                     essais[fonction] = cap.A_CONFIRMER if maintenant - depuis >= JOURS_SIMULATION * 86400 else cap.DETECTEE
         return essais
+
+    def _secours_en_service(self) -> bool:
+        """Mode alerte assuré par le package jarvis_secours : ses automatisations de coupure et de
+        risque sont actives, et les alertes Jarvis sont autorisées. Lecture seule."""
+        alertes = self.hass.states.get(E_ALERTES)
+        if alertes is None or alertes.state != "on":
+            return False
+        actives = {etat.attributes.get("id") for etat in self.hass.states.async_all("automation") if etat.state == "on"}
+        return SECOURS_AUTOMATISATIONS <= actives
 
     def etats(self) -> list[cap.EtatFonction]:
         return cap.evaluer(self.modules(), self.essais())

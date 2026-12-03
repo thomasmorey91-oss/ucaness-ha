@@ -286,3 +286,33 @@ def test_panneau_etat_en_clair_au_titre(pg):
     }""")
     assert got["msg"]["type"] == "render_template" and got["msg"]["template"] == "{{ 'en attente' }}"
     assert got["status"] == "En attente du soleil" and got["reduit"]
+
+
+def test_fenetre_mode_alerte_suit_le_statut(pg):
+    """03/12/2026 : sans parcours de réglage, la fenêtre renvoyait toujours vers l'installateur, même
+    l'équipement détecté. Le texte suit désormais le statut. Données INVENTÉES."""
+    got = pg.evaluate("""async () => {
+        const m = await import('/www/ucaness/ucaness-cards.js');
+        const hass = { states: {}, language: 'fr', locale: { language: 'fr' }, localize: (k) => k,
+                       callApi: async () => ({}), callWS: async () => [] };
+        const texte = (f) => {
+            const el = m.ucActiver(hass, Object.assign({ cle: 'mode_alerte', titre: 'Mode alerte avant une coupure', manquants: [] }, f));
+            const r = el.shadowRoot;
+            const out = { tx: [...r.querySelectorAll('.tx p')].map((x) => x.textContent).join(' | '), mq: !!r.querySelector('.mq'),
+                          go: !!r.querySelector('[data-a="go"]') };
+            el.remove();
+            return out;
+        };
+        return {
+            attente: texte({ statut: 'en_attente', active: false, manque: ['le raccordement de la sortie de secours'] }),
+            detectee: texte({ statut: 'detectee', active: false, manque: [] }),
+            active: texte({ statut: 'active', active: true, manque: [] }),
+            ancien: texte({ active: false, manque: [] }),
+        };
+    }""")
+    assert got["attente"]["mq"] and "installateur" in got["attente"]["tx"]
+    assert not got["detectee"]["mq"] and "Équipement détecté. La fonction démarrera" in got["detectee"]["tx"]
+    assert "installateur" not in got["detectee"]["tx"]
+    assert "la fonction est en service" in got["active"]["tx"] and "installateur" not in got["active"]["tx"]
+    assert "installateur" in got["ancien"]["tx"]               # capteur sans statut (version antérieure)
+    assert not any(v["go"] for v in got.values())              # pas de parcours de réglage pour cette fonction

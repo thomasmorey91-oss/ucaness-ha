@@ -70,7 +70,7 @@
  *   « ?coucher=1 » dans l'adresse (affichage seulement, cet appareil, cette page).
  */
 
-const UC_VERSION = '0.26.1';
+const UC_VERSION = '0.26.2';
 
 /* Traductions des cartes : français (référence), anglais, chinois simplifié, allemand, italien, espagnol, portugais.
  * Entre les marqueurs I18N : JSON strict, vérifié par dashboard/tests/test_traductions_cartes.py
@@ -487,6 +487,8 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_il_faut": "Il faut d'abord installer :",
   "act_suite": "Ucan vous pose ensuite quelques questions sur votre équipement. Tout reste en simulation 7 jours : rien n'est commandé avant votre accord.",
   "act_installateur": "Cette fonction demande un raccordement par votre installateur. Ucan l'activera dès que l'équipement sera détecté.",
+  "act_en_service": "Équipement détecté : la fonction est en service. Ucan s'en occupe, il n'y a rien à régler ici.",
+  "act_detectee_attente": "Équipement détecté. La fonction démarrera dès que ses automatismes seront en service.",
   "act_commencer": "Commencer",
   "act_plus_tard": "Plus tard",
   "act_chargement": "Ouverture du questionnaire…",
@@ -1133,6 +1135,8 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_il_faut": "First install:",
   "act_suite": "Ucan then asks a few questions about your equipment. Everything stays in simulation for 7 days: nothing is commanded without your approval.",
   "act_installateur": "This feature needs a connection by your installer. Ucan enables it as soon as the equipment is detected.",
+  "act_en_service": "Equipment detected: the feature is running. Ucan takes care of it, there is nothing to set here.",
+  "act_detectee_attente": "Equipment detected. The feature will start as soon as its automations are running.",
   "act_commencer": "Start",
   "act_plus_tard": "Later",
   "act_chargement": "Opening the questionnaire…",
@@ -1779,6 +1783,8 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_il_faut": "需要先安装：",
   "act_suite": "随后 Ucan 会询问几个关于您设备的问题。前 7 天全部为模拟：未经您同意不会控制任何设备。",
   "act_installateur": "此功能需要安装商进行接线。一旦检测到设备，Ucan 将自动启用。",
+  "act_en_service": "已检测到设备：此功能正在运行。Ucan 会负责处理，此处无需设置。",
+  "act_detectee_attente": "已检测到设备。相关自动化运行后，此功能即会启动。",
   "act_commencer": "开始",
   "act_plus_tard": "稍后",
   "act_chargement": "正在打开问卷…",
@@ -2425,6 +2431,8 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_il_faut": "Zuerst installieren:",
   "act_suite": "Ucan stellt dann einige Fragen zu Ihrer Ausstattung. Alles bleibt 7 Tage in der Simulation: ohne Ihre Zustimmung wird nichts geschaltet.",
   "act_installateur": "Diese Funktion erfordert einen Anschluss durch Ihren Installateur. Ucan aktiviert sie, sobald das Gerät erkannt wird.",
+  "act_en_service": "Gerät erkannt: Die Funktion ist in Betrieb. Ucan kümmert sich darum, hier ist nichts einzustellen.",
+  "act_detectee_attente": "Gerät erkannt. Die Funktion startet, sobald ihre Automatisierungen in Betrieb sind.",
   "act_commencer": "Starten",
   "act_plus_tard": "Später",
   "act_chargement": "Fragebogen wird geöffnet…",
@@ -3071,6 +3079,8 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_il_faut": "Prima occorre installare:",
   "act_suite": "Ucan le farà poi alcune domande sulla sua attrezzatura. Tutto resta in simulazione per 7 giorni: nulla viene comandato senza il suo consenso.",
   "act_installateur": "Questa funzione richiede un collegamento da parte del suo installatore. Ucan la attiverà appena rileva l'apparecchio.",
+  "act_en_service": "Apparecchio rilevato: la funzione è in servizio. Se ne occupa Ucan, qui non c'è nulla da regolare.",
+  "act_detectee_attente": "Apparecchio rilevato. La funzione partirà appena le sue automazioni saranno in servizio.",
   "act_commencer": "Inizia",
   "act_plus_tard": "Più tardi",
   "act_chargement": "Apertura del questionario…",
@@ -3717,6 +3727,8 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_il_faut": "Primero hay que instalar:",
   "act_suite": "Ucan le hará después algunas preguntas sobre su equipo. Todo queda en simulación 7 días: no se acciona nada sin su acuerdo.",
   "act_installateur": "Esta función requiere una conexión hecha por su instalador. Ucan la activará en cuanto detecte el equipo.",
+  "act_en_service": "Equipo detectado: la función está en servicio. Ucan se encarga de ella, aquí no hay nada que ajustar.",
+  "act_detectee_attente": "Equipo detectado. La función se pondrá en marcha en cuanto sus automatizaciones estén en servicio.",
   "act_commencer": "Empezar",
   "act_plus_tard": "Más tarde",
   "act_chargement": "Abriendo el cuestionario…",
@@ -4363,6 +4375,8 @@ const UC_I18N = /* I18N-DEBUT */{
   "act_il_faut": "Primeiro é preciso instalar:",
   "act_suite": "A Ucan faz-lhe depois algumas perguntas sobre o seu equipamento. Tudo fica em simulação 7 dias: nada é comandado sem o seu acordo.",
   "act_installateur": "Esta função requer uma ligação feita pelo seu instalador. A Ucan ativa-a assim que o equipamento for detetado.",
+  "act_en_service": "Equipamento detetado: a função está em serviço. A Ucan trata dela, não há nada a configurar aqui.",
+  "act_detectee_attente": "Equipamento detetado. A função arranca assim que as suas automatizações estiverem em serviço.",
   "act_commencer": "Começar",
   "act_plus_tard": "Mais tarde",
   "act_chargement": "A abrir o questionário…",
@@ -9155,7 +9169,7 @@ function ucCommandes(hass, c) {
   const dejaLa = (f) => (f.cle === 'recharge_ve' && presents.has('recharge_vehicule')) || usages.has(f.cle);
   const capacites = c.catalogue === false ? [] : ((fo && fo.attributes.fonctions) || [])
     .filter((f) => (f.commande === undefined ? UC_CMD_FONCTIONS.includes(f.cle) : f.commande) && !dejaLa(f))
-    .map((f) => ({ cle: f.cle, titre: ucFonctionTitre(hass, f), active: f.statut === 'active', manque: ucManques(hass, f), manquants: f.manquants || [] }));
+    .map((f) => ({ cle: f.cle, titre: ucFonctionTitre(hass, f), statut: f.statut, active: f.statut === 'active', manque: ucManques(hass, f), manquants: f.manquants || [] }));
   return { lignes, simulation, capacites };
 }
 
@@ -9394,7 +9408,11 @@ class UcanessActivation extends HTMLElement {
     const f = this._f;
     const manque = (f.manque || []).length
       ? `<div class="mq">${esc(ucT(h, 'act_il_faut'))}<ul>${f.manque.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></div>` : '';
-    const suite = this._act.cas ? ucT(h, 'act_suite') : ucT(h, 'act_installateur');
+    // Sans parcours de réglage : le texte suit le statut (équipement absent, détecté, ou fonction en service).
+    const detecte = !(f.manque || []).length && f.statut && f.statut !== 'en_attente';
+    const suite = this._act.cas ? ucT(h, 'act_suite')
+      : !detecte ? ucT(h, 'act_installateur')
+      : ucT(h, f.active || f.statut === 'active' ? 'act_en_service' : 'act_detectee_attente');
     this._cadre(f.titre, `<div class="tx"><p>${esc(this._act.texte ? ucT(h, this._act.texte) : '')}</p></div>${manque}
         <div class="tx"><p>${esc(suite)}</p></div>`,
       `${this._act.cas ? `<button type="button" class="pr" data-a="go">${esc(ucT(h, 'act_commencer'))}</button>` : ''}
