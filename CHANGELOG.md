@@ -2,6 +2,13 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 03/12/2026 (branche `mode-alerte-en-service`)
+
+### Intégration 0.24.3 et cartes 0.26.2 : mode alerte en service
+- Statut : la fonction « Mode alerte avant une coupure » restait « Détectée », faute d'essai pour la faire avancer. Elle passe désormais « Active » quand le package `jarvis_secours.yaml` l'assure : ses automatisations de coupure et de risque (repérées par leur `id` : `jarvis_secours_debut_coupure`, `_suivi_coupure`, `_fin_coupure`, `_risque`) sont actives et les alertes Jarvis sont autorisées (`input_boolean.jarvis_alertes_actives`). Sinon elle reste « Détectée ». Lecture seule.
+- Fenêtre d'activation (carte « Commandes ») : pour une fonction sans parcours de réglage, le texte renvoyait toujours vers l'installateur, même l'équipement détecté. Il suit maintenant le statut : équipement absent (installateur), détecté (« la fonction démarrera dès que ses automatismes seront en service ») ou fonction en service (« rien à régler ici »). Textes en 7 langues (à faire relire).
+- Tests : un test Home Assistant (statut) et un test de la fenêtre dans Chrome.
+
 ## 03/12/2026 (branche `sortie-secours-detectee`)
 
 ### Intégration 0.24.2 : sortie de secours reconnue
