@@ -87,7 +87,8 @@ DEJA=$("${COMPOSE[@]}" ps -q homeassistant 2>/dev/null || true)
 "${COMPOSE[@]}" up -d --build
 # Mise à jour : la configuration vient d'être recopiée (intégration, packages, tableaux de bord) ;
 # Home Assistant ne la relit qu'au redémarrage.
-if [ -n "$DEJA" ]; then echo "Redémarrage de Home Assistant (mise à jour)"; "${COMPOSE[@]}" restart homeassistant; fi
+# Le simulateur relit aussi au démarrage les mesures et les appareils figés (donnees/).
+if [ -n "$DEJA" ]; then echo "Redémarrage de Home Assistant et du simulateur (mise à jour)"; "${COMPOSE[@]}" restart homeassistant simulateur; fi
 # --build : l'outil de mise en service (profil « outils ») n'est pas reconstruit par « up --build ».
 "${COMPOSE[@]}" run --rm --build provision
 
