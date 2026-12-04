@@ -35,6 +35,388 @@ journal:
   zh: "Ucan 电池"
 
 textes:
+  # Application complète (04/12/2026) : vues Borne, Caméras, Confort, Volets, Portier, Plus.
+  - fr: '{%- set ns = namespace(o=[]) -%}
+    
+      {%- for e in states.binary_sensor | map(attribute=''entity_id'') -%}
+    
+      {%- if state_attr(e, ''device_class'') in [''opening'', ''door'', ''window'', ''garage_door''] -%}{%- set ns.o = ns.o + [e] -%}{%- endif -%}
+    
+      {%- endfor -%}
+    
+      {%- set ouverts = ns.o | select(''is_state'', ''on'') | list -%}
+    
+      **{{ ''Tout est fermé'' if not ouverts else (ouverts | count ~ '' ouvert'' ~ (''s'' if ouverts | count > 1 else '''')) }}** · {{ ns.o | count }} capteurs
+    
+    
+      | Ouvrant | Pièce | État |
+    
+      |:--|:--|:--|
+    
+      {% for e in ouverts + (ns.o | reject(''in'', ouverts) | list) -%}
+    
+      | {{ state_attr(e, ''friendly_name'') }} | {{ area_name(e) or ''—'' }} | {{ ''**ouvert**'' if is_state(e, ''on'') else (''fermé'' if is_state(e, ''off'') else ''hors ligne'') }} |
+    
+      {% endfor %}'
+    en: '{%- set ns = namespace(o=[]) -%}
+    
+      {%- for e in states.binary_sensor | map(attribute=''entity_id'') -%}
+    
+      {%- if state_attr(e, ''device_class'') in [''opening'', ''door'', ''window'', ''garage_door''] -%}{%- set ns.o = ns.o + [e] -%}{%- endif -%}
+    
+      {%- endfor -%}
+    
+      {%- set ouverts = ns.o | select(''is_state'', ''on'') | list -%}
+    
+      **{{ ''All closed'' if not ouverts else (ouverts | count ~ '' open'') }}** · {{ ns.o | count }} sensors
+    
+    
+      | Opening | Room | State |
+    
+      |:--|:--|:--|
+    
+      {% for e in ouverts + (ns.o | reject(''in'', ouverts) | list) -%}
+    
+      | {{ state_attr(e, ''friendly_name'') }} | {{ area_name(e) or ''—'' }} | {{ ''**open**'' if is_state(e, ''on'') else (''closed'' if is_state(e, ''off'') else ''offline'') }} |
+    
+      {% endfor %}'
+    zh: '{%- set ns = namespace(o=[]) -%}
+    
+      {%- for e in states.binary_sensor | map(attribute=''entity_id'') -%}
+    
+      {%- if state_attr(e, ''device_class'') in [''opening'', ''door'', ''window'', ''garage_door''] -%}{%- set ns.o = ns.o + [e] -%}{%- endif -%}
+    
+      {%- endfor -%}
+    
+      {%- set ouverts = ns.o | select(''is_state'', ''on'') | list -%}
+    
+      **{{ ''全部关闭'' if not ouverts else (ouverts | count ~ '' 个打开'') }}** · {{ ns.o | count }} 个传感器
+    
+    
+      | 门窗 | 房间 | 状态 |
+    
+      |:--|:--|:--|
+    
+      {% for e in ouverts + (ns.o | reject(''in'', ouverts) | list) -%}
+    
+      | {{ state_attr(e, ''friendly_name'') }} | {{ area_name(e) or ''—'' }} | {{ ''**打开**'' if is_state(e, ''on'') else (''关闭'' if is_state(e, ''off'') else ''离线'') }} |
+    
+      {% endfor %}'
+  # Application complète (04/12/2026) : vues Borne, Caméras, Confort, Volets, Portier, Plus.
+  - fr: Sécurité
+    en: Security
+    zh: 安全
+  - fr: Plus
+    en: More
+    zh: 更多
+  - fr: Portier
+    en: Doorbell
+    zh: 门铃
+  - fr: Caméras
+    en: Cameras
+    zh: 摄像头
+  - fr: Serviettes
+    en: Towel rail
+    zh: 毛巾架
+  - fr: Confort
+    en: Comfort
+    zh: 舒适
+  - fr: Volets
+    en: Shutters
+    zh: 百叶窗
+  - fr: Comprendre la batterie et le pilotage
+    en: Understanding the battery and its control
+    zh: 了解电池与控制
+  - fr: Voiture
+    en: Car
+    zh: 汽车
+  - fr: "{%- set e = states('sensor.wallbox_description_de_l_etat') -%} {%- set fr = {'Ready': 'prête, aucun véhicule branché', 'Charging': 'en charge',\n    'Connected: waiting car demand': 'véhicule branché, en attente du véhicule',\n    'Waiting for car demand': 'véhicule branché, en attente du véhicule',\n    'Paused': 'en pause', 'Scheduled': 'charge programmée',\n    'Waiting for next schedule': 'en attente de la prochaine plage programmée',\n    'Locked': 'verrouillée', 'Locked, car connected': 'verrouillée, véhicule branché',\n    'Waiting in queue by Power Boost': 'en attente : la maison consomme trop (délestage)',\n    'Waiting in queue by Power Sharing': 'en attente (partage de puissance)',\n    'Waiting in queue by Eco-Smart': 'en attente du surplus solaire (Eco-Smart)',\n    'Disconnected': 'hors ligne', 'Error': 'en défaut', 'Updating': 'mise à jour en cours'} -%}\n{%- set p = states('sensor.wallbox_puissance_de_charge') | float(0) -%} {{ fr.get(e, e) | capitalize }}{{ (' · ' ~\
+      \ (p | round(1) | string | replace('.', ',')) ~ ' kW') if p > 0 else '' }} · {{ 'déverrouillée' if is_state('lock.wallbox_verrou', 'unlocked') else 'verrouillée' }} · courant maximal {{ states('number.wallbox_courant_de_charge_maximal') }} A"
+    en: "{%- set e = states('sensor.wallbox_description_de_l_etat') -%} {%- set fr = {'Ready': 'ready, no car plugged in', 'Charging': 'charging',\n    'Connected: waiting car demand': 'car plugged in, waiting for the car',\n    'Waiting for car demand': 'car plugged in, waiting for the car',\n    'Paused': 'paused', 'Scheduled': 'scheduled charge',\n    'Waiting for next schedule': 'waiting for the next scheduled slot',\n    'Locked': 'locked', 'Locked, car connected': 'locked, car plugged in',\n    'Waiting in queue by Power Boost': 'waiting: the house uses too much (load shedding)',\n    'Waiting in queue by Power Sharing': 'waiting (power sharing)',\n    'Waiting in queue by Eco-Smart': 'waiting for solar surplus (Eco-Smart)',\n    'Disconnected': 'offline', 'Error': 'faulty', 'Updating': 'updating'} -%}\n{%- set p = states('sensor.wallbox_puissance_de_charge') | float(0) -%} {{ fr.get(e, e) | capitalize }}{{ (' · ' ~ (p | round(1) | string | replace('.', ',')) ~ ' kW') if p > 0 else ''\
+      \ }} · {{ 'unlocked' if is_state('lock.wallbox_verrou', 'unlocked') else 'locked' }} · max current {{ states('number.wallbox_courant_de_charge_maximal') }} A"
+    zh: "{%- set e = states('sensor.wallbox_description_de_l_etat') -%} {%- set fr = {'Ready': '就绪，未连接车辆', 'Charging': '充电中',\n    'Connected: waiting car demand': '已连接车辆，等待车辆',\n    'Waiting for car demand': '已连接车辆，等待车辆',\n    'Paused': '已暂停', 'Scheduled': '定时充电',\n    'Waiting for next schedule': '等待下一个定时时段',\n    'Locked': '已锁定', 'Locked, car connected': '已锁定，已连接车辆',\n    'Waiting in queue by Power Boost': '等待：家庭用电过高（负荷削减）',\n    'Waiting in queue by Power Sharing': '等待（功率共享）',\n    'Waiting in queue by Eco-Smart': '等待光伏余电（Eco-Smart）',\n    'Disconnected': '离线', 'Error': '故障', 'Updating': '正在更新'} -%}\n{%- set p = states('sensor.wallbox_puissance_de_charge') | float(0) -%} {{ fr.get(e, e) | capitalize }}{{ (' · ' ~ (p | round(1) | string | replace('.', ',')) ~ ' kW') if p > 0 else '' }} · {{ '已解锁' if is_state('lock.wallbox_verrou', 'unlocked') else '已锁定' }} · 最大电流 {{ states('number.wallbox_courant_de_charge_maximal') }} A"
+  - fr: Session
+    en: Session
+    zh: 本次充电
+  - fr: '{{ states(''sensor.wallbox_autonomie_ajoutee'') }} km ajoutés'
+    en: '{{ states(''sensor.wallbox_autonomie_ajoutee'') }} km added'
+    zh: '{{ states(''sensor.wallbox_autonomie_ajoutee'') }} 公里续航'
+  - fr: Pause / reprise
+    en: Pause / resume
+    zh: 暂停 / 继续
+  - fr: Mettre la charge en pause ou la reprendre ?
+    en: Pause or resume charging?
+    zh: 暂停或继续充电？
+  - fr: Verrou
+    en: Lock
+    zh: 锁
+  - fr: Verrouiller ou déverrouiller la borne ?
+    en: Lock or unlock the charger?
+    zh: 锁定或解锁充电桩？
+  - fr: Mode solaire
+    en: Solar mode
+    zh: 光伏模式
+  - fr: "{{ {'off': 'charge normale', 'eco_mode': 'Éco (surplus solaire complété par le réseau)',\n    'full_solar': 'plein soleil (surplus solaire uniquement)'}.get(states('select.wallbox_charge_solaire'),\n    states('select.wallbox_charge_solaire')) }}"
+    en: "{{ {'off': 'normal charging', 'eco_mode': 'Eco (solar surplus topped up from the grid)',\n    'full_solar': 'full solar (solar surplus only)'}.get(states('select.wallbox_charge_solaire'),\n    states('select.wallbox_charge_solaire')) }}"
+    zh: "{{ {'off': '普通充电', 'eco_mode': '节能（光伏余电，电网补充）',\n    'full_solar': '纯光伏（仅光伏余电）'}.get(states('select.wallbox_charge_solaire'),\n    states('select.wallbox_charge_solaire')) }}"
+  - fr: Normale
+    en: Normal
+    zh: 普通
+  - fr: Charge normale, sans tenir compte du soleil ?
+    en: Normal charging, ignoring the sun?
+    zh: 普通充电，不考虑光伏？
+  - fr: Éco
+    en: Eco
+    zh: 节能
+  - fr: 'Mode Éco : surplus solaire, complété par le réseau ?'
+    en: 'Eco mode: solar surplus, topped up from the grid?'
+    zh: 节能模式：光伏余电，不足部分由电网补充？
+  - fr: Plein soleil
+    en: Full solar
+    zh: 纯光伏
+  - fr: 'Mode plein soleil : charger uniquement avec le surplus solaire ?'
+    en: 'Full solar mode: charge with solar surplus only?'
+    zh: 纯光伏模式：仅用光伏余电充电？
+  - fr: <center>📷 <b>Salon</b><br><i>Image masquée pour la démonstration</i></center>
+    en: <center>📷 <b>Living room</b><br><i>Image hidden for the demo</i></center>
+    zh: <center>📷 <b>客厅</b><br><i>演示中隐藏图像</i></center>
+  - fr: <center>📷 <b>Hall d'entrée</b><br><i>Image masquée pour la démonstration</i></center>
+    en: <center>📷 <b>Entrance hall</b><br><i>Image hidden for the demo</i></center>
+    zh: <center>📷 <b>门厅</b><br><i>演示中隐藏图像</i></center>
+  - fr: <center>📷 <b>Garage</b><br><i>Image masquée pour la démonstration</i></center>
+    en: <center>📷 <b>Garage</b><br><i>Image hidden for the demo</i></center>
+    zh: <center>📷 <b>车库</b><br><i>演示中隐藏图像</i></center>
+  - fr: '{%- macro t(p) -%}{%- set v = states(''sensor.'' ~ p ~ ''_temperature'') -%}{{ (v | float | round(1) | string | replace(''.'', '','') ~ '' °C'') if is_number(v) else ''—'' }}{%- endmacro -%}
+    
+      {%- macro hu(p) -%}{%- set v = states(''sensor.'' ~ p ~ ''_humidite'') -%}{%- if is_number(v) -%}{%- set n = v | float | round(0) | int -%}{{ n }} %{{ '' (sec)'' if n < 40 else ('' (humide)'' if n > 60 else '''') }}{%- else -%}—{%- endif -%}{%- endmacro -%}
+    
+      {%- set ext = state_attr(''weather.maison'', ''temperature'') -%}
+    
+      Dehors : **{{ (ext | float | round(1) | string | replace(''.'', '','') ~ '' °C'') if is_number(ext) else ''—'' }}** (Météo-France)
+    
+    
+      | Rez-de-chaussée | Temp. | Humidité |
+    
+      |:--|--:|--:|
+    
+      {% for n, p in [(''Salon'', ''salon''), (''Salle de bain'', ''sdb_rdc''), (''Garage'', ''garage'')] -%}
+    
+      | {{ n }} | {{ t(p) }} | {{ hu(p) }} |
+    
+      {% endfor %}
+    
+    
+      | Étage | Temp. | Humidité |
+    
+      |:--|--:|--:|
+    
+      {% for n, p in [(''Chambre parentale'', ''chambre_parentale''), (''Chambre 1'', ''chambre_1''), (''Chambre 2'', ''chambre_2''), (''Salle de bain'', ''sdb_etage'')] -%}
+    
+      | {{ n }} | {{ t(p) }} | {{ hu(p) }} |
+    
+      {% endfor %}'
+    en: '{%- macro t(p) -%}{%- set v = states(''sensor.'' ~ p ~ ''_temperature'') -%}{{ (v | float | round(1) | string | replace(''.'', '','') ~ '' °C'') if is_number(v) else ''—'' }}{%- endmacro -%}
+    
+      {%- macro hu(p) -%}{%- set v = states(''sensor.'' ~ p ~ ''_humidite'') -%}{%- if is_number(v) -%}{%- set n = v | float | round(0) | int -%}{{ n }} %{{ '' (dry)'' if n < 40 else ('' (humid)'' if n > 60 else '''') }}{%- else -%}—{%- endif -%}{%- endmacro -%}
+    
+      {%- set ext = state_attr(''weather.maison'', ''temperature'') -%}
+    
+      Outside: **{{ (ext | float | round(1) | string | replace(''.'', '','') ~ '' °C'') if is_number(ext) else ''—'' }}** (Météo-France)
+    
+    
+      | Ground floor | Temp. | Humidity |
+    
+      |:--|--:|--:|
+    
+      {% for n, p in [(''Living room'', ''salon''), (''Bathroom'', ''sdb_rdc''), (''Garage'', ''garage'')] -%}
+    
+      | {{ n }} | {{ t(p) }} | {{ hu(p) }} |
+    
+      {% endfor %}
+    
+    
+      | Upstairs | Temp. | Humidity |
+    
+      |:--|--:|--:|
+    
+      {% for n, p in [(''Master bedroom'', ''chambre_parentale''), (''Bedroom 1'', ''chambre_1''), (''Bedroom 2'', ''chambre_2''), (''Bathroom'', ''sdb_etage'')] -%}
+    
+      | {{ n }} | {{ t(p) }} | {{ hu(p) }} |
+    
+      {% endfor %}'
+    zh: '{%- macro t(p) -%}{%- set v = states(''sensor.'' ~ p ~ ''_temperature'') -%}{{ (v | float | round(1) | string | replace(''.'', '','') ~ '' °C'') if is_number(v) else ''—'' }}{%- endmacro -%}
+    
+      {%- macro hu(p) -%}{%- set v = states(''sensor.'' ~ p ~ ''_humidite'') -%}{%- if is_number(v) -%}{%- set n = v | float | round(0) | int -%}{{ n }} %{{ ''（干燥）'' if n < 40 else (''（潮湿）'' if n > 60 else '''') }}{%- else -%}—{%- endif -%}{%- endmacro -%}
+    
+      {%- set ext = state_attr(''weather.maison'', ''temperature'') -%}
+    
+      室外：**{{ (ext | float | round(1) | string | replace(''.'', '','') ~ '' °C'') if is_number(ext) else ''—'' }}** (Météo-France)
+    
+    
+      | 一楼 | 温度 | 湿度 |
+    
+      |:--|--:|--:|
+    
+      {% for n, p in [(''客厅'', ''salon''), (''浴室'', ''sdb_rdc''), (''Garage'', ''garage'')] -%}
+    
+      | {{ n }} | {{ t(p) }} | {{ hu(p) }} |
+    
+      {% endfor %}
+    
+    
+      | 楼上 | 温度 | 湿度 |
+    
+      |:--|--:|--:|
+    
+      {% for n, p in [(''主卧'', ''chambre_parentale''), (''卧室 1'', ''chambre_1''), (''卧室 2'', ''chambre_2''), (''浴室'', ''sdb_etage'')] -%}
+    
+      | {{ n }} | {{ t(p) }} | {{ hu(p) }} |
+    
+      {% endfor %}'
+  - fr: Salon
+    en: Living room
+    zh: 客厅
+  - fr: SdB RDC
+    en: Ground-floor bathroom
+    zh: 一楼浴室
+  - fr: Garage
+    en: Garage
+    zh: 车库
+  - fr: Ch. parentale
+    en: Master bedroom
+    zh: 主卧
+  - fr: Ch. 1
+    en: Bedroom 1
+    zh: 卧室 1
+  - fr: Ch. 2
+    en: Bedroom 2
+    zh: 卧室 2
+  - fr: SdB étage
+    en: Upstairs bathroom
+    zh: 楼上浴室
+  - fr: Portes et fenêtres
+    en: Doors and windows
+    zh: 门窗
+  - fr: Baie vitrée salon
+    en: Living-room patio door
+    zh: 客厅落地窗
+  - fr: Salle à manger
+    en: Dining room
+    zh: 餐厅
+  - fr: Cuisine
+    en: Kitchen
+    zh: 厨房
+  - fr: Chambre parentale
+    en: Master bedroom
+    zh: 主卧
+  - fr: Chambre 2
+    en: Bedroom 2
+    zh: 卧室 2
+  - fr: Chambre 1
+    en: Bedroom 1
+    zh: 卧室 1
+  - fr: Fermer
+    en: Close
+    zh: 关闭
+  - fr: Fermer les 8 volets ?
+    en: Close all 8 shutters?
+    zh: 关闭全部 8 个百叶窗？
+  - fr: Ouvrir
+    en: Open
+    zh: 打开
+  - fr: Ouvrir les 8 volets ?
+    en: Open all 8 shutters?
+    zh: 打开全部 8 个百叶窗？
+  - fr: <center>📷 <b>Portail</b><br><i>Image masquée pour la démonstration</i></center>
+    en: <center>📷 <b>Gate</b><br><i>Image hidden for the demo</i></center>
+    zh: <center>📷 <b>大门</b><br><i>演示中隐藏图像</i></center>
+  - fr: Ouvrir piéton
+    en: Open for pedestrians
+    zh: 行人开启
+  - fr: Commande piéton du portail ? Ouverture partielle ; pendant le mouvement, une nouvelle commande l'arrête.
+    en: Pedestrian command for the gate? Partial opening; while it moves, a new command stops it.
+    zh: 大门行人指令？部分打开；移动中再次指令将停止。
+  - fr: Ouvrir en grand
+    en: Open fully
+    zh: 完全打开
+  - fr: Commande totale du portail ? Selon sa position, il s'ouvre, s'arrête ou se ferme.
+    en: Full command for the gate? Depending on its position, it opens, stops or closes.
+    zh: 大门完全指令？根据位置打开、停止或关闭。
+  - fr: Fermer le portail (piéton) ?
+    en: Close the gate (pedestrian)?
+    zh: 关闭大门（行人）？
+  - fr: Fermer le portail ?
+    en: Close the gate?
+    zh: 关闭大门？
+  - fr: 'Portail : état supposé (à corriger s''il est faux)'
+    en: 'Gate: assumed state (correct it if wrong)'
+    zh: 大门：推测状态（如有误请更正）
+  - fr: Porte de garage
+    en: Garage door
+    zh: 车库门
+  - fr: Porte de garage (capteur)
+    en: Garage door (sensor)
+    zh: 车库门（传感器）
+  - fr: Porte de garage (moteur)
+    en: Garage door (motor)
+    zh: 车库门（电机）
+  - fr: Ouvrir la porte de garage ?
+    en: Open the garage door?
+    zh: 打开车库门？
+  - fr: Fermer la porte de garage ?
+    en: Close the garage door?
+    zh: 关闭车库门？
+  - fr: Arrêter
+    en: Stop
+    zh: 停止
+  - fr: Arrêter la porte de garage ?
+    en: Stop the garage door?
+    zh: 停止车库门？
+  - fr: Visiteur
+    en: Visitor
+    zh: 访客
+  - fr: Quand on sonne, le premier qui touche « Je réponds » prend l'appel. Choisissez un message pour le faire dire au visiteur.
+    en: When the bell rings, the first person to tap “I'll answer” takes the call. Choose a message for the doorbell to say to the visitor.
+    zh: 有人按门铃时，最先点击“我来接听”的人接听。选择一条消息让门铃对访客播放。
+  - fr: '{%- set q = states(''input_text.jarvis_sonnette_repondu_par'') -%} {%- if q in ['''', ''unknown'', ''unavailable''] -%} Personne n''a pris d''appel pour l''instant. {%- else -%} Appel pris par **{{ q }}** à {{ as_local(states.input_text.jarvis_sonnette_repondu_par.last_changed).strftime(''%H:%M'') }} {%- endif %}'
+    en: '{%- set q = states(''input_text.jarvis_sonnette_repondu_par'') -%} {%- if q in ['''', ''unknown'', ''unavailable''] -%} No one has taken a call yet. {%- else -%} Call taken by **{{ q }}** at {{ as_local(states.input_text.jarvis_sonnette_repondu_par.last_changed).strftime(''%H:%M'') }} {%- endif %}'
+    zh: '{%- set q = states(''input_text.jarvis_sonnette_repondu_par'') -%} {%- if q in ['''', ''unknown'', ''unavailable''] -%} 暂无人接听。 {%- else -%} 接听人：**{{ q }}** 时间 {{ as_local(states.input_text.jarvis_sonnette_repondu_par.last_changed).strftime(''%H:%M'') }} {%- endif %}'
+  - fr: Faire dire à la sonnette
+    en: Doorbell message
+    zh: 门铃语音
+  - fr: Mauvaise porte
+    en: Wrong door
+    zh: 走错门
+  - fr: 'Faire dire à la sonnette : « Désolé, je pense que vous vous êtes trompé de porte. » ?'
+    en: 'Doorbell says: “I''m sorry, I think you''ve knocked on the wrong door.”?'
+    zh: 让门铃播放：“抱歉，您可能敲错门了。”？
+  - fr: On arrive
+    en: Coming
+    zh: 马上来
+  - fr: 'Faire dire à la sonnette : « Bonjour, nous arrivons tout de suite. Veuillez patienter un instant. » ?'
+    en: 'Doorbell says: “Hi, we will be right there. Please wait a moment.”?'
+    zh: 让门铃播放：“您好，我们马上就到，请稍候。”？
+  - fr: Déposez le colis
+    en: Leave the parcel
+    zh: 放下包裹
+  - fr: 'Faire dire à la sonnette : « Bonjour, merci de laisser le colis à l''entrée. Nous le récupérerons plus tard. » ?'
+    en: 'Doorbell says: “Hi, please leave the package at the door. We will get it later.”?'
+    zh: 让门铃播放：“您好，请把包裹放在门口，我们稍后来取。”？
+  - fr: '**Portail** : une seconde commande pendant le mouvement l''arrête, la suivante l''inverse. Le bouton **Parler** demande une connexion sécurisée ; hors de la maison, utilisez l''application Reolink.'
+    en: '**Gate**: a second command while it moves stops it, the next one reverses it. The **Talk** button needs a secure connection; away from home, use the Reolink app.'
+    zh: '**大门**：移动中再次指令会停止，下一次指令反向。**通话**按钮需要安全连接；不在家时请使用 Reolink 应用。'
+  - fr: '{%- set n = [''cover.volet_salon'', ''cover.volet_baie_vitree_salon'', ''cover.volet_salle_a_manger'', ''cover.volet_cuisine'', ''cover.volet_chambre_parentale'', ''cover.volet_chambre_2'', ''cover.volet_chambre_1'', ''cover.volet_garage''] | select(''is_state'', ''open'') | list | count -%} {{ ''Tous fermés'' if n == 0 else (n ~ '' ouvert'' ~ (''s'' if n > 1 else '''')) }}'
+    en: '{%- set n = [''cover.volet_salon'', ''cover.volet_baie_vitree_salon'', ''cover.volet_salle_a_manger'', ''cover.volet_cuisine'', ''cover.volet_chambre_parentale'', ''cover.volet_chambre_2'', ''cover.volet_chambre_1'', ''cover.volet_garage''] | select(''is_state'', ''open'') | list | count -%} {{ ''All closed'' if n == 0 else (n ~ '' open'') }}'
+    zh: '{%- set n = [''cover.volet_salon'', ''cover.volet_baie_vitree_salon'', ''cover.volet_salle_a_manger'', ''cover.volet_cuisine'', ''cover.volet_chambre_parentale'', ''cover.volet_chambre_2'', ''cover.volet_chambre_1'', ''cover.volet_garage''] | select(''is_state'', ''open'') | list | count -%} {{ ''全部关闭'' if n == 0 else (n ~ '' 个打开'') }}'
+  - fr: Bilan de la démonstration
+    en: Demo summary
+    zh: 演示总结
+  - fr: 'Démo : scénarios et réglages'
+    en: 'Demo: scenarios and settings'
+    zh: 演示：场景与设置
+  - fr: Wallbox
+    en: Wallbox
+    zh: Wallbox
   - fr: "Panneaux carport"
     en: "Carport panels"
     zh: "车棚光伏板"
