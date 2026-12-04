@@ -8,7 +8,11 @@
 #   (ex. scp demo-ucan-prive.tar.gz root@<IP>:) ; sinon la démo montre la maison générique.
 # - Mots de passe : créés au premier passage, enregistrés dans /opt/ucan-demo/demo/.env
 #   et affichés à la fin. Rejouable : met à jour sans toucher aux comptes ni à l'historique.
-# - Port 80 déjà pris : la démo n'utilise que 443 (sans-port-80.yml). Port 443 pris : arrêt.
+# - Port 80 déjà pris : la démo n'utilise que 443 (sans-port-80.yml).
+# - Port 443 pris par nginx : la démo passe derrière lui (derriere-proxy.yml). Un site
+#   « ucan-demo » est ajouté à nginx (sites-available + lien dans sites-enabled), vérifié par
+#   nginx -t avant rechargement (retiré si refusé), puis son certificat demandé à certbot.
+#   Les autres sites de nginx ne sont pas modifiés. 443 pris par autre chose : arrêt.
 set -euo pipefail
 
 [ "$(id -u)" -eq 0 ] || { echo "À lancer avec sudo (ou en root)."; exit 1; }
@@ -44,8 +48,6 @@ if [ ! -f .env ]; then
       -e "s|^DEMO_ADMIN_MDP=.*|DEMO_ADMIN_MDP=$(mdp)|" \
       -e "s|^DEMO_INVITE_MDP=.*|DEMO_INVITE_MDP=$(mdp)|" env.exemple > .env
   chmod 600 .env
-else
-  sed -i "s|^DOMAINE=.*|DOMAINE=$DOMAINE|" .env
 fi
 
 # Ports : vérifiés seulement tant que la démo ne tourne pas (sinon Caddy les occupe lui-même).
@@ -53,12 +55,23 @@ COMPOSE=(docker compose -f docker-compose.yml)
 [ -f .ports ] && COMPOSE+=($(cat .ports))
 if [ -z "$("${COMPOSE[@]}" ps -q caddy 2>/dev/null)" ]; then
   pris() { ss -ltnH "sport = :$1" | grep -q .; }
-  if pris 443; then echo "Le port 443 est déjà utilisé sur ce serveur : arrêt."; ss -ltnp "sport = :443"; exit 1; fi
-  if pris 80; then echo "-f sans-port-80.yml" > .ports; echo "Port 80 déjà pris : HTTPS seulement (443)."; else rm -f .ports; fi
+  if pris 443; then
+    if ss -ltnpH "sport = :443" | grep -q '"nginx"'; then
+      echo "-f derriere-proxy.yml" > .ports; echo "Port 443 pris par nginx : la démo passe derrière lui."
+    else
+      echo "Le port 443 est déjà utilisé sur ce serveur (pas par nginx) : arrêt."; ss -ltnp "sport = :443"; exit 1
+    fi
+  elif pris 80; then echo "-f sans-port-80.yml" > .ports; echo "Port 80 déjà pris : HTTPS seulement (443)."
+  else rm -f .ports; fi
   COMPOSE=(docker compose -f docker-compose.yml)
   [ -f .ports ] && COMPOSE+=($(cat .ports))
 fi
-if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
+NGINX=0; grep -q derriere-proxy .ports 2>/dev/null && NGINX=1
+# Caddy sert en HTTP derrière nginx (nginx porte le certificat), en HTTPS sinon.
+if [ "$NGINX" = 1 ]; then sed -i "s|^DOMAINE=.*|DOMAINE=http://$DOMAINE|" .env
+else sed -i "s|^DOMAINE=.*|DOMAINE=$DOMAINE|" .env; fi
+
+if [ "$NGINX" = 0 ] && command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
   ufw allow 443/tcp >/dev/null
   [ -f .ports ] || ufw allow 80/tcp >/dev/null
 fi
@@ -66,6 +79,40 @@ fi
 echo "== Démarrage"
 "${COMPOSE[@]}" up -d --build
 "${COMPOSE[@]}" run --rm provision
+
+if [ "$NGINX" = 1 ]; then
+  echo "== Site nginx de la démonstration"
+  SITE=/etc/nginx/sites-available/ucan-demo
+  LIEN=/etc/nginx/sites-enabled/ucan-demo
+  if [ ! -f "$SITE" ]; then
+    cat > "$SITE" <<NGX
+# Démonstration Ucan (installer-vps.sh) : transmis à Caddy, 127.0.0.1:8124.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name $DOMAINE;
+    client_max_body_size 20m;
+    location / {
+        proxy_pass http://127.0.0.1:8124;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 1h;
+    }
+}
+NGX
+    ln -sf "$SITE" "$LIEN"
+    if ! nginx -t; then
+      rm -f "$LIEN" "$SITE"; echo "Configuration nginx refusée : site retiré, rien d'autre n'a changé."; exit 1
+    fi
+    systemctl reload nginx
+  fi
+  command -v certbot >/dev/null || apt-get install -y -qq certbot python3-certbot-nginx >/dev/null
+  certbot --nginx -d "$DOMAINE" --non-interactive --agree-tos --register-unsafely-without-email --redirect
+fi
 
 set -a; . ./.env; set +a
 cat <<FIN
