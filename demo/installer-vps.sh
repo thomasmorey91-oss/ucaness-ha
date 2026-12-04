@@ -77,7 +77,11 @@ if [ "$NGINX" = 0 ] && command -v ufw >/dev/null && ufw status | grep -q "Status
 fi
 
 echo "== Démarrage"
+DEJA=$("${COMPOSE[@]}" ps -q homeassistant 2>/dev/null || true)
 "${COMPOSE[@]}" up -d --build
+# Mise à jour : la configuration vient d'être recopiée (intégration, packages, tableaux de bord) ;
+# Home Assistant ne la relit qu'au redémarrage.
+if [ -n "$DEJA" ]; then echo "Redémarrage de Home Assistant (mise à jour)"; "${COMPOSE[@]}" restart homeassistant; fi
 "${COMPOSE[@]}" run --rm provision
 
 if [ "$NGINX" = 1 ]; then
