@@ -82,7 +82,8 @@ DEJA=$("${COMPOSE[@]}" ps -q homeassistant 2>/dev/null || true)
 # Mise à jour : la configuration vient d'être recopiée (intégration, packages, tableaux de bord) ;
 # Home Assistant ne la relit qu'au redémarrage.
 if [ -n "$DEJA" ]; then echo "Redémarrage de Home Assistant (mise à jour)"; "${COMPOSE[@]}" restart homeassistant; fi
-"${COMPOSE[@]}" run --rm provision
+# --build : l'outil de mise en service (profil « outils ») n'est pas reconstruit par « up --build ».
+"${COMPOSE[@]}" run --rm --build provision
 
 if [ "$NGINX" = 1 ]; then
   echo "== Site nginx de la démonstration"
