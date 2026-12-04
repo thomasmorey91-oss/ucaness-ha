@@ -105,7 +105,7 @@ Copier `mesures.json` dans `demo/donnees/` (par exemple `scp mesures.json ubuntu
 
 ```
 docker compose up -d --build
-docker compose run --rm provision
+docker compose run --rm --build provision
 ```
 La mise en service affiche « Démonstration prête. ». Ouvrir `https://<sous-domaine>/ucan-demo/accueil`.
 
