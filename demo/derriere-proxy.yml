@@ -1,0 +1,8 @@
+# Ports 80 et 443 déjà pris par nginx : utilisé automatiquement par installer-vps.sh, qui met
+# DOMAINE=http://<sous-domaine> dans .env et ajoute à nginx un site (certificat par certbot)
+# qui transmet à 127.0.0.1:8124.
+#   docker compose -f docker-compose.yml -f derriere-proxy.yml up -d --build
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:8124:80"

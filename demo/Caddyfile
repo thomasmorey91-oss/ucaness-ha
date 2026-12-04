@@ -1,4 +1,13 @@
 # Certificat HTTPS automatique (Let's Encrypt) pour le sous-domaine de la démonstration.
+{
+	servers {
+		# Derrière nginx, les requêtes arrivent de la passerelle du réseau « demo » : lui faire
+		# confiance garde l'adresse réelle des visiteurs, indispensable au bannissement après
+		# 5 connexions refusées. Sans effet quand Caddy est exposé directement.
+		trusted_proxies static 172.30.0.1/32
+	}
+}
+
 {$DOMAINE} {
 	encode gzip
 	header {
