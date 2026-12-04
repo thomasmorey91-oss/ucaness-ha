@@ -206,6 +206,21 @@ def _http_ok(conf: dict | None) -> bool:
     return bool(conf) and all(conf.get(k) == v for k, v in HTTP_PROXY.items())
 
 
+async def demarrage_complet(ha: Ha) -> None:
+    """Attendre que Home Assistant ait fini de démarrer (état « RUNNING ») : le réglage http ne
+    peut être changé qu'à ce moment, et l'installateur vient parfois de le redémarrer."""
+    for _ in range(120):
+        try:
+            if ha._ws is None or ha._ws.closed:
+                await ha.ws_ouvrir()
+            if (await ha.ws({"type": "get_config"})).get("state") == "RUNNING":
+                return
+        except Exception:
+            ha._ws = None
+        await asyncio.sleep(5)
+    sys.exit("Home Assistant ne finit pas de démarrer")
+
+
 async def config_http(ha: Ha) -> None:
     """Depuis Home Assistant 2026.11, le réglage http est stocké : la section http de
     configuration.yaml n'est reprise qu'une fois, comme essai annulé au bout de 5 minutes s'il
@@ -215,6 +230,8 @@ async def config_http(ha: Ha) -> None:
         etat = await ha.ws({"type": "http/config"})
     except RuntimeError:
         return                                   # avant 2026.11 : configuration.yaml suffit
+    await demarrage_complet(ha)
+    etat = await ha.ws({"type": "http/config"})
     stable, attente = etat.get("stable"), etat.get("pending")
     if _http_ok(stable) and not attente:
         print("Accès par le proxy : déjà réglé")
@@ -228,14 +245,7 @@ async def config_http(ha: Ha) -> None:
             await ha._ws.close()
             await asyncio.sleep(20)
             await ha.attendre()
-            for _ in range(60):                  # attendre l'état « running » (websocket et API prêts)
-                try:
-                    await ha.ws_ouvrir()
-                    if (await ha.ws({"type": "get_config"})).get("state") == "RUNNING":
-                        break
-                except Exception:
-                    pass
-                await asyncio.sleep(5)
+            await demarrage_complet(ha)
     await ha.ws({"type": "http/config/promote"})
     print("Accès par le proxy : réglage confirmé")
 
