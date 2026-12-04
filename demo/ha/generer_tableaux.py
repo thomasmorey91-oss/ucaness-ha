@@ -24,7 +24,9 @@ NE_PAS_TRADUIRE = {"type", "path", "entity", "icon", "unit", "kind", "color", "h
                    "soc_entity", "state_entity", "logbook_entities", "statistic", "production",
                    "consommation", "achat", "injection", "cout", "economie", "image", "photos", "align",
                    "theme", "action", "heading_style", "state_content", "icon_height",
-                   "collapse_id", "perform_action"}
+                   "collapse_id", "perform_action",
+                   # valeurs d'état et réglages de cartes (comparés à l'état réel : jamais traduits)
+                   "option", "condition", "state", "state_not", "features_position", "attribute"}
 
 
 class Inclusion(str):
