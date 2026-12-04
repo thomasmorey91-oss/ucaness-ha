@@ -197,6 +197,49 @@ async def integration_workday(ha: Ha) -> None:
     print("Workday :", res.get("type"), "" if res.get("type") == "create_entry" else res)
 
 
+# Accès par le proxy (Caddy, et nginx devant lui sur un serveur partagé) : réglage http attendu.
+HTTP_PROXY = {"use_x_forwarded_for": True, "trusted_proxies": ["172.30.0.0/24"],
+              "ip_ban_enabled": True, "login_attempts_threshold": 5}
+
+
+def _http_ok(conf: dict | None) -> bool:
+    return bool(conf) and all(conf.get(k) == v for k, v in HTTP_PROXY.items())
+
+
+async def config_http(ha: Ha) -> None:
+    """Depuis Home Assistant 2026.11, le réglage http est stocké : la section http de
+    configuration.yaml n'est reprise qu'une fois, comme essai annulé au bout de 5 minutes s'il
+    n'est pas confirmé. Sans lui, toute requête passée par le proxy est refusée (HTTP 400).
+    On installe le réglage si besoin (Home Assistant redémarre), puis on le confirme."""
+    try:
+        etat = await ha.ws({"type": "http/config"})
+    except RuntimeError:
+        return                                   # avant 2026.11 : configuration.yaml suffit
+    stable, attente = etat.get("stable"), etat.get("pending")
+    if _http_ok(stable) and not attente:
+        print("Accès par le proxy : déjà réglé")
+        return
+    if not (_http_ok(attente) and not attente.get("error") and etat.get("active_config_type") == "pending"):
+        base = {k: v for k, v in (stable or etat.get("default") or {}).items()
+                if k not in ("created_at", "error", "error_message")}
+        rep = await ha.ws({"type": "http/config/configure", "config": {**base, **HTTP_PROXY}})
+        if rep.get("restart"):
+            print("Accès par le proxy : réglage installé, redémarrage de Home Assistant")
+            await ha._ws.close()
+            await asyncio.sleep(20)
+            await ha.attendre()
+            for _ in range(60):                  # attendre l'état « running » (websocket et API prêts)
+                try:
+                    await ha.ws_ouvrir()
+                    if (await ha.ws({"type": "get_config"})).get("state") == "RUNNING":
+                        break
+                except Exception:
+                    pass
+                await asyncio.sleep(5)
+    await ha.ws({"type": "http/config/promote"})
+    print("Accès par le proxy : réglage confirmé")
+
+
 async def nom_workday(ha: Ha) -> None:
     """Le pilotage lit binary_sensor.workday_sensor. Depuis Home Assistant 2026.11, l'entité prend
     le nom de l'entrée (« Workday Sensor FR ») : on lui redonne l'identifiant attendu."""
@@ -316,6 +359,7 @@ async def main() -> None:
         await integration_ucan(ha)
         await integration_workday(ha)
         await ha.ws_ouvrir()
+        await config_http(ha)
         await nom_workday(ha)
         await compte_invite(ha, invite, invite_mdp)
         await meteo(ha)
