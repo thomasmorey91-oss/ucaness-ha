@@ -508,10 +508,18 @@ template:
   # valorisé au prix des heures creuses × rendement (il sert la nuit suivante).
   # Les jours sans recharge (week-ends), le gain doit rester proche de 0 : l'écart mesure alors
   # l'imprécision de la simulation horaire. Recalcul manuel : événement « jarvis_calcul_gain ».
-  # Statistiques utilisées : sensor.uhome_puissance_maison, sensor.uhome_puissance_mppt_1 et _2,
-  # sensor.uhome_puissance_reseau (moyennes horaires), sensor.uhome_soc (stock en début et fin de
-  # fenêtre), sensor.uhome_soutirage_reseau_total (soutirage par heure),
+  # Statistiques utilisées : compteurs de l'onduleur (variation par heure) pour la consommation de
+  # la maison et la production solaire (sensor.uhome_consommation_maison_totale ou
+  # sensor.uhome_6k_consommation_maison_totale ; sensor.uhome_production_solaire_totale ou
+  # sensor.uhome_6k_production_solaire_totale, le premier qui a des statistiques), avec en repli,
+  # heure par heure, les moyennes de sensor.uhome_puissance_maison et sensor.uhome_puissance_mppt_1
+  # et _2 ; sensor.uhome_puissance_reseau (moyenne horaire, repli de l'injection), sensor.uhome_soc
+  # (stock en début et fin de fenêtre), sensor.uhome_soutirage_reseau_total (soutirage par heure),
   # sensor.uhome_injection_reseau_totale (injection par heure, compteur de l'onduleur).
+  # Les compteurs couvrent les arrêts de Home Assistant : l'énergie d'une heure sans
+  # enregistrement est comptée à l'heure du redémarrage (variation 0 pendant l'arrêt). Les
+  # moyennes de puissance, elles, sous-estiment la consommation (≈ 0,7-0,9 kWh/jour constatés) et
+  # manquent pendant un arrêt, ce qui rendait le gain du jour incalculable (03/12/2026).
   # Injection : le compteur de l'onduleur quand il a une valeur pour l'heure ; sinon, estimation
   # soutirage - puissance réseau moyenne (repli). L'estimation surévalue l'injection quand la
   # puissance réseau est « inconnue » une partie de l'heure (batterie à l'arrêt au plancher)
@@ -562,7 +570,13 @@ template:
         data:
           start_time: "{{ debut_fenetre }}"
           end_time: "{{ fin_fenetre }}"
-          statistic_ids: [sensor.uhome_soutirage_reseau_total, sensor.uhome_injection_reseau_totale]
+          statistic_ids:
+            - sensor.uhome_soutirage_reseau_total
+            - sensor.uhome_injection_reseau_totale
+            - sensor.uhome_consommation_maison_totale
+            - sensor.uhome_6k_consommation_maison_totale
+            - sensor.uhome_production_solaire_totale
+            - sensor.uhome_6k_production_solaire_totale
           period: hour
           types: [change]
         response_variable: compteurs
@@ -606,12 +620,39 @@ template:
             {% set mS = dict(zip(rS | map(attribute='start') | map('as_timestamp') | map('int') | list, rS | map(attribute='mean') | list)) %}
             {% set mI = dict(zip(rI | map(attribute='start') | map('as_timestamp') | map('int') | list, rI | map(attribute='change') | list)) %}
             {% set mE = dict(zip(rE | map(attribute='start') | map('as_timestamp') | map('int') | list, rE | map(attribute='change') | list)) %}
+            {# Compteurs de consommation et de production : le premier identifiant qui a des statistiques. #}
+            {% set rCM = sc.get('sensor.uhome_consommation_maison_totale', []) or sc.get('sensor.uhome_6k_consommation_maison_totale', []) %}
+            {% set rCP = sc.get('sensor.uhome_production_solaire_totale', []) or sc.get('sensor.uhome_6k_production_solaire_totale', []) %}
+            {% set mCM = dict(zip(rCM | map(attribute='start') | map('as_timestamp') | map('int') | list, rCM | map(attribute='change') | list)) %}
+            {% set mCP = dict(zip(rCP | map(attribute='start') | map('as_timestamp') | map('int') | list, rCP | map(attribute='change') | list)) %}
             {% set soc0 = mS.get(t0 - 3600) %}
             {% set soc1 = mS.get(t0 + 3600 * (n - 1)) %}
             {% set s_reel0 = [0, ((soc0 if soc0 is number else plancher) - plancher) / 100 * cap_brute] | max %}
             {% set s_reel1 = [0, ((soc1 if soc1 is number else plancher) - plancher) / 100 * cap_brute] | max %}
+            {# Arrêt de Home Assistant : pas de moyenne de puissance maison pendant l'arrêt, et les
+               compteurs restent à 0 puis rattrapent toute l'énergie à l'heure du redémarrage. Cette
+               énergie est répartie à parts égales sur les heures de l'arrêt et l'heure du
+               redémarrage (consommation, production, soutirage, injection), sinon la simulation
+               ferait couvrir par le soleil de midi la consommation de 10h. Seulement quand le
+               compteur de consommation existe ; sans lui, ces heures restent « non mesurées ». #}
+            {% set z = namespace(pres=[], rb=[], nx=[], vL=[], vP=[], vI=[], vE=[]) %}
+            {% for i in range(n) %}
+              {% set ts = t0 + 3600 * i %}
+              {% set a = mCM.get(ts) %}
+              {% set b = mCP.get(ts) %}
+              {% set z.pres = z.pres + [mL.get(ts) is number] %}
+              {% set z.vL = z.vL + [a if (a is number and 0 <= a <= 50) else none] %}
+              {% set z.vP = z.vP + [b if (b is number and 0 <= b <= 50) else none] %}
+              {% set z.vI = z.vI + [mI.get(ts)] %}
+              {% set z.vE = z.vE + [mE.get(ts)] %}
+              {% set z.rb = z.rb + [0 if i == 0 else (z.rb[i - 1] + 1 if not z.pres[i - 1] else 0)] %}
+            {% endfor %}
+            {% for i in range(n - 1, -1, -1) %}
+              {% set z.nx = [i if z.pres[i] else (z.nx[0] if z.nx else none)] + z.nx %}
+            {% endfor %}
             {% set ns = namespace(ok=0, s=s_reel0, cout_reel=0, cout_auto=0, achat=0, achat_hp=0, injection=0,
-                                  achat_auto=0, achat_hp_auto=0, injection_auto=0, inj_compteur=0) %}
+                                  achat_auto=0, achat_hp_auto=0, injection_auto=0, inj_compteur=0,
+                                  conso=0, solaire=0, conso_compteur=0, solaire_compteur=0, reparties=0) %}
             {% for i in range(n) %}
               {% set ts = t0 + 3600 * i %}
               {% set loc = ts | timestamp_custom('%Y-%m-%d %H', true) %}
@@ -631,11 +672,35 @@ template:
               {% set I = mI.get(ts) %}
               {% set R = mR.get(ts) %}
               {% set Ec = mE.get(ts) %}
+              {# Compteur d'abord (kWh de l'heure) ; une variation négative ou absurde (remise à zéro,
+                 changement d'onduleur) fait passer à la puissance moyenne pour cette heure. #}
+              {% set Lc = z.vL[i] %}
+              {% set Pc = z.vP[i] %}
+              {% set j = i if z.pres[i] else z.nx[i] %}
+              {% if j is number and z.rb[j] > 0 %}
+                {% set g0 = j - z.rb[j] %}
+                {% set gl = z.rb[j] + 1 %}
+                {% set gL = z.vL[g0:j + 1] | reject('none') | list %}
+                {% if gL %}
+                  {% set gP = z.vP[g0:j + 1] | reject('none') | list %}
+                  {% set gI = z.vI[g0:j + 1] | reject('none') | list %}
+                  {% set gE = z.vE[g0:j + 1] | reject('none') | list %}
+                  {% set Lc = (gL | sum) / gl %}
+                  {% set Pc = (gP | sum) / gl if gP else none %}
+                  {% set I = (gI | sum) / gl if gI else none %}
+                  {% set Ec = (gE | sum) / gl if gE else none %}
+                  {% set ns.reparties = ns.reparties + 1 %}
+                {% endif %}
+              {% endif %}
+              {% set L = Lc if Lc is number else ([0, L] | max / 1000 if L is number else none) %}
               {# La nuit, l'onduleur n'envoie pas de puissance MPPT : une heure sans valeur compte pour 0. #}
               {% if L is number and I is number %}
                 {% set ns.ok = ns.ok + 1 %}
-                {% set L = [0, L] | max / 1000 %}
-                {% set P = ([0, p1 if p1 is number else 0] | max + [0, p2 if p2 is number else 0] | max) / 1000 %}
+                {% set ns.conso_compteur = ns.conso_compteur + (1 if Lc is number else 0) %}
+                {% set ns.solaire_compteur = ns.solaire_compteur + (1 if Pc is number else 0) %}
+                {% set P = Pc if Pc is number else ([0, p1 if p1 is number else 0] | max + [0, p2 if p2 is number else 0] | max) / 1000 %}
+                {% set ns.conso = ns.conso + L %}
+                {% set ns.solaire = ns.solaire + P %}
                 {% set I = [0, I] | max %}
                 {% if Ec is number %}
                   {% set E = [0, Ec] | max %}
@@ -682,6 +747,13 @@ template:
               'injection_kwh': ns.injection | round(1),
               'injection_source': 'compteur' if ns.inj_compteur == ns.ok and ns.ok > 0
                                   else ('estimée' if ns.inj_compteur == 0 else 'compteur ' ~ ns.inj_compteur ~ ' h sur ' ~ ns.ok),
+              'heures_reparties': ns.reparties,
+              'consommation_kwh': ns.conso | round(1),
+              'solaire_kwh': ns.solaire | round(1),
+              'consommation_source': 'compteur' if ns.conso_compteur == ns.ok and ns.ok > 0
+                                     else ('puissance moyenne' if ns.conso_compteur == 0 else 'compteur ' ~ ns.conso_compteur ~ ' h sur ' ~ ns.ok),
+              'solaire_source': 'compteur' if ns.solaire_compteur == ns.ok and ns.ok > 0
+                                else ('puissance moyenne' if ns.solaire_compteur == 0 else 'compteur ' ~ ns.solaire_compteur ~ ' h sur ' ~ ns.ok),
               'soutirage_autoconsommation_kwh': ns.achat_auto | round(1),
               'soutirage_hp_autoconsommation_kwh': ns.achat_hp_auto | round(1),
               'injection_autoconsommation_kwh': ns.injection_auto | round(1),
@@ -709,6 +781,11 @@ template:
           soutirage_hp_kwh: "{{ gain.soutirage_hp_kwh }}"
           injection_kwh: "{{ gain.injection_kwh }}"
           injection_source: "{{ gain.injection_source }}"
+          consommation_kwh: "{{ gain.consommation_kwh }}"
+          consommation_source: "{{ gain.consommation_source }}"
+          solaire_kwh: "{{ gain.solaire_kwh }}"
+          solaire_source: "{{ gain.solaire_source }}"
+          heures_reparties: "{{ gain.heures_reparties }}"
           soutirage_autoconsommation_kwh: "{{ gain.soutirage_autoconsommation_kwh }}"
           soutirage_hp_autoconsommation_kwh: "{{ gain.soutirage_hp_autoconsommation_kwh }}"
           injection_autoconsommation_kwh: "{{ gain.injection_autoconsommation_kwh }}"

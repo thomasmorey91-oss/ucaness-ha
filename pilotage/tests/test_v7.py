@@ -121,14 +121,21 @@ def autoconsommation(stock, recharge=0.0):
     return cout, stock, achats, injections
 
 
-def stats(soutirage, soc0, soc1, injection=None, compteur_injection=None, fictive=None):
+def stats(soutirage, soc0, soc1, injection=None, compteur_injection=None, fictive=None,
+          compteur_conso=None, compteur_solaire=None, prefixe="sensor.uhome_", moyennes_maison=None):
     """compteur_injection : variations horaires du compteur d'injection de l'onduleur (absent si None).
+    compteur_conso, compteur_solaire : variations horaires des compteurs de consommation et de
+    production (None : absents ; None dans la liste : heure sans statistique), sous l'identifiant
+    `prefixe`consommation_maison_totale / production_solaire_totale.
+    moyennes_maison : moyennes horaires de la puissance maison en kWh (None dans la liste : absente),
+    à la place de CHARGE.
     fictive : injection fictive ajoutée à l'estimation (puissance réseau moyenne trop basse, comme
     quand la puissance est « inconnue » une partie de l'heure)."""
     injection = injection or [0.0] * 24
     fictive = fictive or [0.0] * 24
     t = lambda i: (DEB + dt.timedelta(hours=i)).isoformat()
-    moy = {"sensor.uhome_puissance_maison": [{"start": t(i), "mean": CHARGE[i] * 1000} for i in range(24)],
+    mm = moyennes_maison if moyennes_maison is not None else CHARGE
+    moy = {"sensor.uhome_puissance_maison": [{"start": t(i), "mean": mm[i] * 1000} for i in range(24) if mm[i] is not None],
            # Comme sur un UHome 6K : pas de valeur MPPT la nuit (ni statistique).
            "sensor.uhome_puissance_mppt_1": [{"start": t(i), "mean": SOLAIRE[i] * 600} for i in range(8, 19)],
            "sensor.uhome_puissance_mppt_2": [{"start": t(i), "mean": SOLAIRE[i] * 400} for i in range(8, 19)],
@@ -139,17 +146,21 @@ def stats(soutirage, soc0, soc1, injection=None, compteur_injection=None, fictiv
     if compteur_injection is not None:
         cpt["sensor.uhome_injection_reseau_totale"] = [{"start": t(i), "change": compteur_injection[i]}
                                                        for i in range(24) if compteur_injection[i] is not None]
+    for nom, serie in (("consommation_maison_totale", compteur_conso), ("production_solaire_totale", compteur_solaire)):
+        if serie is not None:
+            cpt[prefixe + nom] = [{"start": t(i), "change": serie[i]} for i in range(24) if serie[i] is not None]
     return {"statistics": moy}, {"statistics": cpt}
 
 
-async def gain(soutirage, soc0, soc1, injection=None, quand="2030-01-15 22:25:00", compteur_injection=None, fictive=None):
+async def gain(soutirage, soc0, soc1, injection=None, quand="2030-01-15 22:25:00", compteur_injection=None, fictive=None,
+               **compteurs):
     with tempfile.TemporaryDirectory() as d:
         hass = await nouveau_hass(d, ETATS)
         bloc = next(b for b in paquet()["template"]
                     if any(t.get("event_type") == "jarvis_calcul_gain" for t in b.get("triggers", [])))
         v1 = bloc["actions"][0]["variables"]
         v2 = bloc["actions"][-1]["variables"]
-        moy, cpt = stats(soutirage, soc0, soc1, injection, compteur_injection, fictive)
+        moy, cpt = stats(soutirage, soc0, soc1, injection, compteur_injection, fictive, **compteurs)
         with freeze_time(quand):
             r1 = ScriptVariables({k: tpl.Template(v, hass) for k, v in v1.items()}).async_render(hass, {})
             run = {**r1, "jour_debut": {"binary_sensor.workday_sensor": {"workday": True}},
@@ -268,6 +279,56 @@ def verifier():
     # 7. Mesures incomplètes : pas de gain.
     g, _ = asyncio.run(gain(reel, None, soc1))
     assert g["valide"] is False and g["gain"] is None
+
+    # 8. Compteurs de consommation et de production : ils passent avant les puissances moyennes.
+    # Moyennes de puissance faussées (maison −20 %, MPPT +30 %) : sans compteurs, le gain dévie ;
+    # avec les compteurs (identifiants « uhome_6k_ » comme sur le Green), il est exact.
+    fausses = [x * 0.8 for x in CHARGE]
+    g_moy, _ = asyncio.run(gain(reel, soc0, soc1, inj_reel, compteur_injection=inj_reel, moyennes_maison=fausses))
+    assert g_moy["consommation_source"] == "puissance moyenne" and abs(g_moy["gain"] - round(attendu, 2)) > 0.02, g_moy
+    for prefixe in ("sensor.uhome_", "sensor.uhome_6k_"):
+        g_c, _ = asyncio.run(gain(reel, soc0, soc1, inj_reel, compteur_injection=inj_reel, moyennes_maison=fausses,
+                                  compteur_conso=list(CHARGE), compteur_solaire=list(SOLAIRE), prefixe=prefixe))
+        assert g_c["valide"] and abs(g_c["gain"] - round(attendu, 2)) < 0.011, (prefixe, g_c)
+        assert g_c["consommation_source"] == "compteur" and g_c["solaire_source"] == "compteur", g_c
+        assert abs(g_c["consommation_kwh"] - round(sum(CHARGE), 1)) < 0.05 and abs(g_c["solaire_kwh"] - round(sum(SOLAIRE), 1)) < 0.05
+    print(f"Moyennes faussées : gain {g_moy['gain']} € ; avec les compteurs {g_c['gain']} € (attendu {attendu:.2f} €)")
+
+    # 9. Arrêt de Home Assistant de 2 h (indices 12-13, en plein soleil) : pas de moyenne de
+    # puissance maison pour ces heures, et les compteurs restent à 0 puis rattrapent l'énergie à
+    # l'heure du redémarrage (indice 14). Avant : 22 h sur 24, gain non calculé. Après : calcul
+    # valide, l'énergie rattrapée est répartie sur les 3 heures (exact ici : soleil et
+    # consommation constants sur ces heures ; sinon l'heure précise est perdue pendant l'arrêt).
+    trou, rep = (12, 13), 14
+
+    def rattrape(serie):
+        r = [0.0 if i in trou else x for i, x in enumerate(serie)]
+        r[rep] = sum(serie[i] for i in (*trou, rep))
+        return r
+
+    m_trou = [None if i in trou else x for i, x in enumerate(CHARGE)]
+    g_sans, _ = asyncio.run(gain(rattrape(reel), soc0, soc1, inj_reel, compteur_injection=rattrape(inj_reel),
+                                 moyennes_maison=m_trou))
+    assert g_sans["valide"] is False and g_sans["heures_mesurees"] == 22, g_sans
+    g_avec, _ = asyncio.run(gain(rattrape(reel), soc0, soc1, inj_reel, compteur_injection=rattrape(inj_reel),
+                                 moyennes_maison=m_trou, compteur_conso=rattrape(CHARGE),
+                                 compteur_solaire=rattrape(SOLAIRE), prefixe="sensor.uhome_6k_"))
+    assert g_avec["valide"] and g_avec["heures_mesurees"] == 24 and g_avec["heures_reparties"] == 3, g_avec
+    assert abs(g_avec["consommation_kwh"] - round(sum(CHARGE), 1)) < 0.05 and abs(g_avec["soutirage_kwh"] - round(sum(reel), 1)) < 0.05
+    assert abs(g_avec["gain"] - round(attendu, 2)) < 0.011, (g_avec["gain"], attendu)
+    print(f"Arrêt de 2 h : sans compteurs {g_sans['heures_mesurees']} h, non calculé ; avec : {g_avec['gain']} €")
+    # Sans compteur de consommation, rien n'est réparti : mêmes heures non mesurées qu'avant.
+    g_mppt, _ = asyncio.run(gain(rattrape(reel), soc0, soc1, inj_reel, compteur_injection=rattrape(inj_reel),
+                                 moyennes_maison=m_trou, compteur_solaire=rattrape(SOLAIRE)))
+    assert g_mppt["valide"] is False and g_mppt["heures_reparties"] == 0, g_mppt
+
+    # 10. Variation de compteur absurde (remise à zéro) : la puissance moyenne prend le relais.
+    c_raz = list(CHARGE)
+    c_raz[15] = -1234.5
+    g_raz, _ = asyncio.run(gain(reel, soc0, soc1, inj_reel, compteur_injection=inj_reel,
+                                compteur_conso=c_raz, compteur_solaire=list(SOLAIRE)))
+    assert g_raz["valide"] and g_raz["consommation_source"] == "compteur 23 h sur 24", g_raz
+    assert abs(g_raz["gain"] - round(attendu, 2)) < 0.011, g_raz
     print("Tous les contrôles v7 sont passés.")
 
 
