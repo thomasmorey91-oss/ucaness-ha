@@ -114,6 +114,19 @@ La mise en service affiche « Démonstration prête. ». Ouvrir `https://<sous-d
 `docker compose -f docker-compose.yml -f sans-port-80.yml up -d --build`. Caddy n'écoute alors que sur
 443 et obtient le certificat par le défi TLS-ALPN ; il n'y a pas de redirection http → https.
 
+## Installation en une commande (VPS Ubuntu, Hostinger ou autre)
+
+1. Depuis votre ordinateur, déposer l'archive des éléments privés : `scp demo-ucan-prive.tar.gz root@<IP>:`
+2. En SSH sur le serveur (ou terminal du navigateur de l'hébergeur) :
+   ```
+   curl -fsSL https://raw.githubusercontent.com/thomasmorey91-oss/ucaness-ha/main/demo/installer-vps.sh -o installer-vps.sh
+   sudo bash installer-vps.sh [sous-domaine]
+   ```
+   Sans sous-domaine, l'adresse est `<IP-avec-tirets>.sslip.io`. Le script installe Docker, place le
+   dépôt dans `/opt/ucan-demo`, extrait l'archive, crée les mots de passe (`.env`, root seulement),
+   choisit `sans-port-80.yml` si le port 80 est pris, démarre et met en service, puis affiche
+   l'adresse et les identifiants. Le relancer met la démo à jour.
+
 ## 4. Exploitation
 
 | Besoin | Commande (dans `ucaness-ha/demo`) |
