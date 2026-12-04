@@ -2,6 +2,14 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 04/12/2026 (branche `gain-compteurs`)
+
+### Pilotage v7.3 : gain réel calculé sur les compteurs de l'onduleur
+- `jarvis_batterie.yaml`, gain réel du jour : la consommation de la maison et la production solaire de chaque heure viennent des compteurs de l'onduleur (`sensor.uhome_consommation_maison_totale` / `sensor.uhome_production_solaire_totale`, ou les identifiants `sensor.uhome_6k_…`), les moyennes de puissance ne servant plus qu'en repli pour une heure sans compteur. Les moyennes sous-estimaient la consommation (gain faussé de 0,1 à 0,5 € par jour) et manquaient pendant un arrêt de Home Assistant, ce qui rendait le jour incalculable.
+- Après un arrêt de Home Assistant, l'énergie rattrapée par les compteurs au redémarrage est répartie sur les heures de l'arrêt : le jour reste calculable.
+- Nouveaux attributs : `consommation_kwh`, `solaire_kwh`, `consommation_source`, `solaire_source`, `heures_reparties`. Aucun changement du calcul de la recharge ni des commandes envoyées.
+- Tests : 3 contrôles ajoutés à `pilotage/tests/test_v7.py` (moyennes faussées, arrêt de 2 h, variation de compteur absurde).
+
 ## 03/12/2026 (branche `mode-alerte-en-service`)
 
 ### Intégration 0.24.3 et cartes 0.26.2 : mode alerte en service
