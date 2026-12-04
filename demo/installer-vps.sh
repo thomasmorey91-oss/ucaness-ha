@@ -2,6 +2,7 @@
 # Installation (ou mise à jour) de la démonstration Ucan sur un VPS Ubuntu, en une commande.
 #
 #   sudo bash installer-vps.sh [sous-domaine]
+#   INVITE_LANGUE=en bash installer-vps.sh     (langue du compte invité : fr, en ou zh-Hans)
 #
 # - Sans sous-domaine : adresse gratuite <IP-avec-tirets>.sslip.io (aucun réglage DNS).
 # - Éléments privés : déposer d'abord demo-ucan-prive.tar.gz dans le dossier de l'utilisateur
@@ -48,6 +49,11 @@ if [ ! -f .env ]; then
       -e "s|^DEMO_ADMIN_MDP=.*|DEMO_ADMIN_MDP=$(mdp)|" \
       -e "s|^DEMO_INVITE_MDP=.*|DEMO_INVITE_MDP=$(mdp)|" env.exemple > .env
   chmod 600 .env
+fi
+# Langue du compte invité (fr, en, zh-Hans) : INVITE_LANGUE=en bash installer-vps.sh
+if [ -n "${INVITE_LANGUE:-}" ]; then
+  sed -i "s|^DEMO_INVITE_LANGUE=.*|DEMO_INVITE_LANGUE=$INVITE_LANGUE|" .env
+  grep -q "^DEMO_INVITE_LANGUE=" .env || echo "DEMO_INVITE_LANGUE=$INVITE_LANGUE" >> .env
 fi
 
 # Ports : vérifiés seulement tant que la démo ne tourne pas (sinon Caddy les occupe lui-même).

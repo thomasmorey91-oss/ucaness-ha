@@ -50,7 +50,7 @@ services:
       DEMO_ADMIN_MDP: ${DEMO_ADMIN_MDP}
       DEMO_INVITE_NOM: ${DEMO_INVITE_NOM:-ucanpower}
       DEMO_INVITE_MDP: ${DEMO_INVITE_MDP}
-      DEMO_INVITE_LANGUE: ${DEMO_INVITE_LANGUE:-zh-Hans}
+      DEMO_INVITE_LANGUE: ${DEMO_INVITE_LANGUE:-en}
       SIMU_MESURES: ${SIMU_MESURES:-}
     volumes:
       - ./donnees:/data

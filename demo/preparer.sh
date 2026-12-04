@@ -58,5 +58,12 @@ VERSION="$(date -r "$CONFIG/www/ucaness/ucaness-cards.js" +%Y%m%d%H%M)"
 # Les textes sans traduction sont listés (ils restent en français).
 python3 "$DEMO/ha/generer_tableaux.py" "$CONFIG/dashboards" || echo "Attention : textes à traduire dans demo/ha/i18n/textes.yaml"
 
+# Compte invité : interface de Home Assistant masquée à toutes les largeurs (barre latérale et
+# onglets) ; la navigation passe par l'application. L'administrateur garde tout.
+for f in "$CONFIG"/dashboards/ucan-demo*.yaml; do
+  grep -q "^kiosk_mode:" "$f" && ! grep -q "non_admin_settings:" "$f" && \
+    sed -i 's/^kiosk_mode:$/kiosk_mode:\n  non_admin_settings:\n    hide_header: true\n    hide_sidebar: true/' "$f"
+done
+
 touch "$CONFIG/automations.yaml" "$CONFIG/scripts.yaml" "$CONFIG/scenes.yaml"
 echo "Configuration prête dans $CONFIG"
