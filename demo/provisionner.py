@@ -308,8 +308,11 @@ async def langue_invite(nom: str, mdp: str, langue: str) -> None:
         await invite.ws({"type": "frontend/set_user_data", "key": "language", "value": {
             "language": langue, "number_format": "language", "time_format": "language",
             "date_format": "language", "first_weekday": "language", "time_zone": "local"}})
+        # Tableau ouvert par défaut : celui de la même langue.
+        tableau = {"en": "ucan-demo-en", "zh-Hans": "ucan-demo-zh"}.get(langue, "ucan-demo")
+        await invite.ws({"type": "frontend/set_user_data", "key": "core", "value": {"default_panel": tableau}})
         await invite._ws.close()
-    print(f"Compte {nom} : interface en {langue}")
+    print(f"Compte {nom} : interface en {langue}, ouverture sur {tableau}")
 
 
 async def figeur(ha: Ha) -> None:
