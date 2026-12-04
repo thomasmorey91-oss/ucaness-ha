@@ -130,6 +130,11 @@ class Ha:
         for donnees_etape in etapes:
             if res.get("type") != "form":
                 break
+            # Seuls les champs que le formulaire demande : un champ retiré d'une version de Home
+            # Assistant à l'autre (ex. « name » de Workday en 2026.11) ne bloque pas la mise en service.
+            champs = {c.get("name") for c in res.get("data_schema") or []}
+            if champs:
+                donnees_etape = {k: v for k, v in donnees_etape.items() if k in champs}
             res = await self.rest("POST", f"/api/config/config_entries/flow/{res['flow_id']}", donnees_etape)
         return res
 
@@ -192,10 +197,25 @@ async def integration_workday(ha: Ha) -> None:
     print("Workday :", res.get("type"), "" if res.get("type") == "create_entry" else res)
 
 
+async def nom_workday(ha: Ha) -> None:
+    """Le pilotage lit binary_sensor.workday_sensor. Depuis Home Assistant 2026.11, l'entité prend
+    le nom de l'entrée (« Workday Sensor FR ») : on lui redonne l'identifiant attendu."""
+    registre = await ha.ws({"type": "config/entity_registry/list"})
+    workday = [e for e in registre if e.get("platform") == "workday" and e["entity_id"].startswith("binary_sensor.")]
+    if not workday or any(e["entity_id"] == "binary_sensor.workday_sensor" for e in workday):
+        return
+    await ha.ws({"type": "config/entity_registry/update", "entity_id": workday[0]["entity_id"],
+                 "new_entity_id": "binary_sensor.workday_sensor"})
+    print(f"Workday : {workday[0]['entity_id']} renommé en binary_sensor.workday_sensor")
+
+
 async def meteo(ha: Ha) -> None:
     """Météo (met.no) au lieu de la démonstration, renommée weather.maison pour les animations du ciel."""
     if not await ha.entrees("met"):
-        res = await ha.flux("met", [{"name": "Maison", "latitude": 45.764, "longitude": 4.8357, "elevation": 170}])
+        # Avant 2026.11 : name, latitude, longitude ; depuis : location {latitude, longitude}.
+        # Le formulaire ne reçoit que les champs qu'il demande (Ha.flux).
+        res = await ha.flux("met", [{"name": "Maison", "latitude": 45.764, "longitude": 4.8357, "elevation": 170,
+                                     "location": {"latitude": 45.764, "longitude": 4.8357}}])
         print("Météo :", res.get("type"), "" if res.get("type") == "create_entry" else res)
         await asyncio.sleep(5)
     meteo_ = None
@@ -296,6 +316,7 @@ async def main() -> None:
         await integration_ucan(ha)
         await integration_workday(ha)
         await ha.ws_ouvrir()
+        await nom_workday(ha)
         await compte_invite(ha, invite, invite_mdp)
         await meteo(ha)
         await asyncio.sleep(5)
