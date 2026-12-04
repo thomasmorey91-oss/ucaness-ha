@@ -100,9 +100,16 @@ def renommer(texte: str) -> str:
     return neutraliser(texte.replace(CHEMIN_SOURCE, CHEMIN_DEMO))
 
 
+IMAGE_CAMERA = "www/ucaness/demo/camera.webp"   # image d'illustration privée (demo/prive/), facultative
+
+
 def image_masquee(carte: dict) -> dict:
-    """Carte de caméra ou de sonnette remplacée par un cadre sans image."""
+    """Carte de caméra ou de sonnette remplacée par l'image d'illustration (demo/prive/IMAGE_CAMERA)
+    et le nom de la caméra ; sans image, par un cadre « Image masquée »."""
     nom = carte.get("name") or carte.get("title") or ""
+    if (PRIVE / IMAGE_CAMERA).is_file():
+        return {"type": "markdown", "content": f'<img src="/local/{IMAGE_CAMERA[4:]}?v=1" width="100%">\n'
+                                               f"<center>📷 <b>{nom}</b></center>"}
     return {"type": "markdown", "content": f"<center>📷 <b>{nom}</b><br><i>Image masquée pour la démonstration</i></center>"}
 
 
