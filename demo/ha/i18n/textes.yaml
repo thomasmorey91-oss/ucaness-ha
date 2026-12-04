@@ -35,6 +35,43 @@ journal:
   zh: "Ucan 电池"
 
 textes:
+  # Caméras et sonnette de la démo : image d'illustration (demo/prive/www/ucaness/demo/camera.webp).
+  - fr: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>Salon</b></center>'
+    en: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>Living room</b></center>'
+    zh: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>客厅</b></center>'
+  - fr: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>Hall d''entrée</b></center>'
+    en: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>Entrance hall</b></center>'
+    zh: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>门厅</b></center>'
+  - fr: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>Garage</b></center>'
+    en: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>Garage</b></center>'
+    zh: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>车库</b></center>'
+  - fr: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>Portail</b></center>'
+    en: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>Gate</b></center>'
+    zh: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+    
+      <center>📷 <b>大门</b></center>'
   # Application complète (04/12/2026) : vues Borne, Caméras, Confort, Volets, Portier, Plus.
   - fr: '{%- set ns = namespace(o=[]) -%}
     
