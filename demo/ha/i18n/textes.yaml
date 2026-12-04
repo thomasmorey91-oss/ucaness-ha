@@ -35,6 +35,12 @@ journal:
   zh: "Ucan 电池"
 
 textes:
+  - fr: "Panneaux carport"
+    en: "Carport panels"
+    zh: "车棚光伏板"
+  - fr: "Panneaux terrasse"
+    en: "Terrace panels"
+    zh: "露台光伏板"
   - fr: "Ucan"
     en: "Ucan"
     zh: "Ucan"

@@ -13,8 +13,9 @@ mkdir -p "$CONFIG/packages" "$CONFIG/themes" "$CONFIG/dashboards" "$CONFIG/custo
 
 cp "$DEMO/ha/configuration.yaml" "$CONFIG/configuration.yaml"
 cp "$DEMO/ha/packages/"*.yaml "$CONFIG/packages/"
-# Pilotage de nuit, tarif, alertes et conseils : les packages publics du dépôt, sans modification.
-for p in jarvis_batterie jarvis_tarif jarvis_alertes ucan_conseils; do
+# Pilotage de nuit, tarif, alertes, conseils et secours (mode alerte avant une coupure) : les packages
+# publics du dépôt, sans modification.
+for p in jarvis_batterie jarvis_tarif jarvis_alertes ucan_conseils jarvis_secours; do
   cp "$DEPOT/pilotage/packages/$p.yaml" "$CONFIG/packages/"
 done
 cp "$DEMO/ha/dashboards/"*.yaml "$CONFIG/dashboards/"

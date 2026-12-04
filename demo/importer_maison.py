@@ -5,7 +5,9 @@
 Le dossier source contient (copies en lecture seule) :
   dashboards/ucaness-mobile.yaml, www/ucaness/maison/*, themes/ucaness.yaml,
   www/community/kiosk-mode/kiosk-mode.js (facultatif),
-  packages/ucan_assist.yaml et custom_sentences/fr/ucan.yaml (facultatifs, « parler à Ucan »).
+  packages/ucan_assist.yaml et custom_sentences/fr/ucan.yaml (facultatifs, « parler à Ucan »),
+  packages/ucan_champs.yaml (facultatif, production par champ de panneaux affichée sur la scène),
+  www/ucaness/ucaness-cards.js (facultatif : cartes de l'installation, si plus récentes que le dépôt).
 
 Résultat dans demo/prive/ (jamais commité) :
   dashboards/ucan-demo.yaml   vues Accueil et Énergie réelles + Bilan et Démo de la démonstration
@@ -28,6 +30,7 @@ from pathlib import Path
 import yaml
 
 DEMO = Path(__file__).resolve().parent
+PAQUETS_MAISON = ("ucan_assist.yaml", "ucan_champs.yaml")
 PRIVE = DEMO / "prive"
 CHEMIN_SOURCE, CHEMIN_DEMO = "/ucaness-mobile/", "/ucan-demo/"
 # Identifiants de l'installation source → identifiants d'une installation neuve (const.OBJECT_IDS).
@@ -151,10 +154,18 @@ def main() -> int:
         if (src / fichier).is_file():
             (PRIVE / fichier).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src / fichier, PRIVE / fichier)
-    if (src / "packages" / "ucan_assist.yaml").is_file():
-        (PRIVE / "packages").mkdir(parents=True, exist_ok=True)
-        (PRIVE / "packages" / "ucan_assist.yaml").write_text(
-            renommer((src / "packages" / "ucan_assist.yaml").read_text(encoding="utf-8")), encoding="utf-8")
+    # Cartes Ucan de l'installation source, si elles sont plus récentes que celles du dépôt (la scène
+    # de la maison peut utiliser des options pas encore publiées) : elles remplacent celles du dépôt.
+    cartes = src / "www" / "ucaness" / "ucaness-cards.js"
+    if cartes.is_file():
+        (PRIVE / "www" / "ucaness").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(cartes, PRIVE / "www" / "ucaness" / "ucaness-cards.js")
+    # Packages propres à la maison : « parler à Ucan », production par champ de panneaux (scène).
+    for paquet in PAQUETS_MAISON:
+        if (src / "packages" / paquet).is_file():
+            (PRIVE / "packages").mkdir(parents=True, exist_ok=True)
+            (PRIVE / "packages" / paquet).write_text(
+                renommer((src / "packages" / paquet).read_text(encoding="utf-8")), encoding="utf-8")
     print(f"demo/prive/ prêt : {len(vues)} vues ({', '.join(v['path'] for v in vues)})")
     return 0
 

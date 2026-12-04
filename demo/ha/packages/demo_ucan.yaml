@@ -148,6 +148,9 @@ script:
         data: { time: "06:00:00" }
       - action: input_boolean.turn_on
         target: { entity_id: input_boolean.jarvis_hc_jours_non_ouvres }
+      # Sortie de secours déclarée raccordée : montre le mode alerte avant une coupure (0.24.2).
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.jarvis_secours_cablee }
       - action: input_number.set_value
         target: { entity_id: input_number.jarvis_prix_hp }
         data: { value: 0.30638 }
