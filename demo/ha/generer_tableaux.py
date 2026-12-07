@@ -26,7 +26,8 @@ NE_PAS_TRADUIRE = {"type", "path", "entity", "icon", "unit", "kind", "color", "h
                    "theme", "action", "heading_style", "state_content", "icon_height",
                    "collapse_id", "perform_action",
                    # valeurs d'état et réglages de cartes (comparés à l'état réel : jamais traduits)
-                   "option", "condition", "state", "state_not", "features_position", "attribute"}
+                   "option", "condition", "state", "state_not", "features_position", "attribute",
+                   "hvac_modes"}
 
 
 class Inclusion(str):

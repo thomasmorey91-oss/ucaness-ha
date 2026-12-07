@@ -2,6 +2,13 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 07/12/2026 (branche `demo-clim-confort`)
+
+### Démonstration : clim, onglet Confort, Volets et sections réductibles
+- Traductions anglaises et chinoises des nouveaux écrans de l'application : climatisation dans l'onglet Confort (commande, état dans le titre, récapitulatif des scénarios), panneaux réductibles des onglets Confort, Volets (volets d'abord, puis portes et fenêtres, avec le nombre d'ouvrants ouverts dans le titre), Portier et Pilotage, commandes de la caméra Front door. Textes à faire relire par un locuteur natif.
+- `generer_tableaux.py` : les modes de la clim (`hvac_modes` : off, heat, cool, auto) ne sont plus traduits (valeurs comparées à l'état réel).
+- Aucune donnée personnelle : les tableaux et états figés de la maison restent dans `demo/prive/` et `demo/donnees/`, jamais commités.
+
 ## 04/12/2026 (branche `gain-compteurs`)
 
 ### Pilotage v7.3 : gain réel calculé sur les compteurs de l'onduleur

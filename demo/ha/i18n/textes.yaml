@@ -750,3 +750,146 @@ textes:
       {%- set t = state_attr('climate.seche_serviettes', 'current_temperature') -%} {{ (t | round(1) | string ~ ' °C · ') if t is number else '' }} {{- 'Heating' if state_attr('climate.seche_serviettes', 'hvac_action') == 'heating' else 'Off' }}
     zh: >-
       {%- set t = state_attr('climate.seche_serviettes', 'current_temperature') -%} {{ (t | round(1) | string ~ ' °C · ') if t is number else '' }} {{- '加热中' if state_attr('climate.seche_serviettes', 'hvac_action') == 'heating' else '关闭' }}
+
+  # Climatisation du rez-de-chaussée, panneaux Volets et Portes et fenêtres, caméra Front door (07/12/2026).
+  - fr: Climatisation
+    en: Air conditioning
+    zh: 空调
+  - fr: Rez-de-chaussée
+    en: Ground floor
+    zh: 一楼
+  - fr: '**Étage : pas encore reliée.**'
+    en: '**Upstairs: not connected yet.**'
+    zh: '**楼上：尚未接入。**'
+  - fr: Scénarios de la clim
+    en: Air conditioning scenarios
+    zh: 空调场景
+  - fr: Températures · humidité
+    en: Temperatures · humidity
+    zh: 温度 · 湿度
+  - fr: Températures · 24 h
+    en: Temperatures · 24 h
+    zh: 温度 · 24 小时
+  - fr: Gauche
+    en: Left
+    zh: 左
+  - fr: Droite
+    en: Right
+    zh: 右
+  - fr: Haut
+    en: Up
+    zh: 上
+  - fr: Bas
+    en: Down
+    zh: 下
+  - fr: Stop
+    en: Stop
+    zh: 停止
+  - fr: Point de garde
+    en: Guard position
+    zh: 守望位
+  - fr: Sirène
+    en: Siren
+    zh: 警报器
+  - fr: Déclencher la pré-sirène de Front door ?
+    en: Trigger the Front door pre-siren?
+    zh: 触发 Front door 预警报？
+  - fr: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+  
+      <center>📷 <b>Portier</b></center>'
+    en: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+  
+      <center>📷 <b>Doorbell</b></center>'
+    zh: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+  
+      <center>📷 <b>门铃</b></center>'
+  - fr: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+  
+      <center>📷 <b></b></center>'
+    en: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+  
+      <center>📷 <b></b></center>'
+    zh: '<img src="/local/ucaness/demo/camera.webp?v=1" width="100%">
+  
+      <center>📷 <b></b></center>'
+  - fr: '{%- set t = state_attr(''climate.salon_pac_rdc'', ''current_temperature'') -%} {%- set m = states(''climate.salon_pac_rdc'') -%} {{ (t | round(1) | string | replace(''.'', '','') ~ '' °C · '') if t is number else '''' }} {{- {''off'': ''Arrêt'', ''heat'': ''Chaud'', ''cool'': ''Froid'', ''auto'': ''Auto'', ''dry'': ''Déshumidification'', ''fan_only'': ''Ventilation''}.get(m, ''Hors ligne'') }}'
+    en: '{%- set t = state_attr(''climate.salon_pac_rdc'', ''current_temperature'') -%} {%- set m = states(''climate.salon_pac_rdc'') -%} {{ (t | round(1) | string ~ '' °C · '') if t is number else '''' }} {{- {''off'': ''Off'', ''heat'': ''Heat'', ''cool'': ''Cool'', ''auto'': ''Auto'', ''dry'': ''Dry'', ''fan_only'': ''Fan''}.get(m, ''Offline'') }}'
+    zh: '{%- set t = state_attr(''climate.salon_pac_rdc'', ''current_temperature'') -%} {%- set m = states(''climate.salon_pac_rdc'') -%} {{ (t | round(1) | string ~ '' °C · '') if t is number else '''' }} {{- {''off'': ''关闭'', ''heat'': ''制热'', ''cool'': ''制冷'', ''auto'': ''自动'', ''dry'': ''除湿'', ''fan_only'': ''送风''}.get(m, ''离线'') }}'
+  - fr: '{%- set o = [''cover.volet_salon'', ''cover.volet_baie_vitree_salon'', ''cover.volet_salle_a_manger'', ''cover.volet_cuisine'', ''cover.volet_chambre_parentale'', ''cover.volet_chambre_2'', ''cover.volet_chambre_1'', ''cover.volet_garage''] | reject(''is_state'', ''closed'') | list | count -%} {{ ''Tout est fermé'' if o == 0 else (o ~ '' ouvert'' ~ (''s'' if o > 1 else '''')) }}'
+    en: '{%- set o = [''cover.volet_salon'', ''cover.volet_baie_vitree_salon'', ''cover.volet_salle_a_manger'', ''cover.volet_cuisine'', ''cover.volet_chambre_parentale'', ''cover.volet_chambre_2'', ''cover.volet_chambre_1'', ''cover.volet_garage''] | reject(''is_state'', ''closed'') | list | count -%} {{ ''All closed'' if o == 0 else (o ~ '' open'' ~ ('''' if o > 1 else '''')) }}'
+    zh: '{%- set o = [''cover.volet_salon'', ''cover.volet_baie_vitree_salon'', ''cover.volet_salle_a_manger'', ''cover.volet_cuisine'', ''cover.volet_chambre_parentale'', ''cover.volet_chambre_2'', ''cover.volet_chambre_1'', ''cover.volet_garage''] | reject(''is_state'', ''closed'') | list | count -%} {{ ''全部关闭'' if o == 0 else (o ~ '' 个打开'' ~ ('''' if o > 1 else '''')) }}'
+  - fr: '{%- set ns = namespace(o=[]) -%} {%- for e in states.binary_sensor | map(attribute=''entity_id'') -%} {%- if state_attr(e, ''device_class'') in [''opening'', ''door'', ''window'', ''garage_door''] and is_state(e, ''on'') -%}{%- set ns.o = ns.o + [e] -%}{%- endif -%} {%- endfor -%} {{ ''Tout est fermé'' if not ns.o else (ns.o | count ~ '' ouvert'' ~ (''s'' if ns.o | count > 1 else '''')) }}'
+    en: '{%- set ns = namespace(o=[]) -%} {%- for e in states.binary_sensor | map(attribute=''entity_id'') -%} {%- if state_attr(e, ''device_class'') in [''opening'', ''door'', ''window'', ''garage_door''] and is_state(e, ''on'') -%}{%- set ns.o = ns.o + [e] -%}{%- endif -%} {%- endfor -%} {{ ''All closed'' if not ns.o else (ns.o | count ~ '' open'' ~ ('''' if ns.o | count > 1 else '''')) }}'
+    zh: '{%- set ns = namespace(o=[]) -%} {%- for e in states.binary_sensor | map(attribute=''entity_id'') -%} {%- if state_attr(e, ''device_class'') in [''opening'', ''door'', ''window'', ''garage_door''] and is_state(e, ''on'') -%}{%- set ns.o = ns.o + [e] -%}{%- endif -%} {%- endfor -%} {{ ''全部关闭'' if not ns.o else (ns.o | count ~ '' 个打开'' ~ ('''' if ns.o | count > 1 else '''')) }}'
+  - fr: '{%- set on = is_state(''input_boolean.jarvis_clim_rdc_auto'', ''on'') -%}
+  
+      {%- macro c(e) -%}{%- set v = states(e) -%}{{ (v | float | round(1) | string | replace(''.0'', '''') | replace(''.'', '','')) if is_number(v) else ''—'' }} °C{%- endmacro -%}
+  
+      {%- set conf = is_state(''binary_sensor.clim_rdc_plage_de_confort'', ''on'') -%}
+  
+      #### Ce que Jarvis fait de la clim du rez-de-chaussée
+  
+  
+      Scénarios **{{ ''actifs'' if on else ''coupés'' }}**{% if on %} · en ce moment : **{{ ''confort'' if conf else ''réduit'' }}** ({{ c(''input_number.jarvis_clim_rdc_confort'' if conf else ''input_number.jarvis_clim_rdc_reduit'') }}){% endif %}
+  
+  
+      1. **Selon l''heure** : confort à **{{ c(''input_number.jarvis_clim_rdc_confort'') }}** en semaine de 6h30 à 8h et de 17h à 22h30, le week-end et les jours fériés de 8h à 22h30. Le reste du temps, la nuit comprise : **{{ c(''input_number.jarvis_clim_rdc_reduit'') }}**.
+  
+      2. **Selon la présence** : quand personne n''est à la maison, la clim reste à {{ c(''input_number.jarvis_clim_rdc_reduit'') }}, même aux heures de confort.
+  
+      3. **Vous gardez la main** : une température changée à la main tient jusqu''au prochain changement d''horaire, ou jusqu''à ce que quelqu''un parte ou rentre. Jarvis n''allume ni n''éteint la clim selon l''heure : il règle seulement la température, en chauffage.
+  
+      4. **Porte ou fenêtre ouverte** au rez-de-chaussée plus de 2 min : la clim s''arrête, puis repart d''elle-même 1 min après la fermeture.
+  
+      5. **Panne** : alerte sur le téléphone si la clim signale une erreur (5 min) ou ne répond plus (30 min). La télécommande murale reste toujours utilisable.
+  
+  
+      L''été (mode froid) : mêmes horaires, températures à définir. Tout couper : interrupteur « Clim RDC : scénarios actifs ».'
+    en: '{%- set on = is_state(''input_boolean.jarvis_clim_rdc_auto'', ''on'') -%}
+  
+      {%- macro c(e) -%}{%- set v = states(e) -%}{{ (v | float | round(1) | string | replace(''.0'', '''')) if is_number(v) else ''—'' }} °C{%- endmacro -%}
+  
+      {%- set conf = is_state(''binary_sensor.clim_rdc_plage_de_confort'', ''on'') -%}
+  
+      #### What Ucan does with the ground-floor air conditioning
+  
+  
+      Scenarios **{{ ''on'' if on else ''off'' }}**{% if on %} · right now: **{{ ''comfort'' if conf else ''eco'' }}** ({{ c(''input_number.jarvis_clim_rdc_confort'' if conf else ''input_number.jarvis_clim_rdc_reduit'') }}){% endif %}
+  
+  
+      1. **By the hour**: comfort at **{{ c(''input_number.jarvis_clim_rdc_confort'') }}** on weekdays from 6:30 to 8:00 and 17:00 to 22:30, on weekends and public holidays from 8:00 to 22:30. The rest of the time, night included: **{{ c(''input_number.jarvis_clim_rdc_reduit'') }}**.
+  
+      2. **By presence**: when nobody is home, the air conditioning stays at {{ c(''input_number.jarvis_clim_rdc_reduit'') }}, even during comfort hours.
+  
+      3. **You stay in control**: a temperature changed by hand holds until the next schedule change, or until someone leaves or comes home. Ucan never turns the air conditioning on or off by the clock: it only sets the temperature, in heating mode.
+  
+      4. **Door or window open** on the ground floor for more than 2 min: the air conditioning stops, then restarts on its own 1 min after closing.
+  
+      5. **Fault**: phone alert if the air conditioning reports an error (5 min) or stops responding (30 min). The wall remote always keeps working.
+  
+  
+      Summer (cooling): same hours, temperatures to be set. To turn everything off: the “Ground-floor AC: scenarios on” switch.'
+    zh: '{%- set on = is_state(''input_boolean.jarvis_clim_rdc_auto'', ''on'') -%}
+  
+      {%- macro c(e) -%}{%- set v = states(e) -%}{{ (v | float | round(1) | string | replace(''.0'', '''')) if is_number(v) else ''—'' }} °C{%- endmacro -%}
+  
+      {%- set conf = is_state(''binary_sensor.clim_rdc_plage_de_confort'', ''on'') -%}
+  
+      #### Ucan 如何管理一楼空调
+  
+  
+      场景 **{{ ''已启用'' if on else ''已关闭'' }}**{% if on %} · 当前：**{{ ''舒适'' if conf else ''节能'' }}** ({{ c(''input_number.jarvis_clim_rdc_confort'' if conf else ''input_number.jarvis_clim_rdc_reduit'') }}){% endif %}
+  
+  
+      1. **按时间**：工作日 6:30–8:00 和 17:00–22:30、周末及节假日 8:00–22:30 为舒适温度 **{{ c(''input_number.jarvis_clim_rdc_confort'') }}**。其余时间（包括夜间）：**{{ c(''input_number.jarvis_clim_rdc_reduit'') }}**.
+  
+      2. **按在家情况**：家中无人时，空调保持在 {{ c(''input_number.jarvis_clim_rdc_reduit'') }}，即使在舒适时段。
+  
+      3. **您始终掌控**：手动调整的温度会保持到下一个时段变化，或有人离开或回家为止。Ucan 不会按时间开关空调，只在制热模式下调节温度。
+  
+      4. **门窗打开**：一楼门窗打开超过 2 分钟，空调停止；全部关闭 1 分钟后自动恢复。
+  
+      5. **故障**：空调报错（5 分钟）或无响应（30 分钟）时，手机收到提醒。墙上的遥控器始终可用。
+  
+  
+      夏季（制冷）：时段相同，温度待定。全部关闭：开关“一楼空调：场景已启用”。'
