@@ -234,7 +234,7 @@
         },
         "plages": {
           "name": "时段",
-          "description": "{debut, fin} 列表，格式为 HHMM，例如 2300 到 2359，然后 0000 到 0130。"
+          "description": "(debut, fin) 列表，格式为 HHMM，例如 2300 到 2359，然后 0000 到 0130。"
         }
       }
     },
@@ -258,15 +258,15 @@
       "fields": {
         "prix": {
           "name": "电价",
-          "description": "{debut, prix}（或 {start, price}）列表，单位为含税 EUR/kWh，按小时或按刻钟。"
+          "description": "(debut, prix)（或 (start, price)）列表，单位为含税 EUR/kWh，按小时或按刻钟。"
         },
         "conso": {
           "name": "用电量",
-          "description": "24 个数值（一天中每小时的 kWh）或 {debut, kwh} 列表。"
+          "description": "24 个数值（一天中每小时的 kWh）或 (debut, kwh) 列表。"
         },
         "solaire": {
           "name": "光伏预测",
-          "description": "Solcast 的 detailedHourly 或 detailedForecast 列表，或 {debut, kwh}。"
+          "description": "Solcast 的 detailedHourly 或 detailedForecast 列表，或 (debut, kwh)。"
         },
         "capacite_kwh": {
           "name": "电池容量",
@@ -302,7 +302,7 @@
         },
         "reserve": {
           "name": "备用电量",
-          "description": "{debut, fin, soc_pct}：两个时刻之间需保留的最低 SOC（停电风险）。"
+          "description": "(debut, fin, soc_pct)：两个时刻之间需保留的最低 SOC（停电风险）。"
         },
         "seuil_gain_eur": {
           "name": "最低收益",
@@ -324,7 +324,7 @@
       "fields": {
         "plan": {
           "name": "计划",
-          "description": "{debut, charge_reseau_kw} 列表，或 EMHASS 元素 {date, p_batt, p_grid}，单位 W。"
+          "description": "(debut, charge_reseau_kw) 列表，或 EMHASS 元素 (date, p_batt, p_grid)，单位 W。"
         },
         "seuil_kw": {
           "name": "阈值",
@@ -350,7 +350,7 @@
         },
         "soutirage": {
           "name": "电网取电量",
-          "description": "{debut, kwh} 列表：从电网取用的电量，每小时一个值。"
+          "description": "(debut, kwh) 列表：从电网取用的电量，每小时一个值。"
         },
         "puissance_kva": {
           "name": "签约功率",

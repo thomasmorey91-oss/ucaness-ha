@@ -1,12 +1,17 @@
 {
   "domain": "ucaness",
   "name": "UCANESS (UCanpower UHome) – non officiel",
-  "version": "0.25.0",
+  "after_dependencies": [
+    "recorder"
+  ],
+  "codeowners": [
+    "@thomasmorey91-oss"
+  ],
   "config_flow": true,
+  "dependencies": [],
   "documentation": "https://github.com/thomasmorey91-oss/ucaness-ha",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/thomasmorey91-oss/ucaness-ha/issues",
   "requirements": [],
-  "dependencies": [],
-  "codeowners": ["@thomasmorey91-oss"]
+  "version": "0.25.1"
 }

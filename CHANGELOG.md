@@ -2,6 +2,14 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 08/12/2026 (branche `marketplace-hacs`)
+
+### Intégration 0.25.1 : préparation à la Marketplace
+- Icônes de l'intégration dans `custom_components/ucaness/brand/` (affichées depuis Home Assistant 2026.3). Dessin original, sans logo UCanpower.
+- `manifest.json` conforme à Hassfest : clés triées, `recorder` en `after_dependencies`.
+- Descriptions de services : `{debut, fin}` écrit `(debut, fin)` dans les 7 langues (Hassfest refuse les accolades qui ne sont pas des variables).
+- `hacs.json` : README affiché dans la Marketplace. Workflow « Validation HACS et Hassfest ».
+
 ## 08/12/2026 (branche `pose-pilotage-assistant`)
 
 ### Intégration 0.25.0 : l'assistant installe le pilotage

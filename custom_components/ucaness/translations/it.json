@@ -234,7 +234,7 @@
         },
         "plages": {
           "name": "Fasce",
-          "description": "Elenco di {debut, fin} in formato HHMM, per esempio da 2300 a 2359, poi da 0000 a 0130."
+          "description": "Elenco di (debut, fin) in formato HHMM, per esempio da 2300 a 2359, poi da 0000 a 0130."
         }
       }
     },
@@ -258,15 +258,15 @@
       "fields": {
         "prix": {
           "name": "Prezzi",
-          "description": "Elenco di {debut, prix} (o {start, price}) in EUR/kWh IVA inclusa, all'ora o al quarto d'ora."
+          "description": "Elenco di (debut, prix) (o (start, price)) in EUR/kWh IVA inclusa, all'ora o al quarto d'ora."
         },
         "conso": {
           "name": "Consumo",
-          "description": "24 valori (kWh per ora del giorno) o elenco di {debut, kwh}."
+          "description": "24 valori (kWh per ora del giorno) o elenco di (debut, kwh)."
         },
         "solaire": {
           "name": "Previsione solare",
-          "description": "Elenco detailedHourly o detailedForecast di Solcast, oppure {debut, kwh}."
+          "description": "Elenco detailedHourly o detailedForecast di Solcast, oppure (debut, kwh)."
         },
         "capacite_kwh": {
           "name": "Capacità della batteria",
@@ -302,7 +302,7 @@
         },
         "reserve": {
           "name": "Riserva di emergenza",
-          "description": "{debut, fin, soc_pct}: SOC minimo da mantenere tra due istanti (rischio di interruzione)."
+          "description": "(debut, fin, soc_pct): SOC minimo da mantenere tra due istanti (rischio di interruzione)."
         },
         "seuil_gain_eur": {
           "name": "Guadagno minimo",
@@ -324,7 +324,7 @@
       "fields": {
         "plan": {
           "name": "Piano",
-          "description": "Elenco di {debut, charge_reseau_kw} o elementi EMHASS {date, p_batt, p_grid} in W."
+          "description": "Elenco di (debut, charge_reseau_kw) o elementi EMHASS (date, p_batt, p_grid) in W."
         },
         "seuil_kw": {
           "name": "Soglia",
@@ -350,7 +350,7 @@
         },
         "soutirage": {
           "name": "Prelievo",
-          "description": "Elenco di {debut, kwh}: energia prelevata dalla rete, un valore per ora."
+          "description": "Elenco di (debut, kwh): energia prelevata dalla rete, un valore per ora."
         },
         "puissance_kva": {
           "name": "Potenza impegnata",
