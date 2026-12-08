@@ -4,7 +4,8 @@ Construit l'instantané de l'installation, le fait évaluer par installation.py 
 suivante dans Paramètres > Système > Réparations (une seule à la fois).
 
 Lecture seule : aucun réglage n'est modifié, rien n'est envoyé à l'onduleur, aucune autre
-intégration n'est installée ni configurée. L'utilisateur clique et saisit lui-même.
+intégration n'est installée ni configurée. L'utilisateur clique et saisit lui-même ; les écrans de
+questions (repairs.py) n'écrivent qu'après sa validation.
 """
 from __future__ import annotations
 
@@ -25,7 +26,7 @@ from .coordinator import UcanessConfigEntry
 # Entrées des packages de pilotage (pilotage/packages/*.yaml).
 E_SIMULATION = "input_boolean.jarvis_mode_simulation"
 # Étapes qui se règlent par un court dialogue dans la réparation elle-même (repairs.py).
-ETAPES_A_QUESTIONS = ("batterie", "solaire", "contrat")
+ETAPES_A_QUESTIONS = ("packages", "batterie", "solaire", "contrat")
 E_NOTIFICATION = "input_text.jarvis_service_notification"
 E_JOURS_OUVRES = "binary_sensor.workday_sensor"
 E_PREVISIONS = (

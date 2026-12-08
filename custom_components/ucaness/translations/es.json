@@ -717,7 +717,29 @@
     },
     "etape_packages": {
       "title": "UCANESS: instalar el control",
-      "description": "«{appareil}» está conectada, pero el control aún no está instalado: son los packages los que deciden cada noche la carga nocturna.\n\n[Guía de instalación del control]({lien}). El control siempre empieza en simulación: no se envía nada al inversor."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Instalar el control",
+            "description": "«{appareil}» está conectada, pero los paquetes de control aún no están instalados: deciden cada noche cuánto cargar en horas valle.\n\nLos paquetes de control ({fichiers}) se copiarán en la carpeta `packages` de Home Assistant y `configuration.yaml` se completará si hace falta. Se guarda una copia de cada archivo modificado junto a él.\n\nHaz antes una copia de seguridad (Ajustes → Sistema → Copias de seguridad). El control empieza en simulación: no se enviará nada al inversor.",
+            "data": {
+              "sauvegarde_faite": "He hecho una copia de seguridad de Home Assistant"
+            }
+          },
+          "redemarrer": {
+            "title": "Reiniciar Home Assistant",
+            "description": "El control está instalado (archivos escritos: {ecrits}) y la configuración se ha comprobado. Home Assistant debe reiniciarse para cargarlo.\n\nConfirma para reiniciar ahora (1 a 2 minutos). Después, vuelve a abrir Reparaciones: el asistente pasa al paso siguiente."
+          }
+        },
+        "error": {
+          "sauvegarde_requise": "Haz primero una copia de seguridad y marca la casilla."
+        },
+        "abort": {
+          "entree_absente": "Esta batería ya no está configurada.",
+          "configuration_a_modifier": "`configuration.yaml` tiene una sección `homeassistant:` que no se puede completar sin riesgo. No se ha cambiado nada. Añade bajo `homeassistant:` la línea `{ligne}` y vuelve a lanzar esta reparación.",
+          "configuration_invalide": "La comprobación de la configuración ha fallado: todo se ha dejado como antes. Detalle: {erreurs}"
+        }
+      }
     },
     "etape_entites": {
       "title": "UCANESS: algunas medidas no las reconoce el control",

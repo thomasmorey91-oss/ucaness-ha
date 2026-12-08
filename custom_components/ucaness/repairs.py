@@ -1,8 +1,10 @@
 """Écrans de questions de l'assistant d'installation (Paramètres > Système > Réparations).
 
-Deux étapes se règlent ici, par un court dialogue : « Votre batterie » et « Votre contrat ».
-Les réponses sont enregistrées comme réglages de l'intégration (reglages.py) et recopiées dans
-les entrées du package de pilotage présentes. Rien n'est envoyé à l'onduleur.
+Ces étapes se règlent ici, par un court dialogue : « Pilotage installé », « Votre batterie »,
+« Panneaux solaires » et « Votre contrat ». Les réponses sont enregistrées comme réglages de
+l'intégration (reglages.py) et recopiées dans les entrées du package de pilotage présentes.
+« Pilotage installé » écrit les packages livrés avec l'intégration dans le dossier de
+configuration, après confirmation (pose_pilotage.py). Rien n'est envoyé à l'onduleur.
 """
 from __future__ import annotations
 
@@ -15,7 +17,10 @@ from homeassistant.components.repairs import RepairsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
 
-from . import assistant, reglages
+from homeassistant.helpers.check_config import async_check_ha_config_file
+from homeassistant.util import dt as dt_util
+
+from . import assistant, pose_pilotage, reglages
 from .const import DOMAIN
 
 # Gamme résidentielle UHome (monophasée 3 à 8 kW, triphasée UHome-KT 8 à 20 kW) : modules de
@@ -158,7 +163,56 @@ class EtapeSolaire(_Etape):
         return self.async_show_form(step_id="init", data_schema=schema)
 
 
-FLUX = {"batterie": EtapeBatterie, "solaire": EtapeSolaire, "contrat": EtapeContrat}
+class EtapePilotage(_Etape):
+    """Pose des packages de pilotage livrés avec l'intégration, vérification, redémarrage.
+
+    Confirmation d'abord ; si la vérification de la configuration échoue, tout est remis comme
+    avant. Le pilotage démarre en mode simulation : rien n'est envoyé à l'onduleur.
+    """
+
+    def __init__(self, entry_id: str) -> None:
+        super().__init__(entry_id)
+        self._ecrits: list[str] = []
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> data_entry_flow.FlowResult:
+        if self._entry is None:
+            return self.async_abort(reason="entree_absente")
+        config_dir = self.hass.config.config_dir
+        if user_input is None or not user_input.get("sauvegarde_faite"):
+            plan = await self.hass.async_add_executor_job(pose_pilotage.planifier, config_dir)
+            if plan.statut == pose_pilotage.CONFIGURATION_A_MODIFIER:
+                return self.async_abort(reason="configuration_a_modifier",
+                                        description_placeholders={"ligne": pose_pilotage.LIGNE})
+            return self.async_show_form(
+                step_id="init",
+                data_schema=vol.Schema({vol.Required("sauvegarde_faite", default=False): selector.BooleanSelector()}),
+                errors={"sauvegarde_faite": "sauvegarde_requise"} if user_input is not None else {},
+                description_placeholders={"appareil": self._entry.title, "fichiers": ", ".join(pose_pilotage.FICHIERS)},
+            )
+        horodatage = dt_util.now().strftime("%Y%m%d-%H%M%S")
+        resultat = await self.hass.async_add_executor_job(pose_pilotage.poser, config_dir, horodatage)
+        if resultat.statut == pose_pilotage.CONFIGURATION_A_MODIFIER:
+            return self.async_abort(reason="configuration_a_modifier",
+                                    description_placeholders={"ligne": pose_pilotage.LIGNE})
+        verification = await async_check_ha_config_file(self.hass)
+        if verification.errors:
+            await self.hass.async_add_executor_job(pose_pilotage.annuler, resultat)
+            erreurs = "; ".join(str(e.message) for e in verification.errors)[:500]
+            return self.async_abort(reason="configuration_invalide", description_placeholders={"erreurs": erreurs})
+        self._ecrits = resultat.ecrits
+        return await self.async_step_redemarrer()
+
+    async def async_step_redemarrer(self, user_input: dict[str, Any] | None = None) -> data_entry_flow.FlowResult:
+        if user_input is not None:
+            await self.hass.services.async_call("homeassistant", "restart")
+            return self.async_create_entry(data={})
+        return self.async_show_form(
+            step_id="redemarrer", data_schema=vol.Schema({}),
+            description_placeholders={"ecrits": ", ".join(self._ecrits) or "-"},
+        )
+
+
+FLUX = {"packages": EtapePilotage, "batterie": EtapeBatterie, "solaire": EtapeSolaire, "contrat": EtapeContrat}
 
 
 async def async_create_fix_flow(hass: HomeAssistant, issue_id: str, data: dict[str, Any] | None) -> RepairsFlow:

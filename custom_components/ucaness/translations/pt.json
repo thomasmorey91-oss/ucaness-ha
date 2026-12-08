@@ -717,7 +717,29 @@
     },
     "etape_packages": {
       "title": "UCANESS: instalar a gestão",
-      "description": "«{appareil}» está ligada, mas a gestão ainda não está instalada: são os packages que decidem todas as noites o carregamento noturno.\n\n[Guia de instalação da gestão]({lien}). A gestão começa sempre em simulação: nada é enviado ao inversor."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Instalar o controlo",
+            "description": "«{appareil}» está ligada, mas os pacotes de controlo ainda não estão instalados: decidem todas as noites quanto carregar no vazio.\n\nOs pacotes de controlo ({fichiers}) serão copiados para a pasta `packages` do Home Assistant e o `configuration.yaml` será completado se necessário. É guardada uma cópia de cada ficheiro alterado ao lado dele.\n\nFaça primeiro uma cópia de segurança (Definições → Sistema → Cópias de segurança). O controlo começa em simulação: nada será enviado ao inversor.",
+            "data": {
+              "sauvegarde_faite": "Fiz uma cópia de segurança do Home Assistant"
+            }
+          },
+          "redemarrer": {
+            "title": "Reiniciar o Home Assistant",
+            "description": "O controlo está instalado (ficheiros escritos: {ecrits}) e a configuração foi verificada. O Home Assistant tem de reiniciar para o carregar.\n\nConfirme para reiniciar agora (1 a 2 minutos). Depois, volte a abrir Reparações: o assistente passa ao passo seguinte."
+          }
+        },
+        "error": {
+          "sauvegarde_requise": "Faça primeiro uma cópia de segurança e depois assinale a caixa."
+        },
+        "abort": {
+          "entree_absente": "Esta bateria já não está configurada.",
+          "configuration_a_modifier": "O `configuration.yaml` tem uma secção `homeassistant:` que não pode ser completada sem risco. Nada foi alterado. Acrescente sob `homeassistant:` a linha `{ligne}` e volte a executar esta reparação.",
+          "configuration_invalide": "A verificação da configuração falhou: tudo foi reposto como antes. Detalhe: {erreurs}"
+        }
+      }
     },
     "etape_entites": {
       "title": "UCANESS: algumas medições não são reconhecidas pela gestão",

@@ -41,6 +41,8 @@ jobs:
         run: pytest tests/test_ha_integration.py
       - name: Assistant d'installation
         run: pytest -p no:homeassistant -p no:socket tests/test_installation.py
+      - name: Pose du pilotage par l'assistant (copies identiques aux packages du dépôt)
+        run: pytest -p no:homeassistant -p no:socket tests/test_pose_pilotage.py
       - name: Mise en service par QR code (lot 0 bis)
         run: pytest -p no:homeassistant -p no:socket tests/test_mise_en_service.py
       - name: Socle (capacités, critères, journal des décisions)

@@ -2007,3 +2007,72 @@ async def test_mode_alerte_actif_quand_le_package_de_secours_tourne(hass, fake_c
     hass.states.async_set("automation.secours_3", "on", {"id": "jarvis_secours_risque"})
     hass.states.async_set("input_boolean.jarvis_secours_cablee", "off")
     assert statut() == cap.EN_ATTENTE                   # sortie de secours non déclarée
+
+
+# ------------------------------------------------------------------ pose du pilotage par l'assistant
+async def test_question_pilotage_pose_les_packages(hass, fake_client, tmp_path):
+    """Étape « Pilotage installé » : confirmation de la sauvegarde, packages copiés, configuration
+    complétée et vérifiée, redémarrage demandé. Rien n'est envoyé à l'onduleur."""
+    from pytest_homeassistant_custom_component.common import async_mock_service
+
+    from custom_components.ucaness import pose_pilotage
+
+    hass.config.config_dir = str(tmp_path)
+    (tmp_path / "configuration.yaml").write_text("default_config:\n", encoding="utf-8")
+    redemarrages = async_mock_service(hass, "homeassistant", "restart")
+    await _create_entry(hass)
+    await hass.async_block_till_done()
+    assert _issues(hass) == ["etape_packages"]
+    flux, entry = await _flux(hass, "packages")
+
+    ecran = await flux.async_step_init()
+    assert ecran["type"] is FlowResultType.FORM and ecran["step_id"] == "init"
+    assert ecran["description_placeholders"]["appareil"] == entry.title
+    refus = await flux.async_step_init({"sauvegarde_faite": False})
+    assert refus["errors"] == {"sauvegarde_faite": "sauvegarde_requise"}
+    assert not (tmp_path / "packages").exists()
+
+    fin = await flux.async_step_init({"sauvegarde_faite": True})
+    assert fin["type"] is FlowResultType.FORM and fin["step_id"] == "redemarrer"
+    for nom in pose_pilotage.FICHIERS:
+        assert (tmp_path / "packages" / nom).exists()
+    assert pose_pilotage.LIGNE in (tmp_path / "configuration.yaml").read_text(encoding="utf-8")
+    assert redemarrages == []
+    fait = await flux.async_step_redemarrer({})
+    assert fait["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert len(redemarrages) == 1
+
+
+async def test_question_pilotage_annule_si_configuration_invalide(hass, fake_client, tmp_path):
+    from unittest.mock import patch
+
+    hass.config.config_dir = str(tmp_path)
+    (tmp_path / "configuration.yaml").write_text("default_config:\n", encoding="utf-8")
+    await _create_entry(hass)
+    await hass.async_block_till_done()
+    flux, _ = await _flux(hass, "packages")
+
+    class _Erreur:
+        message = "Invalid config for 'input_number'"
+
+    class _Verification:
+        errors = [_Erreur()]
+
+    with patch("custom_components.ucaness.repairs.async_check_ha_config_file", return_value=_Verification()):
+        fin = await flux.async_step_init({"sauvegarde_faite": True})
+    assert fin["type"] is FlowResultType.ABORT and fin["reason"] == "configuration_invalide"
+    assert "input_number" in fin["description_placeholders"]["erreurs"]
+    assert (tmp_path / "configuration.yaml").read_text(encoding="utf-8") == "default_config:\n"
+    assert not any((tmp_path / "packages").glob("*.yaml"))
+
+
+async def test_question_pilotage_configuration_a_modifier(hass, fake_client, tmp_path):
+    hass.config.config_dir = str(tmp_path)
+    (tmp_path / "configuration.yaml").write_text("homeassistant: !include ha.yaml\n", encoding="utf-8")
+    await _create_entry(hass)
+    await hass.async_block_till_done()
+    flux, _ = await _flux(hass, "packages")
+    fin = await flux.async_step_init()
+    assert fin["type"] is FlowResultType.ABORT and fin["reason"] == "configuration_a_modifier"
+    assert fin["description_placeholders"]["ligne"] == "packages: !include_dir_named packages"

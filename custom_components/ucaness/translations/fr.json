@@ -717,7 +717,29 @@
     },
     "etape_packages": {
       "title": "UCANESS : installer le pilotage",
-      "description": "« {appareil} » est connectée, mais le pilotage n'est pas encore installé : ce sont les packages qui décident chaque soir de la recharge de nuit.\n\n[Guide d'installation du pilotage]({lien}). Le pilotage démarre toujours en simulation : rien n'est envoyé à l'onduleur."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Installer le pilotage",
+            "description": "« {appareil} » est connectée, mais le pilotage n'est pas encore installé : ce sont les packages qui décident chaque soir de la recharge de nuit.\n\nLes packages de pilotage ({fichiers}) vont être copiés dans le dossier `packages` de Home Assistant, et `configuration.yaml` sera complété si besoin. Une copie de chaque fichier modifié est gardée à côté de lui.\n\nFaites d'abord une sauvegarde (Paramètres → Système → Sauvegardes). Le pilotage démarre en simulation : rien ne sera envoyé à l'onduleur.",
+            "data": {
+              "sauvegarde_faite": "J'ai fait une sauvegarde de Home Assistant"
+            }
+          },
+          "redemarrer": {
+            "title": "Redémarrer Home Assistant",
+            "description": "Le pilotage est installé (fichiers écrits : {ecrits}) et la configuration a été vérifiée. Home Assistant doit redémarrer pour le charger.\n\nValidez pour redémarrer maintenant (1 à 2 minutes). Ensuite, rouvrez Réparations : l'assistant passe à l'étape suivante."
+          }
+        },
+        "error": {
+          "sauvegarde_requise": "Faites d'abord une sauvegarde, puis cochez la case."
+        },
+        "abort": {
+          "entree_absente": "Cette batterie n'est plus configurée.",
+          "configuration_a_modifier": "`configuration.yaml` contient une section `homeassistant:` qui ne peut pas être complétée sans risque. Rien n'a été modifié. Ajoutez sous `homeassistant:` la ligne `{ligne}`, puis relancez cette réparation.",
+          "configuration_invalide": "La vérification de la configuration a échoué : tout a été remis comme avant. Détail : {erreurs}"
+        }
+      }
     },
     "etape_entites": {
       "title": "UCANESS : des mesures ne sont pas reconnues par le pilotage",
