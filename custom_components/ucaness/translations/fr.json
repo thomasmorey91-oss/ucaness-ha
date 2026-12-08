@@ -234,7 +234,7 @@
         },
         "plages": {
           "name": "Plages",
-          "description": "Liste de {debut, fin} au format HHMM, par exemple 2300 à 2359 puis 0000 à 0130."
+          "description": "Liste de (debut, fin) au format HHMM, par exemple 2300 à 2359 puis 0000 à 0130."
         }
       }
     },
@@ -258,15 +258,15 @@
       "fields": {
         "prix": {
           "name": "Prix",
-          "description": "Liste de {debut, prix} (ou {start, price}) en EUR/kWh TTC, à l'heure ou au quart d'heure."
+          "description": "Liste de (debut, prix) (ou (start, price)) en EUR/kWh TTC, à l'heure ou au quart d'heure."
         },
         "conso": {
           "name": "Consommation",
-          "description": "24 valeurs (kWh par heure de la journée) ou liste de {debut, kwh}."
+          "description": "24 valeurs (kWh par heure de la journée) ou liste de (debut, kwh)."
         },
         "solaire": {
           "name": "Prévision solaire",
-          "description": "Liste detailedHourly ou detailedForecast de Solcast, ou {debut, kwh}."
+          "description": "Liste detailedHourly ou detailedForecast de Solcast, ou (debut, kwh)."
         },
         "capacite_kwh": {
           "name": "Capacité de la batterie",
@@ -302,7 +302,7 @@
         },
         "reserve": {
           "name": "Réserve de secours",
-          "description": "{debut, fin, soc_pct} : SOC minimal à garder entre deux instants (risque de coupure)."
+          "description": "(debut, fin, soc_pct) : SOC minimal à garder entre deux instants (risque de coupure)."
         },
         "seuil_gain_eur": {
           "name": "Gain minimal",
@@ -324,7 +324,7 @@
       "fields": {
         "plan": {
           "name": "Plan",
-          "description": "Liste de {debut, charge_reseau_kw} ou éléments EMHASS {date, p_batt, p_grid} en W."
+          "description": "Liste de (debut, charge_reseau_kw) ou éléments EMHASS (date, p_batt, p_grid) en W."
         },
         "seuil_kw": {
           "name": "Seuil",
@@ -350,7 +350,7 @@
         },
         "soutirage": {
           "name": "Soutirage",
-          "description": "Liste de {debut, kwh} : énergie prise sur le réseau, une valeur par heure."
+          "description": "Liste de (debut, kwh) : énergie prise sur le réseau, une valeur par heure."
         },
         "puissance_kva": {
           "name": "Puissance souscrite",

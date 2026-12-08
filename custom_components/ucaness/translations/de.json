@@ -234,7 +234,7 @@
         },
         "plages": {
           "name": "Zeitfenster",
-          "description": "Liste von {debut, fin} im Format HHMM, zum Beispiel 2300 bis 2359, dann 0000 bis 0130."
+          "description": "Liste von (debut, fin) im Format HHMM, zum Beispiel 2300 bis 2359, dann 0000 bis 0130."
         }
       }
     },
@@ -258,15 +258,15 @@
       "fields": {
         "prix": {
           "name": "Preise",
-          "description": "Liste von {debut, prix} (oder {start, price}) in EUR/kWh brutto, stündlich oder viertelstündlich."
+          "description": "Liste von (debut, prix) (oder (start, price)) in EUR/kWh brutto, stündlich oder viertelstündlich."
         },
         "conso": {
           "name": "Verbrauch",
-          "description": "24 Werte (kWh pro Stunde des Tages) oder Liste von {debut, kwh}."
+          "description": "24 Werte (kWh pro Stunde des Tages) oder Liste von (debut, kwh)."
         },
         "solaire": {
           "name": "Solarprognose",
-          "description": "Liste detailedHourly oder detailedForecast von Solcast, oder {debut, kwh}."
+          "description": "Liste detailedHourly oder detailedForecast von Solcast, oder (debut, kwh)."
         },
         "capacite_kwh": {
           "name": "Batteriekapazität",
@@ -302,7 +302,7 @@
         },
         "reserve": {
           "name": "Notstromreserve",
-          "description": "{debut, fin, soc_pct}: Mindest-SOC, der zwischen zwei Zeitpunkten zu halten ist (Ausfallrisiko)."
+          "description": "(debut, fin, soc_pct): Mindest-SOC, der zwischen zwei Zeitpunkten zu halten ist (Ausfallrisiko)."
         },
         "seuil_gain_eur": {
           "name": "Mindestgewinn",
@@ -324,7 +324,7 @@
       "fields": {
         "plan": {
           "name": "Plan",
-          "description": "Liste von {debut, charge_reseau_kw} oder EMHASS-Elemente {date, p_batt, p_grid} in W."
+          "description": "Liste von (debut, charge_reseau_kw) oder EMHASS-Elemente (date, p_batt, p_grid) in W."
         },
         "seuil_kw": {
           "name": "Schwelle",
@@ -350,7 +350,7 @@
         },
         "soutirage": {
           "name": "Netzbezug",
-          "description": "Liste von {debut, kwh}: aus dem Netz bezogene Energie, ein Wert pro Stunde."
+          "description": "Liste von (debut, kwh): aus dem Netz bezogene Energie, ein Wert pro Stunde."
         },
         "puissance_kva": {
           "name": "Vertragliche Leistung",

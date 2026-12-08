@@ -234,7 +234,7 @@
         },
         "plages": {
           "name": "Windows",
-          "description": "List of {debut, fin} in HHMM, for example 2300 to 2359 then 0000 to 0130."
+          "description": "List of (debut, fin) in HHMM, for example 2300 to 2359 then 0000 to 0130."
         }
       }
     },
@@ -258,15 +258,15 @@
       "fields": {
         "prix": {
           "name": "Prices",
-          "description": "List of {debut, prix} (or {start, price}) in EUR/kWh incl. taxes, hourly or quarter-hourly."
+          "description": "List of (debut, prix) (or (start, price)) in EUR/kWh incl. taxes, hourly or quarter-hourly."
         },
         "conso": {
           "name": "Consumption",
-          "description": "24 values (kWh per hour of the day) or a list of {debut, kwh}."
+          "description": "24 values (kWh per hour of the day) or a list of (debut, kwh)."
         },
         "solaire": {
           "name": "Solar forecast",
-          "description": "Solcast detailedHourly / detailedForecast list, or {debut, kwh}."
+          "description": "Solcast detailedHourly / detailedForecast list, or (debut, kwh)."
         },
         "capacite_kwh": {
           "name": "Battery capacity",
@@ -302,7 +302,7 @@
         },
         "reserve": {
           "name": "Backup reserve",
-          "description": "{debut, fin, soc_pct}: minimum SOC to keep between two times (risk of grid outage)."
+          "description": "(debut, fin, soc_pct): minimum SOC to keep between two times (risk of grid outage)."
         },
         "seuil_gain_eur": {
           "name": "Minimum gain",
@@ -324,7 +324,7 @@
       "fields": {
         "plan": {
           "name": "Plan",
-          "description": "List of {debut, charge_reseau_kw} or EMHASS items {date, p_batt, p_grid} in W."
+          "description": "List of (debut, charge_reseau_kw) or EMHASS items (date, p_batt, p_grid) in W."
         },
         "seuil_kw": {
           "name": "Threshold",
@@ -350,7 +350,7 @@
         },
         "soutirage": {
           "name": "Grid import",
-          "description": "List of {debut, kwh}: energy taken from the grid, one value per hour."
+          "description": "List of (debut, kwh): energy taken from the grid, one value per hour."
         },
         "puissance_kva": {
           "name": "Subscribed power",

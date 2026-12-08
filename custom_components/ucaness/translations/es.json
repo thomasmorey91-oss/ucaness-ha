@@ -234,7 +234,7 @@
         },
         "plages": {
           "name": "Franjas",
-          "description": "Lista de {debut, fin} en formato HHMM, por ejemplo de 2300 a 2359 y después de 0000 a 0130."
+          "description": "Lista de (debut, fin) en formato HHMM, por ejemplo de 2300 a 2359 y después de 0000 a 0130."
         }
       }
     },
@@ -258,15 +258,15 @@
       "fields": {
         "prix": {
           "name": "Precios",
-          "description": "Lista de {debut, prix} (o {start, price}) en EUR/kWh con impuestos, por hora o por cuarto de hora."
+          "description": "Lista de (debut, prix) (o (start, price)) en EUR/kWh con impuestos, por hora o por cuarto de hora."
         },
         "conso": {
           "name": "Consumo",
-          "description": "24 valores (kWh por hora del día) o lista de {debut, kwh}."
+          "description": "24 valores (kWh por hora del día) o lista de (debut, kwh)."
         },
         "solaire": {
           "name": "Previsión solar",
-          "description": "Lista detailedHourly o detailedForecast de Solcast, o {debut, kwh}."
+          "description": "Lista detailedHourly o detailedForecast de Solcast, o (debut, kwh)."
         },
         "capacite_kwh": {
           "name": "Capacidad de la batería",
@@ -302,7 +302,7 @@
         },
         "reserve": {
           "name": "Reserva de emergencia",
-          "description": "{debut, fin, soc_pct}: SOC mínimo que se debe mantener entre dos momentos (riesgo de corte)."
+          "description": "(debut, fin, soc_pct): SOC mínimo que se debe mantener entre dos momentos (riesgo de corte)."
         },
         "seuil_gain_eur": {
           "name": "Ganancia mínima",
@@ -324,7 +324,7 @@
       "fields": {
         "plan": {
           "name": "Plan",
-          "description": "Lista de {debut, charge_reseau_kw} o elementos EMHASS {date, p_batt, p_grid} en W."
+          "description": "Lista de (debut, charge_reseau_kw) o elementos EMHASS (date, p_batt, p_grid) en W."
         },
         "seuil_kw": {
           "name": "Umbral",
@@ -350,7 +350,7 @@
         },
         "soutirage": {
           "name": "Consumo de red",
-          "description": "Lista de {debut, kwh}: energía tomada de la red, un valor por hora."
+          "description": "Lista de (debut, kwh): energía tomada de la red, un valor por hora."
         },
         "puissance_kva": {
           "name": "Potencia contratada",

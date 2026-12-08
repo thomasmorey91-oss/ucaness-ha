@@ -1,6 +1,9 @@
 {
   "domain": "ucaness",
   "name": "UCANESS (UCanpower UHome) – non officiel",
+  "after_dependencies": [
+    "recorder"
+  ],
   "codeowners": [
     "@thomasmorey91-oss"
   ],
