@@ -717,7 +717,29 @@
     },
     "etape_packages": {
       "title": "UCANESS：安装充放电控制",
-      "description": "“{appareil}”已连接，但充放电控制尚未安装：每晚由这些 packages 决定是否在夜间充电。\n\n[充放电控制安装指南]({lien})。控制始终从模拟模式开始：不会向逆变器发送任何指令。"
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "安装控制",
+            "description": "“{appareil}”已连接，但尚未安装控制包：控制包每晚决定夜间充电量。\n\n控制包（{fichiers}）将复制到 Home Assistant 的 `packages` 文件夹，并在需要时补充 `configuration.yaml`。每个被修改的文件旁都会保留一份副本。\n\n请先进行备份（设置 → 系统 → 备份）。控制以模拟模式启动：不会向逆变器发送任何指令。",
+            "data": {
+              "sauvegarde_faite": "我已备份 Home Assistant"
+            }
+          },
+          "redemarrer": {
+            "title": "重启 Home Assistant",
+            "description": "控制已安装（写入的文件：{ecrits}），配置已检查。Home Assistant 需要重启才能加载。\n\n确认后立即重启（1 至 2 分钟）。然后重新打开“修复”：助手将进入下一步。"
+          }
+        },
+        "error": {
+          "sauvegarde_requise": "请先进行备份，然后勾选此框。"
+        },
+        "abort": {
+          "entree_absente": "此电池已不再配置。",
+          "configuration_a_modifier": "`configuration.yaml` 中的 `homeassistant:` 部分无法安全地自动补充。未作任何更改。请在 `homeassistant:` 下添加 `{ligne}` 这一行，然后重新运行此修复。",
+          "configuration_invalide": "配置检查失败：所有内容已恢复原状。详情：{erreurs}"
+        }
+      }
     },
     "etape_entites": {
       "title": "UCANESS：部分测量值未被充放电控制识别",

@@ -2,6 +2,15 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 08/12/2026 (branche `pose-pilotage-assistant`)
+
+### Intégration 0.25.0 : l'assistant installe le pilotage
+- Étape « Pilotage installé » de l'assistant (Paramètres → Système → Réparations) : bouton **Réparer**. Après confirmation qu'une sauvegarde a été faite, l'intégration copie les packages `jarvis_tarif.yaml`, `jarvis_alertes.yaml` et `jarvis_batterie.yaml` dans `config/packages/`, ajoute si besoin `packages: !include_dir_named packages` sous `homeassistant:` dans `configuration.yaml`, vérifie la configuration, puis propose de redémarrer. Plus aucune copie manuelle ni modification à la main de `configuration.yaml` sur une installation neuve.
+- Garde-fous : chaque fichier modifié est d'abord copié à côté de lui (`<nom>.avant-ucaness-<horodatage>`, non chargé par Home Assistant) ; si la vérification de la configuration échoue, tout est remis comme avant ; si `configuration.yaml` a une section `homeassistant:` qui ne se complète pas sans risque (packages dans un autre dossier, section incluse d'un autre fichier), rien n'est écrit et la ligne à ajouter est indiquée. Le pilotage démarre en mode simulation : rien n'est envoyé à l'onduleur.
+- Les packages livrés avec l'intégration (`custom_components/ucaness/packages_pilotage/`) sont des copies exactes de `pilotage/packages/` : `tools/synchroniser_pilotage.py` les recopie, `tests/test_pose_pilotage.py` vérifie qu'elles sont identiques.
+- Textes en 7 langues (allemand, espagnol, italien, portugais et chinois à faire relire).
+- Tests : `tests/test_pose_pilotage.py` (16 tests, sans Home Assistant) et 3 tests dans `tests/test_ha_integration.py` (pose, annulation si la configuration est invalide, section à compléter à la main).
+
 ## 07/12/2026 (branche `demo-clim-confort`)
 
 ### Démonstration : clim, onglet Confort, Volets et sections réductibles

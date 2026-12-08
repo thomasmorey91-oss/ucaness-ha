@@ -717,7 +717,29 @@
     },
     "etape_packages": {
       "title": "UCANESS: Steuerung installieren",
-      "description": "„{appareil}“ ist verbunden, aber die Steuerung ist noch nicht installiert: Die Packages entscheiden jeden Abend über das nächtliche Nachladen.\n\n[Installationsanleitung der Steuerung]({lien}). Die Steuerung startet immer im Simulationsmodus: Es wird nichts an den Wechselrichter gesendet."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Steuerung installieren",
+            "description": "„{appareil}“ ist verbunden, aber die Steuerungspakete sind noch nicht installiert: Sie entscheiden jeden Abend über das nächtliche Laden.\n\nDie Steuerungspakete ({fichiers}) werden in den Ordner `packages` von Home Assistant kopiert, und `configuration.yaml` wird bei Bedarf ergänzt. Von jeder geänderten Datei wird daneben eine Kopie aufbewahrt.\n\nErstelle zuerst eine Sicherung (Einstellungen → System → Backups). Die Steuerung startet im Simulationsmodus: Es wird nichts an den Wechselrichter gesendet.",
+            "data": {
+              "sauvegarde_faite": "Ich habe eine Sicherung von Home Assistant erstellt"
+            }
+          },
+          "redemarrer": {
+            "title": "Home Assistant neu starten",
+            "description": "Die Steuerung ist installiert (geschriebene Dateien: {ecrits}) und die Konfiguration wurde geprüft. Home Assistant muss neu starten, um sie zu laden.\n\nBestätige, um jetzt neu zu starten (1 bis 2 Minuten). Öffne danach erneut Reparaturen: Der Assistent geht zum nächsten Schritt."
+          }
+        },
+        "error": {
+          "sauvegarde_requise": "Erstelle zuerst eine Sicherung und hake dann das Kästchen an."
+        },
+        "abort": {
+          "entree_absente": "Diese Batterie ist nicht mehr eingerichtet.",
+          "configuration_a_modifier": "`configuration.yaml` enthält einen Abschnitt `homeassistant:`, der nicht gefahrlos ergänzt werden kann. Es wurde nichts geändert. Füge unter `homeassistant:` die Zeile `{ligne}` hinzu und starte diese Reparatur erneut.",
+          "configuration_invalide": "Die Konfigurationsprüfung ist fehlgeschlagen: Alles wurde wiederhergestellt. Details: {erreurs}"
+        }
+      }
     },
     "etape_entites": {
       "title": "UCANESS: Einige Messwerte werden von der Steuerung nicht erkannt",
