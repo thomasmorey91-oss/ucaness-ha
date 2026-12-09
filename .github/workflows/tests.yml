@@ -73,6 +73,8 @@ jobs:
         run: pytest -p no:homeassistant -p no:socket tests/test_textes.py
       - name: Simulateur d'UHome de la démonstration
         run: pytest -p no:homeassistant -p no:socket tests/test_simulateur.py
+      - name: Raccourci de la démonstration pour le téléphone
+        run: pytest -p no:homeassistant -p no:socket tests/test_demo_app.py
       - name: Évaluation des offres d'électricité
         run: pytest -p no:homeassistant -p no:socket tests/test_tarifs.py
       - name: Grilles et offres de référence par pays

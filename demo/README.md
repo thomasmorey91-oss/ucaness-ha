@@ -40,6 +40,20 @@ boutons et commandes n'ont donc aucun effet. Le jeton qu'il utilise est créé p
 **Mesures réelles.** `demo/donnees/mesures.json` peut aussi être tiré d'une copie de la base
 (statistiques à 5 min de la maison et des MPPT), sans jeton.
 
+## Raccourci sur le téléphone
+
+`https://<sous-domaine>/ucan` ouvre une page qui explique, selon le téléphone, comment ajouter
+« Ucan » à l'écran d'accueil (iPhone : Safari → Partager → Sur l'écran d'accueil ; Android : bouton
+« Installer l'application » ou menu de Chrome). L'icône ouvre la démonstration en plein écran, sans
+barre du navigateur, sur le tableau de la langue du téléphone (français, chinois, sinon anglais ;
+`?lang=fr|en|zh` à la fin de l'adresse force la langue). C'est l'adresse à envoyer aux personnes
+invitées, avec les identifiants du compte invité.
+
+- Fichiers : `app/` (page, manifeste, icônes), servis par Caddy sous `/ucan/` ; tout le reste va à
+  Home Assistant. Icônes régénérées par `python demo/generer_icones_app.py`.
+- L'application garde sa propre session : la personne se connecte une fois dans l'application.
+- Textes anglais et chinois de la page à faire relire.
+
 ## Langues
 
 Trois tableaux de bord : « Ucan » (français), « Ucan (EN) » et « Ucan（中文） ». Les cartes et
