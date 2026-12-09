@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ucan · démo</title>
+<meta name="description" content="Installer la démonstration Ucan sur l'écran d'accueil de votre téléphone.">
+<meta name="theme-color" content="#061B3D">
+<link rel="manifest" href="/ucan/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/ucan/icones/ucan-192.png">
+<link rel="apple-touch-icon" href="/ucan/icones/ucan-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ucan">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+  // Ouvert depuis l'icône de l'écran d'accueil : on part tout de suite vers la démonstration,
+  // avant d'afficher quoi que ce soit.
+  (function () {
+    var p = new URLSearchParams(location.search);
+    var l = (p.get("lang") || navigator.language || "en").toLowerCase();
+    var tableau = l.indexOf("fr") === 0 ? "ucan-demo" : l.indexOf("zh") === 0 ? "ucan-demo-zh" : "ucan-demo-en";
+    window.UCAN_CIBLE = "/" + tableau + "/accueil";
+    window.UCAN_LANGUE = l.indexOf("fr") === 0 ? "fr" : l.indexOf("zh") === 0 ? "zh" : "en";
+    var app = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (app) location.replace(window.UCAN_CIBLE);
+  })();
+</script>
+<style>
+  :root { color-scheme: dark; --fond: #030B20; --carte: rgba(22, 40, 72, 0.78); --trait: rgba(125, 171, 205, 0.18);
+          --texte: #fff; --doux: #7DABCD; --cyan: #00D1D6; --ambre: #F39C12; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+         color: var(--texte); background: radial-gradient(ellipse at 50% 30%, #0D2A58 0%, #071A3A 48%, #030B20 100%) fixed;
+         padding: max(24px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); }
+  main { max-width: 440px; margin: 0 auto; }
+  header { text-align: center; margin: 8px 0 24px; }
+  header img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+  h1 { font-size: 26px; margin: 16px 0 4px; letter-spacing: .2px; }
+  header p { margin: 0; color: var(--doux); }
+  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; padding: 18px 18px 6px; margin-bottom: 16px; }
+  .carte h2 { font-size: 17px; margin: 0 0 10px; }
+  ol { margin: 0; padding: 0 0 0 4px; list-style: none; counter-reset: e; }
+  li { counter-increment: e; position: relative; padding: 0 0 12px 36px; }
+  li::before { content: counter(e); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%;
+               background: rgba(0, 209, 214, .15); color: var(--cyan); font-weight: 600; font-size: 13px;
+               display: grid; place-items: center; }
+  b { color: var(--cyan); font-weight: 600; }
+  .ico { display: inline-block; vertical-align: -3px; width: 18px; height: 18px; }
+  .bouton { display: block; width: 100%; text-align: center; text-decoration: none; border: 0; cursor: pointer;
+            font: inherit; font-weight: 600; padding: 14px; border-radius: 12px; margin: 0 0 12px; }
+  .principal { background: var(--cyan); color: #03202A; }
+  .secondaire { background: transparent; color: var(--doux); border: 1px solid var(--trait); }
+  .note { color: var(--doux); font-size: 14px; text-align: center; margin: 8px 0 0; }
+  .note.ambre { color: var(--ambre); }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: no-preference) { .bouton { transition: transform .15s; } .bouton:active { transform: scale(.98); } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/ucan/icones/ucan-512.png" alt="">
+    <h1 data-t="titre">Ucan · démo</h1>
+    <p data-t="sousTitre"></p>
+  </header>
+
+  <!-- Android : bouton d'installation du navigateur -->
+  <button id="installer" class="bouton principal" hidden data-t="installer"></button>
+
+  <section id="ios" class="carte" hidden>
+    <h2 data-t="iosTitre"></h2>
+    <ol>
+      <li data-t="ios1"></li>
+      <li data-t="ios2"></li>
+      <li data-t="ios3"></li>
+    </ol>
+  </section>
+
+  <section id="android" class="carte" hidden>
+    <h2 data-t="androidTitre"></h2>
+    <ol>
+      <li data-t="android1"></li>
+      <li data-t="android2"></li>
+      <li data-t="android3"></li>
+    </ol>
+  </section>
+
+  <section id="ordinateur" class="carte" hidden>
+    <h2 data-t="pcTitre"></h2>
+    <ol>
+      <li data-t="pc1"></li>
+      <li data-t="pc2"></li>
+    </ol>
+  </section>
+
+  <p id="safari" class="note ambre" hidden data-t="iosAutre"></p>
+
+  <a id="ouvrir" class="bouton secondaire" href="/" data-t="ouvrir"></a>
+  <p class="note" data-t="identifiants"></p>
+</main>
+
+<script>
+  var PARTAGER = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#00D1D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  var MENU = '<svg class="ico" viewBox="0 0 24 24" fill="#00D1D6"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+
+  // Textes anglais et chinois à faire relire par un locuteur natif.
+  var T = {
+    fr: {
+      titre: "Ucan · démo",
+      sousTitre: "Pilotage d'une batterie solaire, sur votre téléphone",
+      installer: "Installer l'application",
+      iosTitre: "Ajouter à l'écran d'accueil (iPhone)",
+      ios1: "Touchez " + PARTAGER + " <b>Partager</b> en bas de Safari.",
+      ios2: "Choisissez <b>Sur l'écran d'accueil</b> (faites défiler la liste si besoin).",
+      ios3: "Touchez <b>Ajouter</b> : l'icône Ucan apparaît avec vos applications.",
+      iosAutre: "Sur iPhone, ouvrez cette page dans Safari pour l'ajouter à l'écran d'accueil.",
+      androidTitre: "Ajouter à l'écran d'accueil (Android)",
+      android1: "Touchez le menu " + MENU + " en haut à droite de Chrome.",
+      android2: "Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.",
+      android3: "Confirmez : l'icône Ucan apparaît avec vos applications.",
+      pcTitre: "Installer sur votre téléphone",
+      pc1: "Ouvrez cette adresse sur votre téléphone : <b>" + location.host + "/ucan</b>",
+      pc2: "Suivez les étapes affichées, ou continuez ici sur l'ordinateur.",
+      ouvrir: "Ouvrir la démonstration sans installer",
+      identifiants: "Vos identifiants de démonstration vous sont communiqués séparément."
+    },
+    en: {
+      titre: "Ucan · demo",
+      sousTitre: "Solar battery management, on your phone",
+      installer: "Install the app",
+      iosTitre: "Add to Home Screen (iPhone)",
+      ios1: "Tap " + PARTAGER + " <b>Share</b> at the bottom of Safari.",
+      ios2: "Choose <b>Add to Home Screen</b> (scroll down the list if needed).",
+      ios3: "Tap <b>Add</b>: the Ucan icon appears with your apps.",
+      iosAutre: "On iPhone, open this page in Safari to add it to your Home Screen.",
+      androidTitre: "Add to Home screen (Android)",
+      android1: "Tap the " + MENU + " menu at the top right of Chrome.",
+      android2: "Choose <b>Install app</b> or <b>Add to Home screen</b>.",
+      android3: "Confirm: the Ucan icon appears with your apps.",
+      pcTitre: "Install on your phone",
+      pc1: "Open this address on your phone: <b>" + location.host + "/ucan</b>",
+      pc2: "Follow the steps shown, or continue here on your computer.",
+      ouvrir: "Open the demo without installing",
+      identifiants: "Your demo login details are sent to you separately."
+    },
+    zh: {
+      titre: "Ucan · 演示",
+      sousTitre: "在手机上管理太阳能电池",
+      installer: "安装应用",
+      iosTitre: "添加到主屏幕（iPhone）",
+      ios1: "轻点 Safari 底部的 " + PARTAGER + " <b>分享</b>。",
+      ios2: "选择<b>添加到主屏幕</b>（如有需要，请向下滚动列表）。",
+      ios3: "轻点<b>添加</b>：Ucan 图标会出现在您的应用中。",
+      iosAutre: "在 iPhone 上，请用 Safari 打开此页面，再添加到主屏幕。",
+      androidTitre: "添加到主屏幕（Android）",
+      android1: "轻点 Chrome 右上角的 " + MENU + " 菜单。",
+      android2: "选择<b>安装应用</b>或<b>添加到主屏幕</b>。",
+      android3: "确认后，Ucan 图标会出现在您的应用中。",
+      pcTitre: "安装到手机",
+      pc1: "请在手机上打开此地址：<b>" + location.host + "/ucan</b>",
+      pc2: "按照页面上的步骤操作，或在电脑上继续。",
+      ouvrir: "不安装，直接打开演示",
+      identifiants: "演示账户信息将另行发送给您。"
+    }
+  };
+
+  var langue = window.UCAN_LANGUE;
+  document.documentElement.lang = langue === "zh" ? "zh-Hans" : langue;
+  var t = T[langue];
+  document.querySelectorAll("[data-t]").forEach(function (el) {
+    var k = el.getAttribute("data-t");
+    if (t[k]) el.innerHTML = t[k];
+  });
+  document.getElementById("ouvrir").href = window.UCAN_CIBLE;
+
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  if (ios) {
+    document.getElementById("ios").hidden = false;
+    // Safari seul propose l'ajout à l'écran d'accueil sur les anciennes versions d'iOS.
+    if (/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|Line\//.test(ua)) document.getElementById("safari").hidden = false;
+  } else if (android) {
+    document.getElementById("android").hidden = false;
+  } else {
+    document.getElementById("ordinateur").hidden = false;
+  }
+
+  // Android (Chrome, Edge, Samsung Internet) : installation en un appui quand le navigateur la propose.
+  var demande = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    demande = e;
+    document.getElementById("installer").hidden = false;
+  });
+  document.getElementById("installer").addEventListener("click", function () {
+    if (!demande) return;
+    demande.prompt();
+    demande.userChoice.finally(function () { demande = null; document.getElementById("installer").hidden = true; });
+  });
+  window.addEventListener("appinstalled", function () { document.getElementById("installer").hidden = true; });
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/ucan/sw.js", { scope: "/ucan/" }).catch(function () {});
+</script>
+</body>
+</html>

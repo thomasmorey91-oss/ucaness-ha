@@ -2,6 +2,13 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 09/12/2026 (branche `demo-raccourci-mobile`)
+
+### Démonstration : raccourci « Ucan » pour l'écran d'accueil du téléphone
+- Page `https://<sous-domaine>/ucan` : étapes d'ajout à l'écran d'accueil selon le téléphone (iPhone, Android, ordinateur), bouton « Installer l'application » quand le navigateur le propose, lien pour ouvrir la démonstration sans installer. Français, anglais, chinois.
+- Manifeste d'application (`Ucan`, plein écran, couleurs du thème Ucan) et icônes originales (iPhone, Android, Android à découpe). Ouverte depuis l'icône, la page part directement sur le tableau de la langue du téléphone.
+- Caddy sert `demo/app/` sous `/ucan/` ; le reste ne change pas. Tests : `tests/test_demo_app.py`.
+
 ## 08/12/2026 (branche `marketplace-hacs`)
 
 ### Intégration 0.25.1 : préparation à la Marketplace

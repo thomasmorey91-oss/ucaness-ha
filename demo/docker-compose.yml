@@ -34,6 +34,7 @@ services:
       DOMAINE: ${DOMAINE}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./app:/srv/ucan:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on: [homeassistant]
