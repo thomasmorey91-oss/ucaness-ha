@@ -535,6 +535,17 @@ automation:
         entity_id: input_select.jarvis_strategie
       - trigger: state
         entity_id: input_boolean.jarvis_mode_simulation
+    # S14 (18/12/2026) : en stratégie heures pleines / heures creuses, le déclenchement de chaque
+    # minute ne s'exécute plus quand il n'y a rien à rendre (≈ 1 450 entrées par jour au journal
+    # et à la base). Un changement de stratégie ou de simulation s'exécute toujours, et le passage
+    # de minute aussi tant qu'un plan dynamique est allumé ou que des plages restent notées.
+    conditions:
+      - condition: template
+        value_template: >
+          {{ trigger.platform != 'time_pattern'
+             or states('input_select.jarvis_strategie') != 'Heures pleines / heures creuses (calcul v7)'
+             or is_state('input_boolean.jarvis_dyn_plan_actif', 'on')
+             or states('input_text.jarvis_dyn_plages_appliquees') not in ['', 'unknown'] }}
     actions:
       - variables:
           strategie: "{{ states('input_select.jarvis_strategie') }}"
@@ -583,8 +594,14 @@ automation:
             then:
               - action: script.jarvis_batterie_retour_autoconsommation
                 continue_on_error: true
-          - action: input_boolean.turn_off
-            target: { entity_id: input_boolean.jarvis_dyn_plan_actif }
+          # Arrêt du plan envoyé seulement s'il est allumé (Green, 07/12/2026).
+          - if:
+              - condition: state
+                entity_id: input_boolean.jarvis_dyn_plan_actif
+                state: "on"
+            then:
+              - action: input_boolean.turn_off
+                target: { entity_id: input_boolean.jarvis_dyn_plan_actif }
           # Le pilotage de nuit écrit ses propres plages : on oublie celles du tarif dynamique.
           - if:
               - condition: template

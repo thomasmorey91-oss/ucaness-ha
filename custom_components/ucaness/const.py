@@ -24,6 +24,12 @@ STALE_AFTER_S = 900          # données jugées figées au-delà de 15 min
 READBACK_DELAY_S = 5
 READBACK_ATTEMPTS = 4
 MODE_READBACK_ATTEMPTS = 12  # le mode se confirme aussi par l'état remonté par l'onduleur (≈ 1 min)
+# Plages de charge : le cloud peut rendre l'ancienne valeur pendant plus de 20 s alors que
+# l'onduleur a pris la consigne (13, 15 et 16/12/2026 : registre 44 relu à l'ancienne heure de
+# début, plage en place 30 min plus tard). Après les relectures rapides, relectures espacées
+# jusqu'à ≈ 2 min avant de déclarer « non confirmé ».
+PLAGES_READBACK_SLOW_DELAY_S = 20
+PLAGES_READBACK_SLOW_ATTEMPTS = 5
 
 BATTERY_CHARGE_TEMP_MIN = 0.0    # °C, manuel UHome V1.9 : charge entre 0 et 50 °C
 BATTERY_CHARGE_TEMP_MAX = 50.0

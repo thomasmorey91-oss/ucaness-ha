@@ -240,6 +240,81 @@ async def test_retour_a_la_strategie_de_nuit(hass, maison):
     assert hass.states.get("input_text.jarvis_dyn_plages_appliquees").state == ""
 
 
+# --- S14 : déclenchement de chaque minute en stratégie de nuit ------------------------------------
+def _executions(hass):
+    """Compte les exécutions réelles de l'automatisation (celles qui passent ses conditions et
+    laissent une entrée « déclenchée » au journal)."""
+    from homeassistant.components.automation import EVENT_AUTOMATION_TRIGGERED
+    vues = []
+    hass.bus.async_listen(EVENT_AUTOMATION_TRIGGERED, lambda e: vues.append(e.data.get("entity_id")))
+    return vues
+
+
+async def _minute(hass, n=1):
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+    base = dt_util.utcnow().replace(second=0, microsecond=0)
+    for i in range(1, n + 1):
+        async_fire_time_changed(hass, base + dt.timedelta(minutes=i))
+        await hass.async_block_till_done()
+
+
+async def _strategie(hass, option):
+    await hass.services.async_call("input_select", "select_option", {"entity_id": "input_select.jarvis_strategie", "option": option}, blocking=True)
+    await hass.async_block_till_done()
+
+
+async def test_s14_strategie_de_nuit_rien_a_rendre_aucune_execution(hass, maison):
+    await _strategie(hass, V7)
+    vues = _executions(hass)
+    maison.clear()
+    await _minute(hass, 5)
+    assert vues == []
+    assert maison == []
+
+
+async def test_s14_strategie_de_nuit_plages_notees_rendues_une_fois(hass, maison):
+    await _strategie(hass, V7)
+    await hass.services.async_call("input_text", "set_value", {"entity_id": "input_text.jarvis_dyn_plages_appliquees", "value": "0100-0200"}, blocking=True)
+    vues = _executions(hass)
+    await _minute(hass, 3)
+    assert len(vues) == 1
+    assert hass.states.get("input_text.jarvis_dyn_plages_appliquees").state == ""
+
+
+async def test_s14_strategie_de_nuit_plan_allume_rendu_une_fois(hass, maison):
+    await _strategie(hass, V7)
+    await hass.services.async_call("input_boolean", "turn_on", {"entity_id": "input_boolean.jarvis_dyn_plan_actif"}, blocking=True)
+    vues = _executions(hass)
+    maison.clear()
+    await _minute(hass, 3)
+    assert len(vues) == 1
+    assert ("mode", "autoconsommation") in maison
+    assert hass.states.get("input_boolean.jarvis_dyn_plan_actif").state == "off"
+
+
+async def test_s14_tarif_dynamique_execute_chaque_minute(hass, maison):
+    vues = _executions(hass)
+    await _minute(hass, 3)
+    assert len(vues) == 3
+
+
+async def test_s14_plan_applique_au_passage_de_minute(hass, maison):
+    """En stratégie dynamique, le passage de minute programme toujours le plan (sans appel manuel)."""
+    n = dt_util.now()
+    plages = [{"debut": _hhmm(n - dt.timedelta(minutes=5)), "fin": _hhmm(n + dt.timedelta(minutes=50))}]
+    if plages[0]["fin"] < plages[0]["debut"]:
+        pytest.skip("test lancé juste avant minuit")
+    _plan(hass, plages)
+    await _minute(hass, 1)
+    assert [c for c in maison if c[0] != "log"] == [("plages", plages), ("mode", "arbitrage_horaire")]
+
+
+async def test_s14_changement_de_strategie_toujours_execute(hass, maison):
+    vues = _executions(hass)
+    await _strategie(hass, V7)
+    assert len(vues) == 1
+
+
 # --- Prix TTC ------------------------------------------------------------------------------------
 async def test_prix_ttc_heures_pleines_et_creuses(hass):
     await hass.config.async_set_time_zone("Europe/Paris")

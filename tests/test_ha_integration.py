@@ -302,7 +302,8 @@ async def test_assistant_installation_reparations_retirees_au_dechargement(hass,
 
 @pytest.fixture
 def fast_readback():
-    with patch("custom_components.ucaness.services.READBACK_DELAY_S", 0):
+    with patch("custom_components.ucaness.services.READBACK_DELAY_S", 0), \
+         patch("custom_components.ucaness.services.PLAGES_READBACK_SLOW_DELAY_S", 0):
         yield
 
 
@@ -416,6 +417,71 @@ async def test_windows_then_mode_written_and_confirmed(hass, fake_client, fast_r
     resp = await hass.services.async_call(DOMAIN, "definir_mode", {"mode": "arbitrage_horaire"}, blocking=True, return_response=True)
     assert resp["confirme"] is True
     assert client.writes[-1] == {1: 1}
+
+
+def _cloud_en_retard(client, relectures):
+    """Le cloud rend l'ancienne valeur pendant `relectures` relectures, puis la consigne (S28)."""
+    client.apply_writes = False
+    lu = {"n": 0}
+    lire = client.get_config_v1
+
+    async def get_config_v1(code):
+        lu["n"] += 1
+        if lu["n"] > relectures and client.writes:
+            for set_id, value in client.writes[-1].items():
+                client.settings[CONFIG_KEYS[set_id][0]] = int(value)
+        return await lire(code)
+
+    client.get_config_v1 = get_config_v1
+    return lu
+
+
+async def test_plages_confirmees_apres_relectures_lentes(hass, fake_client, fast_readback, caplog):
+    """13, 15 et 16/12/2026 : ancienne heure de début relue (registre 44) alors que l'onduleur
+    applique la plage. Les relectures espacées confirment au lieu de déclarer un échec."""
+    await _entry_with_options(hass, app_key="k", app_secret="s", write_enabled=True)
+    client = FakeClient.instances[-1]
+    lu = _cloud_en_retard(client, 6)        # 4 relectures rapides + 2 lentes encore à l'ancienne valeur
+    resp = await hass.services.async_call(
+        DOMAIN, "definir_plages_charge", {"plages": [{"debut": "0138", "fin": "0545"}]},
+        blocking=True, return_response=True,
+    )
+    assert resp["confirme"] is True and resp["relectures"] == 7
+    assert lu["n"] >= 7
+    assert len(client.writes) == 1          # une seule écriture : on relit, on ne renvoie pas
+    assert "confirmé par l'onduleur après" in caplog.text
+    assert "non confirmé" not in caplog.text
+
+
+async def test_plages_toujours_anciennes_apres_2_min_non_confirmees(hass, fake_client, fast_readback):
+    await _entry_with_options(hass, app_key="k", app_secret="s", write_enabled=True)
+    client = FakeClient.instances[-1]
+    lu = _cloud_en_retard(client, 99)
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(DOMAIN, "definir_plages_charge", {"plages": [{"debut": "0138", "fin": "0545"}]}, blocking=True)
+    assert 9 <= lu["n"] <= 12               # 4 rapides + 5 lentes (et les relectures du coordinateur)
+
+
+async def test_duree_d_attente_des_plages(hass, fake_client):
+    """Durées réelles (sans accélération) : 4 × 5 s puis 5 × 20 s, soit 2 min au plus pour les
+    plages ; le mode garde 12 × 5 s."""
+    from custom_components.ucaness import services as srv
+    attentes = []
+
+    async def dormir(s):
+        attentes.append(s)
+
+    await _entry_with_options(hass, app_key="k", app_secret="s", write_enabled=True)
+    client = FakeClient.instances[-1]
+    client.apply_writes = False
+    with patch.object(srv.asyncio, "sleep", dormir):
+        with pytest.raises(HomeAssistantError):
+            await hass.services.async_call(DOMAIN, "definir_plages_charge", {"plages": [{"debut": "0138", "fin": "0545"}]}, blocking=True)
+        assert attentes == [5] * 4 + [20] * 5 and sum(attentes) == 120
+        attentes.clear()
+        with pytest.raises(HomeAssistantError):
+            await hass.services.async_call(DOMAIN, "definir_mode", {"mode": "arbitrage_horaire"}, blocking=True)
+        assert attentes == [5] * 12
 
 
 async def test_unconfirmed_write_raises(hass, fake_client, fast_readback):

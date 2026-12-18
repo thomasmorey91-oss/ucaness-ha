@@ -45,6 +45,8 @@ from .const import (
     CONF_WRITE_ENABLED,
     DOMAIN,
     MODE_READBACK_ATTEMPTS,
+    PLAGES_READBACK_SLOW_ATTEMPTS,
+    PLAGES_READBACK_SLOW_DELAY_S,
     READBACK_ATTEMPTS,
     READBACK_DELAY_S,
 )
@@ -242,9 +244,15 @@ async def _write_and_verify(
 
     mismatch: dict[int, Any] = {}
     settings: dict[str, Any] = {}
-    attempts = MODE_READBACK_ATTEMPTS if SET_WORK_MODE in items else READBACK_ATTEMPTS
-    for attempt in range(attempts):
-        await asyncio.sleep(READBACK_DELAY_S)
+    if SET_WORK_MODE in items:
+        delays = [READBACK_DELAY_S] * MODE_READBACK_ATTEMPTS
+    else:
+        # Relectures rapides, puis espacées (plages : réponse du cloud parfois en retard, S28).
+        delays = [READBACK_DELAY_S] * READBACK_ATTEMPTS + [PLAGES_READBACK_SLOW_DELAY_S] * PLAGES_READBACK_SLOW_ATTEMPTS
+    attente = 0
+    for attempt, delay in enumerate(delays):
+        await asyncio.sleep(delay)
+        attente += delay
         try:
             settings = pcs_settings(await coordinator.client.get_config_v1(code))
         except UcanessError as err:
@@ -270,8 +278,12 @@ async def _write_and_verify(
         if mismatch:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key=suffixe[1], translation_placeholders={**ph, "ecarts": str(mismatch)})
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key=suffixe[2], translation_placeholders=ph)
-    _LOGGER.info("UCANESS : %s confirmé par l'onduleur", label)
-    return {"envoye": sent, "confirme": True}
+    if attempt >= READBACK_ATTEMPTS and SET_WORK_MODE not in items:
+        # Confirmation tardive : utile pour régler la durée d'attente (S28).
+        _LOGGER.warning("UCANESS : %s confirmé par l'onduleur après %s s (relecture %s)", label, attente, attempt + 1)
+    else:
+        _LOGGER.info("UCANESS : %s confirmé par l'onduleur", label)
+    return {"envoye": sent, "confirme": True, "relectures": attempt + 1}
 
 
 def _telemetry_mode(coordinator: UcanessCoordinator) -> str | None:
