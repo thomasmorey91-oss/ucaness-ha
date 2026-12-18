@@ -594,7 +594,7 @@ automation:
             then:
               - action: script.jarvis_batterie_retour_autoconsommation
                 continue_on_error: true
-          # Arrêt du plan envoyé seulement s'il est allumé (Green, 07/12/2026).
+          # Seulement s'il est allumé : évite un appel de service par minute dans l'historique (07/12/2026).
           - if:
               - condition: state
                 entity_id: input_boolean.jarvis_dyn_plan_actif
