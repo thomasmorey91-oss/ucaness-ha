@@ -2,6 +2,12 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 22/12/2026 (branche `demo-maj-22-12`)
+
+### Démonstration à jour du Green (22/12/2026)
+- Traductions anglaises et chinoises des écrans ajoutés depuis le 07/12 : clim de l'étage et mode manuel de la clim du rez-de-chaussée (onglet Confort), présence simulée et mode vacances, image Front door (Portier). **À faire relire** par un locuteur natif.
+- Données de la maison (tableaux, cartes 0.29.2 avec le replay discret, états figés, mesures rejouées avec MPPT 1 = carport depuis l'échange des entrées du 12/12) : archive privée hors dépôt, comme d'habitude.
+
 ## 09/12/2026 (branche `demo-raccourci-mobile`)
 
 ### Démonstration : raccourci « Ucan » pour l'écran d'accueil du téléphone
