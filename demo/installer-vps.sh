@@ -23,6 +23,8 @@ ARCHIVE="${ARCHIVE:-$(eval echo "~${SUDO_USER:-root}")/demo-ucan-prive.tar.gz}"
 
 IP="$(curl -fsS4 --max-time 10 https://api.ipify.org || hostname -I | awk '{print $1}')"
 DOMAINE="${1:-$(echo "$IP" | tr . -).sslip.io}"
+# Adresse sans « http:// » ni « https:// » (une ancienne version affichait « http://… » dans la commande de mise à jour).
+DOMAINE="${DOMAINE#http://}"; DOMAINE="${DOMAINE#https://}"; DOMAINE="${DOMAINE%%/*}"
 echo "== Adresse de la démonstration : https://$DOMAINE/ucan-demo/accueil"
 
 echo "== Logiciels"
@@ -126,13 +128,14 @@ NGX
   certbot --nginx -d "$DOMAINE" --non-interactive --agree-tos --register-unsafely-without-email --redirect
 fi
 
+ADRESSE="$DOMAINE"   # .env garde « http://… » derrière nginx : pas pour l'affichage
 set -a; . ./.env; set +a
 cat <<FIN
 
-== Démonstration en ligne : https://$DOMAINE/ucan-demo/accueil
+== Démonstration en ligne : https://$ADRESSE/ucan-demo/accueil
    (premier accès : le certificat HTTPS peut demander une minute)
    Administrateur : $DEMO_ADMIN_NOM / $DEMO_ADMIN_MDP
    Invité         : $DEMO_INVITE_NOM / $DEMO_INVITE_MDP
    Mots de passe conservés dans $DIR/demo/.env (lisible par root seulement).
-   Mise à jour : relancer  sudo bash $DIR/demo/installer-vps.sh $DOMAINE
+   Mise à jour : relancer  sudo bash $DIR/demo/installer-vps.sh $ADRESSE
 FIN
