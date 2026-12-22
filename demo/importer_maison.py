@@ -59,6 +59,29 @@ EXTRA_PLUS = [
     {"type": "custom:ucaness-info-card", "icon": "mdi:test-tube", "text": "Démo : scénarios et réglages",
      "navigation_path": "/ucan-demo/demo"},
 ]
+# Alertes affichées par leur seul identifiant dans l'installation source : le bandeau montrerait le nom
+# de l'entité, en français quelle que soit la langue. Nom donné ici, traduit par generer_tableaux.py.
+NOMS_ALERTES = {
+    "binary_sensor.uhome_defaut_batterie": "Défaut ou alarme de la batterie",
+    "binary_sensor.uhome_temperature_hors_plage": "Température de la batterie hors plage de charge (0 à 50 °C)",
+}
+
+
+def nommer_alertes(objet):
+    """Donne un nom aux alertes (alert_entities, notice_entities) qui n'en ont pas."""
+    if isinstance(objet, dict):
+        for cle, val in objet.items():
+            if cle in ("alert_entities", "notice_entities") and isinstance(val, list):
+                objet[cle] = [{"entity": a, "name": NOMS_ALERTES[a]} if isinstance(a, str) and a in NOMS_ALERTES
+                              else a for a in val]
+            else:
+                nommer_alertes(val)
+    elif isinstance(objet, list):
+        for val in objet:
+            nommer_alertes(val)
+    return objet
+
+
 RACCOURCI_DEMO = {"name": "Démo", "icon": "mdi:test-tube", "navigation_path": "/ucan-demo/demo"}
 
 
@@ -152,7 +175,7 @@ def main() -> int:
         print(__doc__)
         return 2
     src = Path(sys.argv[1])
-    source = json.loads(renommer(json.dumps(lire(src / "dashboards" / "ucaness-mobile.yaml"), ensure_ascii=False)))
+    source = nommer_alertes(json.loads(renommer(json.dumps(lire(src / "dashboards" / "ucaness-mobile.yaml"), ensure_ascii=False))))
     demo_fr = lire(DEMO / "ha" / "dashboards" / "ucan-demo.yaml")
     vues_demo = {v["path"]: v for v in demo_fr["views"]}
     vues, scene, bulle = [], None, None

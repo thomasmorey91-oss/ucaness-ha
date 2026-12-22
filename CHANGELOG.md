@@ -2,6 +2,12 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 22/12/2026 (branche `demo-correctifs-22-12`)
+
+### Démonstration : deux correctifs
+- `installer-vps.sh` : l'adresse affichée en fin d'installation n'est plus « https://http://… » derrière nginx, et une adresse donnée avec « http:// » ou « https:// » est nettoyée.
+- `importer_maison.py` : les alertes du bandeau reçoivent un nom (`NOMS_ALERTES`), traduit en anglais et en chinois. Avant, la démo affichait le nom français de l'entité dans toutes les langues.
+
 ## 22/12/2026 (branche `demo-maj-22-12`)
 
 ### Démonstration à jour du Green (22/12/2026)

@@ -1033,3 +1033,10 @@ textes:
   - fr: Horaires de l'étage
     en: Upstairs schedule
     zh: 二楼时间表
+  # Bandeau d'alerte : noms donnés par importer_maison.py (NOMS_ALERTES), sinon le nom français de l'entité s'affiche.
+  - fr: Défaut ou alarme de la batterie
+    en: Battery fault or alarm
+    zh: 电池故障或报警
+  - fr: Température de la batterie hors plage de charge (0 à 50 °C)
+    en: Battery temperature outside the charging range (0 to 50 °C)
+    zh: 电池温度超出充电范围（0 至 50 °C）
