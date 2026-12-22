@@ -893,3 +893,143 @@ textes:
   
   
       夏季（制冷）：时段相同，温度待定。全部关闭：开关“一楼空调：场景已启用”。'
+
+  # Démo à jour du 22/12/2026 : clim de l'étage, mode manuel de la clim du RDC, présence simulée et mode vacances, image Front door.
+  - fr: '{%- set on = is_state(''input_boolean.jarvis_clim_rdc_auto'', ''on'') -%}
+
+      {%- macro c(e) -%}{%- set v = states(e) -%}{{ (v | float | round(1) | string | replace(''.0'', '''') | replace(''.'', '','')) if is_number(v) else ''—'' }} °C{%- endmacro -%}
+
+      {%- set conf = is_state(''binary_sensor.clim_rdc_plage_de_confort'', ''on'') -%}
+
+      {%- set manuel = is_state(''input_boolean.jarvis_clim_rdc_manuel'', ''on'') -%}
+
+      #### Ce que Jarvis fait de la clim du rez-de-chaussée
+
+
+      Scénarios **{{ ''actifs'' if on else ''coupés'' }}**{% if on and manuel %} · en ce moment : **mode manuel**, jusqu''au début de la prochaine plage{% elif on %} · en ce moment : **{{ ''confort'' if conf else ''réduit'' }}** ({{ c(''input_number.jarvis_clim_rdc_confort'' if conf else ''input_number.jarvis_clim_rdc_reduit'') }}){% endif %}
+
+
+      1. **Selon l''heure** : confort à **{{ c(''input_number.jarvis_clim_rdc_confort'') }}** en semaine de 6h à 8h30, de 12h à 13h45 et de 17h à 22h30, le week-end et les jours fériés de 7h30 à 22h30. Le reste du temps, la nuit comprise : **{{ c(''input_number.jarvis_clim_rdc_reduit'') }}**.
+
+      2. **Selon la présence** : quand personne n''est à la maison, la clim reste à {{ c(''input_number.jarvis_clim_rdc_reduit'') }}, même aux heures de confort.
+
+      3. **Mode manuel** : une température ou un mode changé à la main (tableau de bord, application, télécommande murale) met Jarvis en pause jusqu''au début de la plage de confort suivante. Jarvis n''allume ni n''éteint la clim selon l''heure : il règle seulement la température, en chauffage.
+
+      4. **Porte ou fenêtre ouverte** au rez-de-chaussée plus de 2 min : la clim s''arrête, puis repart d''elle-même 1 min après la fermeture.
+
+      5. **Panne** : alerte sur le téléphone si la clim signale une erreur (5 min) ou ne répond plus (30 min). La télécommande murale reste toujours utilisable.
+
+
+      **Étage** (chambres){{ '''' if is_state(''input_boolean.jarvis_clim_etage_auto'', ''on'') else '', horaires coupés'' }} : 20 °C le matin (6h-8h en semaine, 8h-10h le week-end), arrêt jusqu''à 17h, 20 °C de 17h à 21h30, 19 °C la nuit. Un réglage fait à la main tient jusqu''à l''heure suivante.
+
+
+      L''été (mode froid) : mêmes horaires, températures à définir. Tout couper : interrupteur « Clim RDC : scénarios actifs ».'
+    en: '{%- set on = is_state(''input_boolean.jarvis_clim_rdc_auto'', ''on'') -%}
+
+      {%- macro c(e) -%}{%- set v = states(e) -%}{{ (v | float | round(1) | string | replace(''.0'', '''')) if is_number(v) else ''—'' }} °C{%- endmacro -%}
+
+      {%- set conf = is_state(''binary_sensor.clim_rdc_plage_de_confort'', ''on'') -%}
+
+      {%- set manuel = is_state(''input_boolean.jarvis_clim_rdc_manuel'', ''on'') -%}
+
+      #### What Ucan does with the ground-floor air conditioning
+
+
+      Scenarios **{{ ''on'' if on else ''off'' }}**{% if on and manuel %} · right now: **manual mode**, until the start of the next time slot{% elif on %} · right now: **{{ ''comfort'' if conf else ''eco'' }}** ({{ c(''input_number.jarvis_clim_rdc_confort'' if conf else ''input_number.jarvis_clim_rdc_reduit'') }}){% endif %}
+
+
+      1. **By the hour**: comfort at **{{ c(''input_number.jarvis_clim_rdc_confort'') }}** on weekdays from 6:00 to 8:30, from 12:00 to 13:45 and from 17:00 to 22:30, on weekends and public holidays from 7:30 to 22:30. The rest of the time, night included: **{{ c(''input_number.jarvis_clim_rdc_reduit'') }}**.
+
+      2. **By presence**: when nobody is home, the air conditioning stays at {{ c(''input_number.jarvis_clim_rdc_reduit'') }}, even during comfort hours.
+
+      3. **Manual mode**: a temperature or mode changed by hand (dashboard, app, wall remote) pauses Ucan until the start of the next comfort slot. Ucan never turns the air conditioning on or off by the clock: it only sets the temperature, in heating mode.
+
+      4. **Door or window open** on the ground floor for more than 2 min: the air conditioning stops, then restarts on its own 1 min after closing.
+
+      5. **Fault**: phone alert if the air conditioning reports an error (5 min) or stops responding (30 min). The wall remote always keeps working.
+
+
+      **Upstairs** (bedrooms){{ '''' if is_state(''input_boolean.jarvis_clim_etage_auto'', ''on'') else '', schedule off'' }}: 20 °C in the morning (6:00-8:00 on weekdays, 8:00-10:00 at weekends), off until 17:00, 20 °C from 17:00 to 21:30, 19 °C at night. A setting changed by hand holds until the next hour.
+
+
+      Summer (cooling): same hours, temperatures to be set. To turn everything off: the “Ground-floor AC: scenarios on” switch.'
+    zh: '{%- set on = is_state(''input_boolean.jarvis_clim_rdc_auto'', ''on'') -%}
+
+      {%- macro c(e) -%}{%- set v = states(e) -%}{{ (v | float | round(1) | string | replace(''.0'', '''')) if is_number(v) else ''—'' }} °C{%- endmacro -%}
+
+      {%- set conf = is_state(''binary_sensor.clim_rdc_plage_de_confort'', ''on'') -%}
+
+      {%- set manuel = is_state(''input_boolean.jarvis_clim_rdc_manuel'', ''on'') -%}
+
+      #### Ucan 如何管理一楼空调
+
+
+      场景 **{{ ''已启用'' if on else ''已关闭'' }}**{% if on and manuel %} · 当前：**手动模式**，直到下一个时段开始{% elif on %} · 当前：**{{ ''舒适'' if conf else ''节能'' }}** ({{ c(''input_number.jarvis_clim_rdc_confort'' if conf else ''input_number.jarvis_clim_rdc_reduit'') }}){% endif %}
+
+
+      1. **按时间**：工作日 6:00–8:30、12:00–13:45 和 17:00–22:30，周末及节假日 7:30–22:30 为舒适温度 **{{ c(''input_number.jarvis_clim_rdc_confort'') }}**。其余时间（包括夜间）：**{{ c(''input_number.jarvis_clim_rdc_reduit'') }}**。
+
+      2. **按在家情况**：家中无人时，空调保持在 {{ c(''input_number.jarvis_clim_rdc_reduit'') }}，即使在舒适时段。
+
+      3. **手动模式**：手动更改温度或模式（仪表板、应用、墙上遥控器）后，Ucan 暂停，直到下一个舒适时段开始。Ucan 不会按时间开关空调，只在制热模式下调节温度。
+
+      4. **门窗打开**：一楼门窗打开超过 2 分钟，空调停止；关闭 1 分钟后自动恢复。
+
+      5. **故障**：空调报错（5 分钟）或无响应（30 分钟）时，手机收到提醒。墙上的遥控器始终可用。
+
+
+      **二楼**（卧室）{{ '''' if is_state(''input_boolean.jarvis_clim_etage_auto'', ''on'') else ''，时间表已关闭'' }}：早上 20 °C（工作日 6:00–8:00，周末 8:00–10:00），之后关闭至 17:00，17:00–21:30 为 20 °C，夜间 19 °C。手动调整保持到下一个整点。
+
+
+      夏季（制冷）：时段相同，温度待定。全部关闭：开关“一楼空调：场景已启用”。'
+  - fr: Présence simulée
+    en: Simulated presence
+    zh: 模拟有人在家
+  - fr: '{{ ''En cours'' if is_state(''binary_sensor.presence_simulee_en_cours'', ''on'') else (''Prête'' if is_state(''input_boolean.jarvis_presence_simulee'', ''on'') else ''Coupée'') }}'
+    en: '{{ ''Running'' if is_state(''binary_sensor.presence_simulee_en_cours'', ''on'') else (''Ready'' if is_state(''input_boolean.jarvis_presence_simulee'', ''on'') else ''Off'') }}'
+    zh: '{{ ''进行中'' if is_state(''binary_sensor.presence_simulee_en_cours'', ''on'') else (''就绪'' if is_state(''input_boolean.jarvis_presence_simulee'', ''on'') else ''已关闭'') }}'
+  - fr: Présence simulée autorisée
+    en: Simulated presence allowed
+    zh: 允许模拟有人在家
+  - fr: Autoriser ou couper la simulation de présence (volets, TV, lumière des WC, projecteur) ?
+    en: Allow or stop presence simulation (shutters, TV, toilet light, floodlight)?
+    zh: 允许或关闭模拟有人在家（百叶窗、电视、卫生间灯、投光灯）？
+  - fr: Mode vacances
+    en: Holiday mode
+    zh: 度假模式
+  - fr: '{%- set auto = is_state(''input_boolean.jarvis_presence_simulee'', ''on'') -%}
+
+      {%- set cours = is_state(''binary_sensor.presence_simulee_en_cours'', ''on'') -%}
+
+      **{{ ''En cours'' if cours else (''Prête : démarre quand la maison est vide depuis 30 min'' if auto else ''Coupée'') }}**
+
+
+      Maison vide ou mode vacances : volets ouverts le matin (7h30-8h30), TV du salon le soir (19h-20h, 1 à 2 h), TV de la chambre parentale (22h-23h, 20 à 40 min), lumière des WC trois fois dans la soirée, son des TV coupé. Heures tirées au hasard chaque jour. La nuit, une personne vue par la caméra Front door allume le projecteur 3 min et vous alerte. Tout s''arrête dès que quelqu''un rentre.'
+    en: '{%- set auto = is_state(''input_boolean.jarvis_presence_simulee'', ''on'') -%}
+
+      {%- set cours = is_state(''binary_sensor.presence_simulee_en_cours'', ''on'') -%}
+
+      **{{ ''Running'' if cours else (''Ready: starts when the house has been empty for 30 min'' if auto else ''Off'') }}**
+
+
+      Empty house or holiday mode: shutters opened in the morning (7:30-8:30), living-room TV in the evening (19:00-20:00, for 1 to 2 h), master-bedroom TV (22:00-23:00, for 20 to 40 min), toilet light three times during the evening, TV sound muted. Times are drawn at random every day. At night, a person seen by the Front door camera turns the floodlight on for 3 min and alerts you. Everything stops as soon as someone comes home.'
+    zh: '{%- set auto = is_state(''input_boolean.jarvis_presence_simulee'', ''on'') -%}
+
+      {%- set cours = is_state(''binary_sensor.presence_simulee_en_cours'', ''on'') -%}
+
+      **{{ ''进行中'' if cours else (''就绪：家中无人 30 分钟后启动'' if auto else ''已关闭'') }}**
+
+
+      家中无人或度假模式：早上打开百叶窗（7:30–8:30），晚上打开客厅电视（19:00–20:00 开始，持续 1 至 2 小时），主卧电视（22:00–23:00 开始，持续 20 至 40 分钟），晚上卫生间灯亮三次，电视静音。时间每天随机。夜间，Front door 摄像头看到有人时，投光灯亮 3 分钟并提醒您。有人回家后全部停止。'
+  - fr: Image Front door
+    en: Front door picture
+    zh: Front door 图像
+  - fr: Mode manuel (jusqu'à la prochaine plage)
+    en: Manual mode (until the next time slot)
+    zh: 手动模式（直到下一个时段）
+  - fr: Étage
+    en: Upstairs
+    zh: 二楼
+  - fr: Horaires de l'étage
+    en: Upstairs schedule
+    zh: 二楼时间表
