@@ -21,8 +21,10 @@ from homeassistant.util import dt as dt_util
 from custom_components.ucaness.api import (
     CONFIG_KEYS,
     SETTINGS_UPDATE_PATH,
+    UcanessApiError,
     UcanessAuthError,
     UcanessClient,
+    UcanessError,
     UcanessWriteRefused,
     validate_settings,
 )
@@ -393,7 +395,7 @@ async def test_tester_api_is_read_only(hass, fake_client, fast_readback):
     assert resp["ecriture_autorisee"] is False
     assert resp["modele_confirme_pour_ecriture"] is True
     assert resp["reglages_bruts"]["bat_grid_dod"] == 900
-    assert resp["work_mode"] == 0            # absent de la configuration = autoconsommation
+    assert resp["work_mode"] == 0            # absent de la configuration : mode affiché par l'onduleur
     assert resp["mode_affiche"] == "Match Load Mode"
     etat = resp["etat_api_tierce"]
     assert etat["work_state_api_tierce"] == 2
@@ -2009,46 +2011,54 @@ async def test_mode_alerte_actif_quand_le_package_de_secours_tourne(hass, fake_c
     assert statut() == cap.EN_ATTENTE                   # sortie de secours non déclarée
 
 
-# ------------------------------------------------------------------ pose du pilotage par l'assistant
-async def test_question_pilotage_pose_les_packages(hass, fake_client, tmp_path):
-    """Étape « Pilotage installé » : confirmation de la sauvegarde, packages copiés, configuration
-    complétée et vérifiée, redémarrage demandé. Rien n'est envoyé à l'onduleur."""
+# ------------------------------------------------------------------ installation du pilotage : l'utilisateur copie les fichiers
+def _fichiers(dossier):
+    return {str(f.relative_to(dossier)): f.read_bytes() for f in dossier.rglob("*") if f.is_file()}
+
+
+async def test_question_pilotage_guide_sans_rien_ecrire(hass, fake_client, tmp_path):
+    """Étape « Pilotage installé » : ligne et liens affichés, configuration vérifiée, redémarrage
+    demandé. L'intégration ne crée ni ne modifie aucun fichier (revue HACS du 29/12/2026)."""
     from pytest_homeassistant_custom_component.common import async_mock_service
 
-    from custom_components.ucaness import pose_pilotage
+    from custom_components.ucaness import repairs
 
     hass.config.config_dir = str(tmp_path)
     (tmp_path / "configuration.yaml").write_text("default_config:\n", encoding="utf-8")
+    (tmp_path / "packages").mkdir()
+    (tmp_path / "packages" / "jarvis_batterie.yaml").write_text("# version locale\n", encoding="utf-8")
     redemarrages = async_mock_service(hass, "homeassistant", "restart")
     await _create_entry(hass)
     await hass.async_block_till_done()
     assert _issues(hass) == ["etape_packages"]
     flux, entry = await _flux(hass, "packages")
+    avant = _fichiers(tmp_path)
+
+    class _Verification:
+        errors = []
 
     ecran = await flux.async_step_init()
     assert ecran["type"] is FlowResultType.FORM and ecran["step_id"] == "init"
-    assert ecran["description_placeholders"]["appareil"] == entry.title
-    refus = await flux.async_step_init({"sauvegarde_faite": False})
-    assert refus["errors"] == {"sauvegarde_faite": "sauvegarde_requise"}
-    assert not (tmp_path / "packages").exists()
+    textes = ecran["description_placeholders"]
+    assert textes["appareil"] == entry.title and textes["ligne"] == "packages: !include_dir_named packages"
+    version = json.loads((PAQUETS.parents[1] / "custom_components/ucaness/manifest.json").read_text())["version"]
+    for nom in repairs.PACKAGES:
+        assert (PAQUETS / nom).exists()                     # le lien mène à un fichier du dépôt
+        assert f"/blob/v{version}/pilotage/packages/{nom})" in textes["liens"]
 
-    fin = await flux.async_step_init({"sauvegarde_faite": True})
-    assert fin["type"] is FlowResultType.FORM and fin["step_id"] == "redemarrer"
-    for nom in pose_pilotage.FICHIERS:
-        assert (tmp_path / "packages" / nom).exists()
-    assert pose_pilotage.LIGNE in (tmp_path / "configuration.yaml").read_text(encoding="utf-8")
+    with patch("custom_components.ucaness.repairs.async_check_ha_config_file", return_value=_Verification()):
+        suite = await flux.async_step_init({})
+    assert suite["type"] is FlowResultType.FORM and suite["step_id"] == "redemarrer"
     assert redemarrages == []
     fait = await flux.async_step_redemarrer({})
     assert fait["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert len(redemarrages) == 1
+    assert _fichiers(tmp_path) == avant
 
 
-async def test_question_pilotage_annule_si_configuration_invalide(hass, fake_client, tmp_path):
-    from unittest.mock import patch
-
+async def test_question_pilotage_configuration_invalide(hass, fake_client, tmp_path):
     hass.config.config_dir = str(tmp_path)
-    (tmp_path / "configuration.yaml").write_text("default_config:\n", encoding="utf-8")
     await _create_entry(hass)
     await hass.async_block_till_done()
     flux, _ = await _flux(hass, "packages")
@@ -2060,19 +2070,100 @@ async def test_question_pilotage_annule_si_configuration_invalide(hass, fake_cli
         errors = [_Erreur()]
 
     with patch("custom_components.ucaness.repairs.async_check_ha_config_file", return_value=_Verification()):
-        fin = await flux.async_step_init({"sauvegarde_faite": True})
+        fin = await flux.async_step_init({})
     assert fin["type"] is FlowResultType.ABORT and fin["reason"] == "configuration_invalide"
     assert "input_number" in fin["description_placeholders"]["erreurs"]
-    assert (tmp_path / "configuration.yaml").read_text(encoding="utf-8") == "default_config:\n"
-    assert not any((tmp_path / "packages").glob("*.yaml"))
 
 
-async def test_question_pilotage_configuration_a_modifier(hass, fake_client, tmp_path):
-    hass.config.config_dir = str(tmp_path)
-    (tmp_path / "configuration.yaml").write_text("homeassistant: !include ha.yaml\n", encoding="utf-8")
+# ------------------------------------------------------------------ revue HACS du 29/12/2026
+def _masque(schema, champ):
+    return schema.schema[champ].config.get("type") == "password"
+
+
+async def test_mot_de_passe_masque_a_la_saisie(hass, fake_client):
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert _masque(flow["data_schema"], CONF_PASSWORD)
     await _create_entry(hass)
     await hass.async_block_till_done()
-    flux, _ = await _flux(hass, "packages")
-    fin = await flux.async_step_init()
-    assert fin["type"] is FlowResultType.ABORT and fin["reason"] == "configuration_a_modifier"
-    assert fin["description_placeholders"]["ligne"] == "packages: !include_dir_named packages"
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    entry.async_start_reauth(hass)
+    await hass.async_block_till_done()
+    reauth = next(f for f in hass.config_entries.flow.async_progress() if f["context"]["source"] == "reauth")
+    ecran = await hass.config_entries.flow.async_configure(reauth["flow_id"])
+    assert ecran["step_id"] == "reauth_confirm" and _masque(ecran["data_schema"], CONF_PASSWORD)
+
+
+async def test_panne_a_la_connexion_n_est_pas_un_mauvais_mot_de_passe(hass, fake_client):
+    async def panne(self):
+        raise UcanessApiError(5000, "busy")
+
+    with patch.object(FakeClient, "login", panne):
+        result = await _create_entry(hass)
+    assert result["errors"] == {"base": "cannot_connect"}
+
+
+async def test_diagnostics_masquent_la_cle_des_plateformes(hass, cloud):
+    from custom_components.ucaness.diagnostics import async_get_config_entry_diagnostics
+
+    entry = await _entry_with_options(hass, boucles={"plateformes": [
+        {"nom": "Plateforme", "url": "https://exemple.org", "cle": "cle-plateforme-789"}], "demonstration": False})
+    texte = json.dumps(await async_get_config_entry_diagnostics(hass, entry), ensure_ascii=False)
+    assert "https://exemple.org" in texte and "cle-plateforme-789" not in texte
+
+
+async def _avancer(hass, freezer, secondes):
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    freezer.tick(timedelta(seconds=secondes))
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+@pytest.mark.parametrize(("erreur", "appels_attendus", "reauth"), [
+    (UcanessAuthError("refusé"), 1, True),       # un seul essai, puis plus rien jusqu'à la nouvelle saisie
+    (UcanessError("injoignable"), 4, False),     # t = 15, 45, 105, 225 s : attente doublée
+])
+async def test_pince_s_arrete_ou_s_espace_en_cas_d_echec(hass, fake_client, freezer, erreur, appels_attendus, reauth):
+    await _entry_with_options(hass, app_key="k", app_secret="s")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    appels = []
+
+    async def echec(self, device_id):
+        appels.append(1)
+        raise erreur
+
+    with patch.object(FakeClient, "get_status_v1", echec):
+        for _ in range(20):                      # 5 minutes, soit 20 passages de 15 s
+            await _avancer(hass, freezer, 15)
+    assert len(appels) == appels_attendus
+    flux = [f for f in hass.config_entries.flow.async_progress() if f["context"]["source"] == "reauth"]
+    assert len(flux) == (1 if reauth else 0)
+
+
+async def test_retour_autoconsommation_non_confirme_si_l_onduleur_reste_en_arbitrage(hass, fake_client, fast_readback):
+    """Mode absent de la configuration et onduleur en arbitrage : jamais « confirmé »."""
+    await _entry_with_options(hass, app_key="k", app_secret="s", write_enabled=True)
+    client = FakeClient.instances[-1]
+    client.store_mode = False
+    client.mode_str = "Peak Fill Mode"
+    client.apply_writes = False
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(DOMAIN, "definir_mode", {"mode": "autoconsommation"}, blocking=True)
+    assert client.writes[-1] == {1: 0}
+
+
+async def test_lecture_ratee_ne_confirme_pas_le_mode(hass, fake_client, fast_readback):
+    """Le coordinateur garde ses anciennes valeurs quand la lecture échoue : elles ne confirment rien."""
+    await _entry_with_options(hass, app_key="k", app_secret="s", write_enabled=True)
+    client = FakeClient.instances[-1]
+    client.store_mode = False
+
+    async def panne(code, tz=3600):
+        raise UcanessError("injoignable")
+
+    client.get_detail = panne                    # dernière lecture connue : « Match Load Mode »
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(DOMAIN, "definir_mode", {"mode": "autoconsommation"}, blocking=True)

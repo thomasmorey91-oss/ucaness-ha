@@ -2,6 +2,17 @@
 
 Versions de l'intégration (`custom_components/ucaness`) et des cartes du tableau de bord (`dashboard/www/ucaness/ucaness-cards.js`). Les packages de `pilotage/` n'ont pas de numéro : leurs changements sont datés.
 
+## 29/12/2026 (branche `revue-hacs-20261229`)
+
+### Intégration 0.26.0 : corrections demandées par la revue HACS
+- **L'intégration n'écrit plus dans la configuration de Home Assistant.** L'étape « Pilotage installé » montre la ligne `packages:` et les liens vers les trois packages ; l'utilisateur les copie, puis l'assistant vérifie la configuration et propose de redémarrer. `pose_pilotage.py`, `packages_pilotage/` et `tools/synchroniser_pilotage.py` sont supprimés. Les installations existantes ne changent pas.
+- Mot de passe du portail masqué pendant la saisie (connexion et réauthentification).
+- Diagnostics : la clé d'API des plateformes d'électricité partagée est masquée.
+- Lecture de la pince toutes les 15 s : arrêt et demande du nouveau mot de passe si UCANESS refuse les identifiants ; essais espacés (15 min au plus) si le service ne répond pas.
+- Une erreur du service à la connexion n'est plus prise pour un mauvais mot de passe (code 5032 seulement).
+- Retour en autoconsommation : si le mode est absent de la configuration du cloud, le mode affiché par l'onduleur est vérifié avant de renoncer à l'envoi et avant de confirmer. Attente de confirmation du mode portée à 2 min environ.
+- Textes en 7 langues (allemand, espagnol, italien, portugais et chinois à faire relire).
+
 ## 22/12/2026 (branche `demo-correctifs-22-12`)
 
 ### Démonstration : deux correctifs

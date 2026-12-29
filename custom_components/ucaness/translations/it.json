@@ -721,23 +721,16 @@
         "step": {
           "init": {
             "title": "Installare il controllo",
-            "description": "«{appareil}» è collegata, ma i pacchetti di controllo non sono ancora installati: decidono ogni sera quanto caricare di notte.\n\nI pacchetti di controllo ({fichiers}) saranno copiati nella cartella `packages` di Home Assistant e `configuration.yaml` sarà completato se necessario. Una copia di ogni file modificato viene conservata accanto ad esso.\n\nFai prima un backup (Impostazioni → Sistema → Backup). Il controllo parte in simulazione: nulla sarà inviato all'inverter.",
-            "data": {
-              "sauvegarde_faite": "Ho fatto un backup di Home Assistant"
-            }
+            "description": "«{appareil}» è collegata, ma il controllo non è ancora installato: questi package decidono ogni sera quanto caricare di notte.\n\n1. Esegui un backup (Impostazioni → Sistema → Backup).\n2. Scarica questi file e copiali nella cartella `packages` della tua configurazione (creala se non esiste):\n\n{liens}\n\n3. In `configuration.yaml`, aggiungi sotto `homeassistant:` (crea la sezione se non esiste) la riga `{ligne}`.\n\nL'integrazione non modifica alcun file. Conferma quando hai finito: la configurazione verrà controllata. Il controllo parte in simulazione: nulla verrà inviato all'inverter."
           },
           "redemarrer": {
             "title": "Riavviare Home Assistant",
-            "description": "Il controllo è installato (file scritti: {ecrits}) e la configurazione è stata verificata. Home Assistant deve riavviarsi per caricarlo.\n\nConferma per riavviare ora (1-2 minuti). Poi riapri Riparazioni: l'assistente passa al passo successivo."
+            "description": "La configurazione è valida. Home Assistant deve riavviarsi per caricare il controllo.\n\nConferma per riavviare ora (1-2 minuti). Poi riapri Riparazioni: l'assistente passa al passaggio successivo."
           }
-        },
-        "error": {
-          "sauvegarde_requise": "Fai prima un backup, poi spunta la casella."
         },
         "abort": {
           "entree_absente": "Questa batteria non è più configurata.",
-          "configuration_a_modifier": "`configuration.yaml` contiene una sezione `homeassistant:` che non può essere completata senza rischi. Non è stato modificato nulla. Aggiungi sotto `homeassistant:` la riga `{ligne}`, poi riavvia questa riparazione.",
-          "configuration_invalide": "La verifica della configurazione non è riuscita: tutto è stato ripristinato. Dettaglio: {erreurs}"
+          "configuration_invalide": "Il controllo della configurazione non è riuscito. Correggi l'errore, poi riavvia questa riparazione. Dettagli: {erreurs}"
         }
       }
     },

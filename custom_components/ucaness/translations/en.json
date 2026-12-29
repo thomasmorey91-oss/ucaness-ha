@@ -721,23 +721,16 @@
         "step": {
           "init": {
             "title": "Install the control",
-            "description": "\"{appareil}\" is connected, but the control packages are not installed yet: they decide each evening how much to charge at night.\n\nThe control packages ({fichiers}) will be copied into the Home Assistant `packages` folder, and `configuration.yaml` will be completed if needed. A copy of each modified file is kept next to it.\n\nMake a backup first (Settings → System → Backups). Control starts in simulation: nothing will be sent to the inverter.",
-            "data": {
-              "sauvegarde_faite": "I have made a Home Assistant backup"
-            }
+            "description": "\"{appareil}\" is connected, but the control packages are not installed yet: they decide each evening how much to charge at night.\n\n1. Make a backup (Settings → System → Backups).\n2. Download these files and copy them into the `packages` folder of your configuration (create it if needed):\n\n{liens}\n\n3. In `configuration.yaml`, add the line `{ligne}` under `homeassistant:` (create this section if needed).\n\nThe integration does not change any file. Submit when done: the configuration will be checked. Control starts in simulation: nothing will be sent to the inverter."
           },
           "redemarrer": {
             "title": "Restart Home Assistant",
-            "description": "The control is installed (files written: {ecrits}) and the configuration has been checked. Home Assistant must restart to load it.\n\nSubmit to restart now (1 to 2 minutes). Then open Repairs again: the assistant moves to the next step."
+            "description": "The configuration is valid. Home Assistant must restart to load the control.\n\nSubmit to restart now (1 to 2 minutes). Then open Repairs again: the assistant moves to the next step."
           }
-        },
-        "error": {
-          "sauvegarde_requise": "Make a backup first, then tick the box."
         },
         "abort": {
           "entree_absente": "This battery is no longer configured.",
-          "configuration_a_modifier": "`configuration.yaml` has a `homeassistant:` section that cannot be completed safely. Nothing was changed. Add the line `{ligne}` under `homeassistant:`, then run this repair again.",
-          "configuration_invalide": "The configuration check failed: everything was put back as before. Details: {erreurs}"
+          "configuration_invalide": "The configuration check failed. Fix the error, then run this repair again. Details: {erreurs}"
         }
       }
     },

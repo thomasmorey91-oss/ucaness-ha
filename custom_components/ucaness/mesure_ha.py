@@ -23,7 +23,7 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 
 from . import criteres, mesure
-from .api import UcanessError
+from .api import UcanessAuthError, UcanessError
 from .const import CONF_DEVICE_CODE, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,6 +33,7 @@ CONF_MESURE = "mesure_reseau"      # options : {"entites": [...], "sens": 1 | -1
 INTERVALLE = timedelta(seconds=10)  # recalcul de la fraîcheur même sans nouvelle valeur
 DUREE_AVANT_SIGNALEMENT_S = 300     # une mesure locale périmée n'est signalée qu'au-delà de 5 min
 ECHANTILLONS = 60                   # paires (compteur, UHome) gardées pour le contrôle passif
+PINCE_PAUSE_MAX_S = 900             # lectures en échec : attente doublée à chaque fois, 15 min au plus
 ANOMALIES_SIGNALEES = (mesure.PERIMEE, mesure.INVERSEE, mesure.ECHELLE, mesure.UNITE)
 
 
@@ -76,6 +77,9 @@ class SuiviMesure:
         self._pince_paires: deque[tuple[float, float]] = deque(maxlen=ECHANTILLONS)
         self._pince_controle: str | None = None
         self.pince_erreur: str | None = None
+        self._pince_echecs = 0                      # échecs de suite, pour espacer les essais
+        self._pince_reprise = 0.0                   # time.monotonic() avant lequel on ne relit pas
+        self._arret_pince: Callable[[], None] | None = None
 
     # ------------------------------------------------------------------ cycle de vie
     @callback
@@ -85,8 +89,8 @@ class SuiviMesure:
             arrets.append(async_track_state_change_event(self.hass, self.cfg["entites"], self._sur_changement))
         arrets.append(self.entry.runtime_data.async_add_listener(self._sur_uhome))
         if self.entry.runtime_data.client.has_app_key:
-            arrets.append(async_track_time_interval(
-                self.hass, self._sur_minuterie_pince, timedelta(seconds=self.seuils["intervalle_mesure_uhome_s"])))
+            self._arret_pince = async_track_time_interval(
+                self.hass, self._sur_minuterie_pince, timedelta(seconds=self.seuils["intervalle_mesure_uhome_s"]))
             self._sur_minuterie_pince(None)
         self.recalculer()
 
@@ -94,6 +98,7 @@ class SuiviMesure:
         def arreter() -> None:
             for arret in arrets:
                 arret()
+            self._arreter_pince()
             for anomalie in ANOMALIES_SIGNALEES:
                 ir.async_delete_issue(self.hass, DOMAIN, self._issue_id(anomalie))
         return arreter
@@ -130,9 +135,17 @@ class SuiviMesure:
 
     # ------------------------------------------------------------------ pince de l'UHome (API tierce)
     @callback
+    def _arreter_pince(self) -> None:
+        if self._arret_pince is not None:
+            self._arret_pince()
+            self._arret_pince = None
+
+    @callback
     def _sur_minuterie_pince(self, _now: Any) -> None:
         if self._pince_en_cours:
             return                                   # lecture précédente pas terminée : on n'empile pas
+        if time.monotonic() < self._pince_reprise:
+            return                                   # échecs récents : on espace les essais
         self._pince_en_cours = True
         self.entry.async_create_background_task(self.hass, self._lire_pince(), "ucaness_mesure_pince")
 
@@ -141,14 +154,25 @@ class SuiviMesure:
         try:
             device_id, _ = await client.resolve_device_v1(self.entry.data[CONF_DEVICE_CODE])
             statut = await client.get_status_v1(device_id)
+        except UcanessAuthError as err:
+            # Mot de passe refusé : ne jamais le renvoyer en boucle. La lecture reprend au
+            # rechargement de l'intégration, après la nouvelle saisie.
+            self.pince_erreur = str(err)
+            self._arreter_pince()
+            self.entry.async_start_reauth(self.hass)
+            return
         except UcanessError as err:
             if self.pince_erreur != str(err):
                 _LOGGER.debug("Pince UHome illisible par l'API tierce : %s", err)
             self.pince_erreur = str(err)
+            self._pince_echecs += 1
+            pause = min(self.seuils["intervalle_mesure_uhome_s"] * 2 ** min(self._pince_echecs, 10), PINCE_PAUSE_MAX_S)
+            self._pince_reprise = time.monotonic() + pause - 1      # 1 s de marge sur la minuterie
             return
         finally:
             self._pince_en_cours = False
         self.pince_erreur = None
+        self._pince_echecs, self._pince_reprise = 0, 0.0
         if statut.get("is_online") is False:
             return
         valeur = statut.get("grid_power")

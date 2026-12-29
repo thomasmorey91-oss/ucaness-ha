@@ -23,7 +23,7 @@ STALE_AFTER_S = 900          # données jugées figées au-delà de 15 min
 # Relecture après une écriture : l'onduleur doit avoir appliqué la consigne.
 READBACK_DELAY_S = 5
 READBACK_ATTEMPTS = 4
-MODE_READBACK_ATTEMPTS = 12  # le mode se confirme aussi par l'état remonté par l'onduleur (≈ 1 min)
+MODE_READBACK_ATTEMPTS = 24  # le mode se confirme aussi par l'état remonté par l'onduleur (jusqu'à 80 s constatées ; ≈ 2 min)
 
 BATTERY_CHARGE_TEMP_MIN = 0.0    # °C, manuel UHome V1.9 : charge entre 0 et 50 °C
 BATTERY_CHARGE_TEMP_MAX = 50.0
