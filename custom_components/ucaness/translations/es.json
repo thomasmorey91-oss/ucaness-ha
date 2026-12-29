@@ -721,23 +721,16 @@
         "step": {
           "init": {
             "title": "Instalar el control",
-            "description": "«{appareil}» está conectada, pero los paquetes de control aún no están instalados: deciden cada noche cuánto cargar en horas valle.\n\nLos paquetes de control ({fichiers}) se copiarán en la carpeta `packages` de Home Assistant y `configuration.yaml` se completará si hace falta. Se guarda una copia de cada archivo modificado junto a él.\n\nHaz antes una copia de seguridad (Ajustes → Sistema → Copias de seguridad). El control empieza en simulación: no se enviará nada al inversor.",
-            "data": {
-              "sauvegarde_faite": "He hecho una copia de seguridad de Home Assistant"
-            }
+            "description": "«{appareil}» está conectada, pero el control aún no está instalado: estos packages deciden cada noche cuánto cargar.\n\n1. Haga una copia de seguridad (Ajustes → Sistema → Copias de seguridad).\n2. Descargue estos archivos y cópielos en la carpeta `packages` de su configuración (créela si no existe):\n\n{liens}\n\n3. En `configuration.yaml`, añada bajo `homeassistant:` (cree la sección si no existe) la línea `{ligne}`.\n\nLa integración no modifica ningún archivo. Envíe el formulario cuando haya terminado: se comprobará la configuración. El control empieza en simulación: no se enviará nada al inversor."
           },
           "redemarrer": {
             "title": "Reiniciar Home Assistant",
-            "description": "El control está instalado (archivos escritos: {ecrits}) y la configuración se ha comprobado. Home Assistant debe reiniciarse para cargarlo.\n\nConfirma para reiniciar ahora (1 a 2 minutos). Después, vuelve a abrir Reparaciones: el asistente pasa al paso siguiente."
+            "description": "La configuración es válida. Home Assistant debe reiniciarse para cargar el control.\n\nEnvíe el formulario para reiniciar ahora (1 a 2 minutos). Después, vuelva a abrir Reparaciones: el asistente pasa al paso siguiente."
           }
-        },
-        "error": {
-          "sauvegarde_requise": "Haz primero una copia de seguridad y marca la casilla."
         },
         "abort": {
           "entree_absente": "Esta batería ya no está configurada.",
-          "configuration_a_modifier": "`configuration.yaml` tiene una sección `homeassistant:` que no se puede completar sin riesgo. No se ha cambiado nada. Añade bajo `homeassistant:` la línea `{ligne}` y vuelve a lanzar esta reparación.",
-          "configuration_invalide": "La comprobación de la configuración ha fallado: todo se ha dejado como antes. Detalle: {erreurs}"
+          "configuration_invalide": "La comprobación de la configuración ha fallado. Corrija el error y vuelva a ejecutar esta reparación. Detalle: {erreurs}"
         }
       }
     },

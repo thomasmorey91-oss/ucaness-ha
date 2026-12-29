@@ -136,7 +136,7 @@ class UcanessError(Exception):
 
 
 class UcanessAuthError(UcanessError):
-    """Identifiants refusés ou jeton impossible à obtenir."""
+    """Identifiants refusés par UCANESS (BAD_CREDENTIALS_CODES)."""
 
 
 class UcanessApiError(UcanessError):
@@ -218,17 +218,29 @@ def read_back(settings: dict[str, Any], set_id: int) -> Any:
 
 
 def read_back_value(settings: dict[str, Any], set_id: int) -> int | None:
-    """Valeur relue, comme la lit le portail : un réglage absent vaut 0.
+    """Valeur relue, comme la lit le portail : une plage absente vaut 0 (vide).
 
-    La configuration du cloud omet les valeurs nulles (mode autoconsommation, plages vides).
+    La configuration du cloud omet les valeurs nulles. Le mode fait exception : le cloud ne le
+    garde pas toujours, son absence ne prouve pas l'autoconsommation. Il est alors inconnu (None)
+    et c'est le mode affiché par l'onduleur qui fait foi (displayed_mode).
     """
     value = read_back(settings, set_id)
     if value is None:
-        return 0
+        return None if set_id == SET_WORK_MODE else 0
     try:
         return int(value)
     except (TypeError, ValueError):
         return None
+
+
+def displayed_mode(shown: Any) -> int | None:
+    """Mode affiché par l'onduleur (work_mode_str) -> 0 autoconsommation, 1 arbitrage, None inconnu."""
+    low = shown.lower() if isinstance(shown, str) else ""
+    if "match load" in low or "self" in low:
+        return WORK_MODES["autoconsommation"]
+    if "peak" in low:
+        return WORK_MODES["arbitrage_horaire"]
+    return None
 
 
 def pcs_settings(config: dict[str, Any], model: str | None = None) -> dict[str, Any]:
@@ -301,8 +313,11 @@ class UcanessClient:
             )
             code = body.get("error_code")
             token = body.get("token")
-            if code in BAD_CREDENTIALS_CODES or not token:
+            if code in BAD_CREDENTIALS_CODES:
                 raise UcanessAuthError(body.get("msg") or "Connexion refusée par UCANESS")
+            if not token:
+                # Panne passagère du service : ne pas redemander le mot de passe.
+                raise UcanessApiError(code, body.get("msg") or "connexion sans jeton")
             self._token = token
 
     # ---------------------------------------------------------- lectures (portail)
@@ -418,7 +433,7 @@ class UcanessClient:
                     f"Modèle d'onduleur « {model} » : table des réglages non confirmée, écriture bloquée"
                 )
             current = pcs_settings(config, model)
-            todo = [i for i in pcs if read_back_value(current, i["set_id"]) != i["set_data"]]
+            todo = [i for i in pcs if not await self._in_place(device_code, current, i)]
             if not todo:
                 _LOGGER.info("UCANESS : réglages %s déjà en place, rien à envoyer", pcs)
                 return []
@@ -426,6 +441,22 @@ class UcanessClient:
                 chunk = todo[start:start + MAX_ITEMS_PER_WRITE]
                 await self._send_chunk(device_code, device_id, model, chunk)
         return todo
+
+    async def _in_place(self, device_code: str, current: dict[str, Any], item: dict[str, int]) -> bool:
+        """Le réglage est-il déjà en place ? Dans le doute, non : il est alors envoyé.
+
+        Retour en autoconsommation avec un mode absent de la configuration : seul le mode affiché
+        par l'onduleur, relu maintenant, permet de conclure.
+        """
+        set_id, wanted = item["set_id"], item["set_data"]
+        if set_id == SET_WORK_MODE and wanted == 0 and read_back(current, set_id) is None:
+            try:
+                detail = await self.get_detail(device_code)
+            except UcanessError as err:
+                _LOGGER.debug("Mode affiché par l'onduleur illisible : %s", err)
+                return False
+            return displayed_mode((detail.get("status") or {}).get("work_mode_str")) == wanted
+        return read_back_value(current, set_id) == wanted
 
     async def _send_chunk(
         self, device_code: str, device_id: str, model: str, chunk: list[dict[str, int]]
@@ -468,7 +499,7 @@ class UcanessClient:
             except UcanessError as err:
                 _LOGGER.debug("Relecture après 5019 impossible (essai %s) : %s", attempt + 1, err)
                 continue
-            pending = [i for i in chunk if read_back_value(current, i["set_id"]) != i["set_data"]]
+            pending = [i for i in chunk if not await self._in_place(device_code, current, i)]
             if not pending:
                 _LOGGER.warning("UCANESS : malgré le 5019, l'onduleur a bien enregistré %s", chunk)
                 return []

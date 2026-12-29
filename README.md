@@ -61,12 +61,12 @@ Le script demande votre e-mail, votre mot de passe (saisie masquée) et votre **
 
 ## 3. Installation dans Home Assistant
 
-**Parcours le plus simple (0.25.0 et plus) : tout depuis l'interface, sans fichier à éditer.**
+**Parcours guidé (0.26.0 et plus) : l'assistant indique chaque étape ; seuls les packages de pilotage sont à copier à la main.**
 
 1. Installez l'intégration depuis HACS (Marketplace) : **dépôts personnalisés**, adresse `https://github.com/thomasmorey91-oss/ucaness-ha`, catégorie « Intégration », puis **Télécharger**. Redémarrez Home Assistant.
    Sans HACS : copiez le dossier `custom_components/ucaness` dans `config/custom_components/` (application « Samba share » ou « File editor », dans Paramètres → Applications), puis redémarrez.
 2. Allez dans **Paramètres → Appareils et services → Ajouter une intégration**, cherchez « UCANESS », puis saisissez l'e-mail, le mot de passe du portail UCANESS et l'ID EMS.
-3. Ouvrez **Paramètres → Système → Réparations** et suivez l'assistant, une étape à la fois. La première, « Pilotage installé », pose le pilotage : bouton **Réparer**, case « J'ai fait une sauvegarde », puis redémarrage proposé. L'intégration copie les packages de pilotage dans `config/packages/` et complète `configuration.yaml` si besoin (une copie de chaque fichier modifié est gardée à côté de lui ; si la vérification de la configuration échoue, tout est remis comme avant).
+3. Ouvrez **Paramètres → Système → Réparations** et suivez l'assistant, une étape à la fois. La première, « Pilotage installé », vous guide (bouton **Réparer**) : faites une sauvegarde, copiez les trois packages liés dans `config/packages/`, ajoutez la ligne indiquée sous `homeassistant:` dans `configuration.yaml`, puis validez : la configuration est vérifiée et le redémarrage proposé. L'intégration ne modifie aucun fichier elle-même.
 4. Les étapes suivantes (batterie, contrat, jours ouvrés, prévision solaire, notifications) se règlent depuis la même page. Le pilotage reste en **mode simulation** jusqu'à ce que vous le passiez en réel (`pilotage/README.md`, étape 7).
 
 Facultatif : **Configurer** permet de changer la fréquence d'interrogation (60 s par défaut, 30 s minimum). Home Assistant doit être en français pour que les entités de Solcast portent les identifiants attendus par le pilotage (`pilotage/README.md`).
@@ -221,7 +221,7 @@ Chaque écriture est journalisée, puis relue sur l'onduleur. Si la relecture ne
 
 | Dossier | Contenu |
 |---|---|
-| `custom_components/ucaness/` | L'intégration ; `packages_pilotage/` : copies des packages de pilotage posées par l'assistant (`tools/synchroniser_pilotage.py`) |
+| `custom_components/ucaness/` | L'intégration |
 | `tests/` | Tests de l'intégration |
 | `pilotage/` | Packages Home Assistant de pilotage de la batterie (nuit en heures pleines / heures creuses, tarif dynamique, secours), règles et calculs (`pilotage/REGLES.md`), guide d'installation (`pilotage/README.md`), tests. Aucune valeur propre à une installation : tout se règle dans les entrées de Home Assistant |
 | `dashboard/` | Tableau de bord « UCANESS HOME ASSISTANT » dans le style du portail UCANESS : maison en direct au centre, pilotage des appareils autour, onglet Batterie (`dashboard/README.md`). Prérequis pour afficher sa propre maison : `dashboard/MAISON.md` |

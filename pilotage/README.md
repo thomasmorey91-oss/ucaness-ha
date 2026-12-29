@@ -33,7 +33,7 @@ Les règles et les calculs sont décrits dans `REGLES.md`. Pour analyser l'insta
 
 ## Installation
 
-**Avec l'intégration 0.25.0 ou plus, l'assistant fait l'étape 1 lui-même** (Paramètres → Système → Réparations → « Pilotage installé » → Réparer) pour `jarvis_tarif.yaml`, `jarvis_alertes.yaml` et `jarvis_batterie.yaml`, puis vérifie la configuration. Sur une installation neuve en français, l'étape 2 n'a rien à faire. Les packages facultatifs (tarif dynamique, secours, météo, conseils) restent à copier à la main.
+**L'assistant de l'intégration guide l'étape 1** (Paramètres → Système → Réparations → « Pilotage installé » → Réparer) : liens vers `jarvis_tarif.yaml`, `jarvis_alertes.yaml` et `jarvis_batterie.yaml`, ligne à ajouter, puis vérification de la configuration et redémarrage. Depuis la 0.26.0, il ne copie plus les fichiers lui-même. Sur une installation neuve en français, l'étape 2 n'a rien à faire. Les autres packages (tarif dynamique, secours, météo, conseils) sont facultatifs.
 
 1. Copier `packages/` dans le dossier `config/` de Home Assistant, puis ajouter dans `configuration.yaml` :
    ```yaml

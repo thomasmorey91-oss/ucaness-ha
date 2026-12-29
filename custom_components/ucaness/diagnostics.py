@@ -2,7 +2,8 @@
 
 Le fichier peut être joint à un ticket public : tout ce qui permet de se connecter au compte
 ou d'identifier l'installation est masqué.
-- secrets : e-mail, empreinte MD5 du mot de passe, clé et secret d'application, jeton de session ;
+- secrets : e-mail, empreinte MD5 du mot de passe, clé et secret d'application, clé d'API des
+  plateformes d'électricité partagée, jeton de session ;
 - identifiants : ID EMS, identifiant d'appareil de l'API tierce, numéros de série, nom de l'installation ;
 - lieu, si le portail en renvoie un.
 Le jeton de session du client n'est jamais lu ici : seule sa présence est indiquée.
@@ -28,6 +29,7 @@ TO_REDACT = {
     CONF_PASSWORD_MD5,
     CONF_APP_KEY,
     CONF_APP_SECRET,
+    "cle",               # clé d'API d'une plateforme d'électricité partagée (options)
     "token",
     "reglages",          # réglages du pilotage : prix du contrat, capacité
     "signature",

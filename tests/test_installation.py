@@ -134,9 +134,10 @@ def test_chaque_etape_a_ses_textes():
         for cle in inst.CLES:
             texte = issues[f"etape_{cle}"]
             assert texte["title"], (fichier, cle)
-            # Une étape se règle soit par un lien (description), soit par des questions (fix_flow).
+            # Une étape se règle soit par un lien (description), soit par un dialogue (fix_flow) :
+            # des questions, ou la marche à suivre pour les packages.
             if "fix_flow" in texte:
-                assert "description" not in texte and texte["fix_flow"]["step"]["init"]["data"], (fichier, cle)
+                assert "description" not in texte and texte["fix_flow"]["step"]["init"]["description" if cle == "packages" else "data"], (fichier, cle)
             else:
                 assert "{lien}" in texte["description"], (fichier, cle)
 

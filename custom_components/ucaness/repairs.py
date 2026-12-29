@@ -3,8 +3,8 @@
 Ces étapes se règlent ici, par un court dialogue : « Pilotage installé », « Votre batterie »,
 « Panneaux solaires » et « Votre contrat ». Les réponses sont enregistrées comme réglages de
 l'intégration (reglages.py) et recopiées dans les entrées du package de pilotage présentes.
-« Pilotage installé » écrit les packages livrés avec l'intégration dans le dossier de
-configuration, après confirmation (pose_pilotage.py). Rien n'est envoyé à l'onduleur.
+« Pilotage installé » montre comment ajouter les packages de pilotage : l'utilisateur les copie
+lui-même, l'intégration n'écrit dans aucun fichier. Rien n'est envoyé à l'onduleur.
 """
 from __future__ import annotations
 
@@ -18,10 +18,15 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
 
 from homeassistant.helpers.check_config import async_check_ha_config_file
-from homeassistant.util import dt as dt_util
+from homeassistant.loader import async_get_integration
 
-from . import assistant, pose_pilotage, reglages
+from . import assistant, reglages
 from .const import DOMAIN
+
+# Packages de pilotage à copier par l'utilisateur, pris dans le dépôt à la version installée.
+PACKAGES = ("jarvis_tarif.yaml", "jarvis_alertes.yaml", "jarvis_batterie.yaml")
+URL_PACKAGES = "https://github.com/thomasmorey91-oss/ucaness-ha/blob/v{version}/pilotage/packages/{nom}"
+LIGNE_PACKAGES = "packages: !include_dir_named packages"
 
 # Gamme résidentielle UHome (monophasée 3 à 8 kW, triphasée UHome-KT 8 à 20 kW) : modules de
 # 5,12 kWh, 2 à 8 modules (fiches techniques du constructeur). Simple proposition : l'utilisateur
@@ -164,52 +169,33 @@ class EtapeSolaire(_Etape):
 
 
 class EtapePilotage(_Etape):
-    """Pose des packages de pilotage livrés avec l'intégration, vérification, redémarrage.
+    """Installation des packages de pilotage par l'utilisateur : marche à suivre, vérification, redémarrage.
 
-    Confirmation d'abord ; si la vérification de la configuration échoue, tout est remis comme
-    avant. Le pilotage démarre en mode simulation : rien n'est envoyé à l'onduleur.
+    L'intégration n'écrit dans aucun fichier de configuration : elle montre la ligne à ajouter et
+    les liens vers les packages de sa version, puis lance la vérification de Home Assistant.
     """
-
-    def __init__(self, entry_id: str) -> None:
-        super().__init__(entry_id)
-        self._ecrits: list[str] = []
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> data_entry_flow.FlowResult:
         if self._entry is None:
             return self.async_abort(reason="entree_absente")
-        config_dir = self.hass.config.config_dir
-        if user_input is None or not user_input.get("sauvegarde_faite"):
-            plan = await self.hass.async_add_executor_job(pose_pilotage.planifier, config_dir)
-            if plan.statut == pose_pilotage.CONFIGURATION_A_MODIFIER:
-                return self.async_abort(reason="configuration_a_modifier",
-                                        description_placeholders={"ligne": pose_pilotage.LIGNE})
-            return self.async_show_form(
-                step_id="init",
-                data_schema=vol.Schema({vol.Required("sauvegarde_faite", default=False): selector.BooleanSelector()}),
-                errors={"sauvegarde_faite": "sauvegarde_requise"} if user_input is not None else {},
-                description_placeholders={"appareil": self._entry.title, "fichiers": ", ".join(pose_pilotage.FICHIERS)},
-            )
-        horodatage = dt_util.now().strftime("%Y%m%d-%H%M%S")
-        resultat = await self.hass.async_add_executor_job(pose_pilotage.poser, config_dir, horodatage)
-        if resultat.statut == pose_pilotage.CONFIGURATION_A_MODIFIER:
-            return self.async_abort(reason="configuration_a_modifier",
-                                    description_placeholders={"ligne": pose_pilotage.LIGNE})
-        verification = await async_check_ha_config_file(self.hass)
-        if verification.errors:
-            await self.hass.async_add_executor_job(pose_pilotage.annuler, resultat)
-            erreurs = "; ".join(str(e.message) for e in verification.errors)[:500]
-            return self.async_abort(reason="configuration_invalide", description_placeholders={"erreurs": erreurs})
-        self._ecrits = resultat.ecrits
-        return await self.async_step_redemarrer()
+        if user_input is not None:
+            verification = await async_check_ha_config_file(self.hass)
+            if verification.errors:
+                erreurs = "; ".join(str(e.message) for e in verification.errors)[:500]
+                return self.async_abort(reason="configuration_invalide", description_placeholders={"erreurs": erreurs})
+            return await self.async_step_redemarrer()
+        version = (await async_get_integration(self.hass, DOMAIN)).version
+        liens = "\n".join(f"- [{nom}]({URL_PACKAGES.format(version=version, nom=nom)})" for nom in PACKAGES)
+        return self.async_show_form(
+            step_id="init", data_schema=vol.Schema({}),
+            description_placeholders={"appareil": self._entry.title, "liens": liens, "ligne": LIGNE_PACKAGES},
+        )
 
     async def async_step_redemarrer(self, user_input: dict[str, Any] | None = None) -> data_entry_flow.FlowResult:
         if user_input is not None:
             await self.hass.services.async_call("homeassistant", "restart")
             return self.async_create_entry(data={})
-        return self.async_show_form(
-            step_id="redemarrer", data_schema=vol.Schema({}),
-            description_placeholders={"ecrits": ", ".join(self._ecrits) or "-"},
-        )
+        return self.async_show_form(step_id="redemarrer", data_schema=vol.Schema({}))
 
 
 FLUX = {"packages": EtapePilotage, "batterie": EtapeBatterie, "solaire": EtapeSolaire, "contrat": EtapeContrat}

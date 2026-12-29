@@ -76,6 +76,7 @@ class FakeUcaness:
         self.valid_tokens = set()
         self.calls = []
         self.expire_next = False
+        self.signin_error = None  # code d'erreur du service à la connexion (sans jeton)
         self.signin_delay = 0.0  # lenteur de la connexion, pour faire se chevaucher des appels
 
     async def handle(self, request):
@@ -84,6 +85,8 @@ class FakeUcaness:
         self.calls.append(path)
         if path == "/user/signin":
             await asyncio.sleep(self.signin_delay)
+            if self.signin_error is not None:
+                return web.json_response({"error_code": self.signin_error, "msg": "system busy"})
             if body.get("sign") == "user@example.org" and body.get("password") == self.password_md5:
                 tok = f"tok{len(self.valid_tokens)}"
                 self.valid_tokens.add(tok)
@@ -149,6 +152,18 @@ def test_concurrent_calls_sign_in_once():
             client.get_detail("testcode01"), client.get_config("testcode01"), client.get_events("testcode01")
         )
         assert fake.calls.count("/user/signin") == 1
+    asyncio.run(_with_server(scenario))
+
+
+def test_server_error_at_sign_in_is_not_a_wrong_password():
+    async def scenario(fake, session, base):
+        client = api.UcanessClient(session, "user@example.org", api.hash_password("secret"), base_url=base)
+        fake.signin_error = 5000
+        with pytest.raises(api.UcanessApiError):
+            await client.login()
+        fake.signin_error = None
+        await client.login()                     # le service revient : aucune nouvelle saisie
+        assert client.has_token
     asyncio.run(_with_server(scenario))
 
 

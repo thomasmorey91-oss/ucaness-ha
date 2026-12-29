@@ -104,6 +104,7 @@ class FakeUcanessV1:
             "discharge_time3_star": 0,
             "discharge_time3_end": 0,
         }
+        self.mode_str = None          # mode affiché par l'onduleur (None : lecture en erreur)
         self.ignore_writes = False
         self.model = "mr"  # modèle déclaré par l'UHome 6K réel
         self.timeout_over = None  # répond 5019 si un envoi contient plus de N réglages
@@ -170,6 +171,8 @@ class FakeUcanessV1:
             if not self.ignore_writes:
                 self._apply(body["pcs"])
             return web.json_response({"error_code": 2000, "msg": "ok"})
+        if path == "/device/detail/load" and self.mode_str is not None:
+            return web.json_response({"error_code": 2000, "data": {"status": {"work_mode_str": self.mode_str}}})
         if path == "/api/v1/device/status":
             assert body == {"device_id": "MA_testcode01"}
             return web.json_response(
@@ -304,6 +307,36 @@ def test_nothing_sent_when_already_in_place():
     asyncio.run(_with_server(scenario))
 
 
+@pytest.mark.parametrize(("affiche", "envoye"), [
+    ("Match Load Mode", False),     # l'onduleur est bien en autoconsommation : rien à envoyer
+    ("Peak Fill Mode", True),       # il est en arbitrage : le retour doit partir
+    ("Mode inconnu", True),
+    (None, True),                   # mode affiché illisible : dans le doute, on envoie
+])
+def test_absent_mode_is_checked_on_the_inverter_before_skipping(affiche, envoye):
+    async def scenario(fake, client):
+        del fake.settings["work_mode"]
+        fake.mode_str = affiche
+        sent = await client.update_settings("testcode01", {1: 0})
+        assert fake.writes == ([[{"set_id": 1, "set_data": 0}]] if envoye else [])
+        assert bool(sent) is envoye
+    asyncio.run(_with_server(scenario))
+
+
+def test_timeout_with_absent_mode_is_not_taken_as_applied(monkeypatch):
+    """5019 sur le retour en autoconsommation, mode absent, onduleur resté en arbitrage : échec."""
+    monkeypatch.setattr(api, "MIN_WRITE_INTERVAL_S", 0.01)
+    monkeypatch.setattr(api, "TIMEOUT_CONFIRM_DELAY_S", 0.01)
+
+    async def scenario(fake, client):
+        del fake.settings["work_mode"]
+        fake.mode_str = "Peak Fill Mode"
+        fake.timeout_over = 0
+        with pytest.raises(api.UcanessApiError):
+            await client.update_settings("testcode01", {1: 0})
+    asyncio.run(_with_server(scenario))
+
+
 def test_device_timeout_falls_back_to_one_setting_per_write(monkeypatch):
     monkeypatch.setattr(api, "MIN_WRITE_INTERVAL_S", 0.01)
     monkeypatch.setattr(api, "TIMEOUT_CONFIRM_DELAY_S", 0.01)
@@ -380,7 +413,7 @@ def test_no_app_key_means_no_signed_call():
 
 def test_absent_setting_reads_as_zero_like_the_portal():
     settings = {"charge_time1_start": 100, "charge_time1_end": 300}  # configuration type renvoyée par le cloud
-    assert api.read_back_value(settings, 1) == 0     # mode absent = autoconsommation
+    assert api.read_back_value(settings, 1) is None  # mode absent = inconnu, pas autoconsommation
     assert api.read_back_value(settings, 44) == 100
     assert api.read_back_value(settings, 48) == 0    # plage 2 absente = vide
     assert api.read_back_value({"work_mode": "x"}, 1) is None

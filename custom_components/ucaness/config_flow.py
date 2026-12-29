@@ -53,9 +53,17 @@ from .const import (
 )
 
 
+# Mot de passe du portail : saisie masquée (connexion et réauthentification).
+CHAMP_MOT_DE_PASSE = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+
+
 async def _validate(hass: HomeAssistant, email: str, password_md5: str, device_code: str) -> dict[str, Any]:
     client = UcanessClient(async_get_clientsession(hass), email, password_md5)
-    await client.login()
+    try:
+        await client.login()
+    except UcanessApiError as err:
+        # Panne du service à la connexion : ni un mauvais mot de passe, ni un appareil introuvable.
+        raise UcanessError(str(err)) from err
     detail = await client.get_detail(device_code)
     info = detail.get("device_info") or {}
     return {"name": info.get("device_name") or f"UHome {device_code}", "dev_sn": info.get("dev_sn")}
@@ -93,7 +101,7 @@ class UcanessConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_EMAIL): str,
-                vol.Required(CONF_PASSWORD): str,
+                vol.Required(CONF_PASSWORD): CHAMP_MOT_DE_PASSE,
                 vol.Required(CONF_DEVICE_CODE): str,
             }
         )
@@ -119,7 +127,7 @@ class UcanessConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_abort(reason="reauth_successful")
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): CHAMP_MOT_DE_PASSE}),
             errors=errors,
         )
 

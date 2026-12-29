@@ -35,6 +35,7 @@ from .api import (
     WORK_MODES,
     UcanessError,
     UcanessWriteRefused,
+    displayed_mode,
     model_write_confirmed,
     pcs_settings,
     read_back_value,
@@ -257,9 +258,9 @@ async def _write_and_verify(
         }
         if set(mismatch) == {SET_WORK_MODE}:
             # Le cloud ne garde pas toujours le mode dans la configuration : on regarde aussi
-            # le mode affiché par l'onduleur.
+            # le mode affiché par l'onduleur. Une lecture ratée ne confirme rien (valeurs d'avant).
             await coordinator.async_refresh()
-            if _telemetry_mode_matches(_telemetry_mode(coordinator), int(items[SET_WORK_MODE]), mode_before):
+            if coordinator.last_update_success and _telemetry_mode_matches(_telemetry_mode(coordinator), int(items[SET_WORK_MODE]), mode_before):
                 mismatch = {}
         if not mismatch:
             break
@@ -286,7 +287,7 @@ def _telemetry_mode_matches(shown: str | None, value: int, before: str | None) -
         return False
     low = shown.lower()
     if value == 0:
-        return "match load" in low or "self" in low
+        return displayed_mode(shown) == 0
     if value == 1:
         return "peak" in low or (before is not None and shown != before and "match load" not in low)
     return False
@@ -318,6 +319,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         }
         # Diagnostic de mise en service : une lecture de plus, jamais bloquante.
         coordinator = _coordinator(hass, entry)
+        mode_config = read_back_value(settings, SET_WORK_MODE)
         portail = ((((coordinator.data or {}).get("raw") or {}).get("detail")) or {}).get("status") or {}
         try:
             fiche = next((a for a in await client.list_devices_v1() if a.get("device_id") == device_id), {})
@@ -333,7 +335,8 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             "etat_api_tierce": etat,
             "device_id": device_id,
             "inverter_model": model,
-            "work_mode": read_back_value(settings, SET_WORK_MODE),
+            # Absent de la configuration : mode affiché par l'onduleur (None si inconnu).
+            "work_mode": mode_config if mode_config is not None else displayed_mode(_telemetry_mode(coordinator)),
             "mode_affiche": _telemetry_mode(_coordinator(hass, entry)),
             "plages": windows,
             "ecriture_autorisee": bool(entry.options.get(CONF_WRITE_ENABLED, False)),
